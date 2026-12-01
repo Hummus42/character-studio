@@ -19,7 +19,7 @@ const COVER_RX={
   /* words that make a piece reach the other zone */
   onepiece:/\b(dress|gown|leotard|bodysuit|body ?stocking|one-piece|romper|jumpsuit|catsuit|playsuit|shift|nightgown|nightie|negligee|babydoll|chemise|slip|teddy|swimsuit|highleg|kimono|yukata|hanfu|qipao|cheongsam|sundress|robe|tunic|toga|apron|towel|bedsheet|sheet|blanket|habit|cassock|coat|ball ?gown|overalls|dungarees|onesie|pajamas|suit|chiton|costume|straitjacket|armor|armour|uniform|sari|poncho|muumuu|bikini(?! top| bra))\b/i,
   /* sheer cloth; sleeves, trains, panels and the like do not count */
-  sheer:/\b(see-through|sheer(?!-panel)|transparent|translucent|gauzy|diaphanous|fishnet|mesh(?![- ]cut)|(?<!-)soaked(?! (?:dark|at|panties|through))|wet (?:white|t-shirt|shirt|blouse|silk)|clinging wet)\b/i,
+  sheer:/\b(see-through|sheer(?!-panel)|transparent|translucent|gauzy|diaphanous|fishnet|mesh(?![- ]cut)|(?<!-)soaked(?! (?:dark|at|panties|through))|wet (?:white|t-shirt|shirt|blouse|silk)|(?:wet|damp|soaked|drenched|dripping) (?:[a-z]+ )?(?:lace|lingerie)|clinging wet)\b/i,
   sheerOnly:/\b(?:sheer|see-through|transparent|translucent|mesh|gauzy|fishnet) (?:[a-z-]+ ){0,2}(sleeves?|overlay|panels?|hem|train|cape|veil|back|trim|collar|cuffs?|gloves?|stockings?|thigh-highs?|thighhighs?|socks?|ruffles?|skirt|overskirt|lining|shawl|bow|ribbons?|wings?|midriff|yoke)\b/i,
   sheerLower:/\b(?:sheer|see-through|transparent|translucent|mesh|gauzy) (?:[a-z-]+ ){0,2}(skirt|overskirt|sarong|pareo|panel)\b/i,
   under:/\bover (?:an? |her |its )?(?:matching )?(?:[a-z{}0-9-]+ ){0,4}(bra|bralette|bandeau|camisole|tank top|tank|bikini(?: top)?|bodysuit|leotard|slip|corset|bustier|undershirt|lingerie set|lingerie|swimsuit|crop top|tube top|t-shirt|shirt|blouse|sweater|dress)\b/i,
@@ -43,6 +43,7 @@ function coverOf(f,v){const s=String(v||"").replace(/\{c2?\}(?:-(?:and|to)-\{c2\
     if(R.bareV.test(s))o.v="none";else if(R.sheer.test(s)&&!/\b(?:sheer|mesh) (?:[a-z-]+ ){0,2}(?:panels?|trim|hem|overlay|layers?|wrap|ruffles?)\b/i.test(s)&&!(/\b(?:tights|pantyhose)\b/i.test(s)&&!/see-through|fishnet/i.test(s)))o.v="sheer";return o}
   if(R.open.test(s)&&!R.under.test(s)){o.b="none";o.v="none"}
   if(skimpy&&f!=="outerwear"){o.skimpy=true;if(/\b(bare|around (?:and between )?her (?:bare )?breasts|clamps?)\b/i.test(s))o.b="none";else if(o.b==="full")o.b="part"}
+  if(f!=="outerwear"&&/\breverse[- ]bunny/i.test(s)){o.b=o.v="none";return o}   /* covers the limbs and leaves the rest bare */
   if(R.bareB.test(s)||/\bunderbust\b/i.test(s))o.b="none";
   else if(o.b==="full"){
     if(R.sheer.test(s)&&!R.sheerOnly.test(s)&&!R.under.test(s))o.b="sheer";else if(R.partB.test(s))o.b="part"}
