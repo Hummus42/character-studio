@@ -465,12 +465,6 @@ function sexRow(){
 Object.defineProperty(STEPS[0],"blurb",{get(){return isMale()?"Who he is and what he is. Everything else builds on this.":"Who she is and what she is. Everything else builds on this."},enumerable:true,configurable:true});
 if(!STEP_FIELDS.face.includes("facialHair"))STEP_FIELDS.face.push("facialHair","facialHairColor");
 if(!STEP_FIELDS.body.includes("bodyHair"))STEP_FIELDS.body.push("bodyHair");
-function facialHairText(){
-  const v=g("facialHair");if(!v)return"";
-  if(/^clean-shaven$/i.test(v))return"a clean-shaven face";
-  const c=g("facialHairColor"),base=/stubble|sideburns|chops|shadow/i.test(v)?(/shadow/i.test(v)?withArticle(v):v):withArticle(v);
-  return c?`${base} in ${c}`:base;
-}
 /* LABELS itself answers per sex, so every row, pop-up, clear button and lock label follows the current mode */
 Object.keys(MALE_LABELS).forEach(id=>{
   let base=LABELS[id];

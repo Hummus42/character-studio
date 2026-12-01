@@ -16,21 +16,8 @@ const COLOR_RX=new RegExp("\\b("+EVERYDAY.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g
 
 /* ---------- parsing helpers ---------- */
 const FABRIC_CLASSES=[["glossy",/satin|silk|vinyl|latex|patent|glossy|metallic|holographic|sequin|leather|high-shine|pvc/],["sheer",/sheer|chiffon|organza|mesh|netted|transparent|tulle|fishnet|gauze/],["lace",/lace|crochet|eyelet|broderie/],["knit",/knit|ribbed|wool|fleece|thermal/],["denim",/denim/],["plush",/velvet|velour|plush|suede|corduroy|fur/],["matte",/cotton|linen|twill|gabardine|crepe|jersey|tweed|canvas|brocade/]];
-function parseOpt(field,value){
-  const v=String(value||"").toLowerCase();let cls="";
-  for(const [k,rx] of FABRIC_CLASSES)if(rx.test(v)){cls=k;break}
-  return{kind:kindOf(field,value),cls,youth:Policy.isYouthText(value)};
-}
 const PLURAL_RX=/\b(headphones|jeans|trousers|pants|shorts|tights|leggings|stockings|socks|gloves|glasses|sunglasses|bangles|bracelets|cuffs|straps|boots|shoes|warmers|bloomers|joggers|slacks|spectacles|goggles|earrings|ears|necklaces|rings|bows|studs|horns|wings|antennae|fangs|claws|talons|arms|hands|strands|sidelocks|layers|eyebrows|brows)\b/i;
-function withArticle(p){
-  p=String(p||"").trim();if(!p)return"";
-  if(/^(a|an|the|no|one|some|two|multiple|both)\s/i.test(p))return p;
-  const head=p.replace(/,\s+and\s/g,", ").split(/\s(?:with|around|over|under|tied|worn|in|of|on|at|from|and|across|scattered|along)\s/i)[0];
-  if(PLURAL_RX.test(head)||(/s$/i.test(head)&&!/(ss|us|is)$/i.test(head))||/(teeth|antennae)$/i.test(head))return p;
-  return (/^[aeiou]/i.test(p)&&!/^(uni|use|usu|u-|eu)/i.test(p)?"an ":"a ")+p;
-}
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function joinNatural(a){a=a.filter(Boolean);if(!a.length)return"";if(a.length===1)return a[0];if(a.length===2)return a[0]+" and "+a[1];return a.slice(0,-1).join(", ")+", and "+a[a.length-1]}
 const anA=w=>/^[aeiou]/i.test(w)&&!/^(eu|uni|use|u-)/i.test(w)?"an":"a";
 
 /* ---------- state ---------- */
@@ -78,7 +65,6 @@ function replaceState(st,label){UNDO.push(JSON.stringify(S));if(UNDO.length>80)U
 
 /* ---------- accessors ---------- */
 const cur=()=>S.outfits[S.cur];
-function rc(v){if(!v)return"";if(v[0]==="@"&&v.includes("+"))return joinNatural(v.split("+").map(x=>x[0]==="@"?(S.pal[x.slice(1)]||""):x).filter(Boolean));if(v[0]==="@")return S.pal[v.slice(1)]||"";return v}
 const TOK_SPECIAL=new Set(["skinFinish","markings","scleraStyle"]);
 const g=id=>{const v=S.c[id];if(v==null||v==="none")return"";const r=rc(String(v));return(r.indexOf("{c}")>=0&&!TOK_SPECIAL.has(id))?skinTok(r,g(id+"Color")):r};
 const has=id=>!!g(id);
@@ -95,15 +81,7 @@ function subjectNoun(){
 }
 const subjectKey=()=>{const sp=(S.c.subjectType||"").trim();return sp?(((SPECIES_INFO[sp]||{}).legacy||[sp])[0]).toLowerCase():"woman"};
 const subjectPhrase=()=>`the ${subjectNoun()}`;
-function traitValue(id){const v=S.c[id];if(v==="none")return"";const r=(v==null||v==="")?((AUTO_TRAITS[subjectKey()]||{})[id]||""):v;return String(r).indexOf("{c}")>=0?skinTok(rc(String(r)),g(id+"Color")||rc((AUTO_TRAITS[subjectKey()]||{})[id+"Color"]||"")):r}
 function autoTrait(id){return(AUTO_TRAITS[subjectKey()]||{})[id]||""}
-function animalLevel(){const lv=S.c.animalForm||"";return /^light/i.test(lv)?"light":/^moderate/i.test(lv)?"moderate":/^full/i.test(lv)?"full":""}
-function fullBeast(){return animalLevel()==="full"&&!!ANIMALS.species[subjectKey()]}
-function autoBodyForm(){const k=subjectKey();return SUBJECT_FORMS[k]||(fullBeast()&&BEAST_FORMS[k])||""}
-function activeBodyForm(){
-  let v=S.c.bodyForm;if(v==="none")return null;if(v==null||v==="")v=autoBodyForm();if(!v)return null;
-  return{...(BODY_FORMS[v]||{s:`Special body form: ${v}.`}),key:v};
-}
 function optionList(field){
   const base=(CHAR[field]||[]).filter(([v])=>Policy.optionAllowed(field,v)&&sexOk(field,v,isMale())).map(([v,gr])=>({v,g:(isMale()&&MALE_GROUP[gr])||gr||""}));
   const mine=(CUSTOM[field]||[]).filter(v=>!base.some(o=>o.v===v)&&Policy.optionAllowed(field,v)).map(v=>({v,g:"My options"}));
@@ -122,297 +100,21 @@ function enforce(){
 /* ---------- sentence builders (character) ---------- */
 let CK=null,LAST={drop:{},noLegs:false}; // per-compose context: {compact,notes,checks}
 const note=(level,msg,fix)=>CK.checks.push({level,msg:String(msg).replace(/\{c2?\}-?(and-)?\s?/g,""),fix});
-function paletteSentence(who){
-  const uniq=a=>a.filter((c,i)=>c&&a.findIndex(x=>x.toLowerCase()===c.toLowerCase())===i);
-  const main=uniq(["primary","secondary","third"].map(k=>S.pal[k]));
-  const acc=uniq(["accent","extra"].map(k=>S.pal[k]));
-  const W=who||cap(subjectPhrase());
-  const verb=who?"uses":"has";
-  if(main.length&&acc.length)return `${W} ${verb} ${anA(main[0])} ${joinNatural(main)} color palette, accented by ${joinNatural(acc)}.`;
-  if(main.length)return `${W} ${verb} ${anA(main[0])} ${joinNatural(main)} color palette.`;
-  if(acc.length)return `${W} is accented by ${joinNatural(acc)}.`;
-  return"";
-}
-function identitySentence(){
-  if(!S.c.subjectType&&!S.c.age)return"";const s=cap(subjectPhrase());
-  if(CK.compact)return paletteSentence()?"":`${s}.`;
-  if(!S.c.subjectType)return Policy.girlAge()?`${s} is cute, adorable, beautiful, and attractive.`:`${s} is ${isMale()?"handsome, well-groomed, and attractive":"elegant, beautiful, and attractive"}.`;
-  return `${s} has a distinctive, cohesive appearance that reflects her character type.`;
-}
-function speciesSentence(){
-  const bf=activeBodyForm(),ids=TRAIT_FIELDS.filter(i=>!(i==="tailStyle"&&bf&&bf.tail));
-  const vals=ids.map(traitValue).filter(Boolean).map(withArticle);if(!vals.length)return"";
-  const color=g("fantasyAccentColor");
-  return `${cap(subjectPhrase())} has ${joinNatural(vals)}${color?`, with ${color} accents`:""}.`;
-}
-function animalSentence(){
-  const m=animalLevel();if(!m)return"";
-  const key=subjectKey(),sp=ANIMALS.species[key];
-  if(!sp){note("info","Animal transformation is skipped because this subject isn’t an animal type.",{label:"Clear it",fn:()=>mut(()=>{delete S.c.animalForm;delete S.c.animalPattern})});return""}
-  const fam=ANIMALS.families[sp.family],Sx=cap(subjectPhrase());
-  const c=S.pal.primary||"",c2=S.pal.secondary||S.pal.accent||"";
-  const fill=t=>t.replace(/\{c2\}\s?/g,c2?c2+" ":"").replace(/\{c\}\s?/g,c?c+" ":"").replace(/\ba\s+(?!eu|uni|use|one)(?=[aeiou])/gi,"an ").replace(/\b(\w+) \1\b/gi,"$1");
-  let pat="";const pv=S.c.animalPattern||"";
-  if(pv==="auto")pat=sp.patterns.length?sp.patterns[0]:"";else if(GENERIC_PAT[pv.toLowerCase()])pat=GENERIC_PAT[pv.toLowerCase()];else if(pv)pat=pv;
-  pat=pat?fill(pat):"";
-  if(m==="light")return `${Sx} has ${fill(fam.light)}${pat?`, marked with ${pat}`:""}.`;
-  if(m==="moderate")return `${Sx} has ${fill(fam.cov)}, ${fam.snoutM}, and ${fam.limbM}${pat?`, marked with ${pat}`:""}.`;
-  return `${Sx} has a full beast-like anthropomorphic ${(S.c.subjectType||key).replace(/-girl$| woman$/,"")} form, with ${fill(fam.cov).replace(/covering her arms and (legs|shoulders)/,"covering her whole body")}, ${fam.snoutF}, and ${fam.limbF}${pat?`, marked with ${pat}`:""}.`;
-}
-function eyesSentence(){
-  const Sx=cap(subjectPhrase()),pieces=["eyeShape","scleraStyle","pupilStyle","irisDetail"].map(id=>id==="scleraStyle"?skinTok(g(id),g("scleraColor")):g(id)).filter(Boolean);
-  const strip=v=>(v||"").replace(/\s*eye$/i,"");
-  const one=strip(g("eyeOne")),two=strip(g("eyeTwo")),cfg=S.c.eyeConfig||"",sent=[];
-  const lashN=g("lashNatural");
-  if(pieces.length&&!CK.compact)sent.push(`${Sx} has ${joinNatural(pieces)}${lashN?`, framed by ${lashN}`:""}.`);
-  else if(pieces.length)sent.push(pieces.join(", ")+(lashN?", "+lashN:"")+".");
-  else if(lashN)sent.push(CK.compact?lashN+".":`${Sx} has ${lashN}.`);
-  const A=one||two,B=two||one,same=!one||!two||one.toLowerCase()===two.toLowerCase(),both=`Both eyes are ${A}.`;
-  if(A){switch(cfg){
-    case "luminous matching":sent.push(`Both eyes are a luminous ${A}.`);break;
-    case "softly mismatched":sent.push(same?both:`Her eyes are subtly mismatched: her right eye is ${one} and her left eye is ${two}.`);break;
-    case "mystically mismatched":sent.push(same?both:`Her eyes are mystically mismatched: her right eye glows ${one} and her left eye glows ${two}.`);break;
-    case "gradient-tinted":sent.push(same?both:`Both irises fade from ${one} at the pupil to ${two} at the outer edge.`);break;
-    case "ringed heterochromia":sent.push(same?both:`Both irises are ${one} with a distinct ${two} ring around the outer edge.`);break;
-    case "sectoral heterochromia":sent.push(same?both:`Both irises are mostly ${one}, each with ${withArticle(two)} wedge-shaped sector.`);break;
-    case "heterochromatic":sent.push(same?both:`She has heterochromia: her right eye is ${one} and her left eye is ${two}.`);break;
-    default:sent.push(same?both:`Her right eye is ${one} and her left eye is ${two}.`);
-  }}
-  return sent.join(" ");
-}
-function faceSentence(){
-  const f=["browShape","noseShape","mouthShape","faceMark"].map(g).map(withArticle).filter(Boolean),out=[];
-  if(CK.compact){return [g("faceShape"),g("expression"),g("impression"),...f,facialHairText()].filter(Boolean).join(", ")+(g("faceShape")||g("expression")||g("impression")||f.length||facialHairText()?".":"")}
-  if(f.length)out.push(`Her face features ${joinNatural(f)}.`);
-  if(g("faceShape"))out.push(`She has ${withArticle(g("faceShape"))}.`);
-  if(g("expression"))out.push(`She has ${withArticle(g("expression"))}.`);
-  if(g("impression"))out.push(`Her overall impression is ${g("impression")}.`);
-  if(facialHairText())out.push(`She has ${facialHairText()}.`);
-  return out.join(" ");
-}
 /* hair rules */
 const lenRank=v=>Object.prototype.hasOwnProperty.call(HAIR_LEN_RANK,v)?HAIR_LEN_RANK[v]:Object.prototype.hasOwnProperty.call(HAIR_LEN_RANK_EXTRA,v)?HAIR_LEN_RANK_EXTRA[v]:null;
-function styleProfile(st){
-  const t=(st||"").toLowerCase(),p={};if(!t)return p;const longW=/\blong\b/.test(t.replace(/\bwith long [a-z ]*?(strands|sidelocks|pieces)\b/g,""));
-  if(/\b(pixie|bixie|buzz(ed)?|bowl cut|lob|crop|crew cut|ivy league cut|flat top|high and tight|fade|faux hawk|mohawk|quiff|pompadour|comb-over|spiky|waves haircut|classic side part)\b|\bbob\b|\bshort\b/.test(t))p.range=longW?[2,4]:[0,3];
-  else if(longW||/\b(hime|princess)\b/.test(t))p.range=[3,8];
-  else if(/\b(bun|buns|updo|chignon|ponytails?|twin tails|twintails|pigtails?|braids?|braided|twist|top knot|odango)\b/.test(t))p.range=[2,8];
-  p.tied=/\b(bun|buns|updo|chignon|top knot|odango)\b/.test(t)&&!/half-up|half-down/.test(t);
-  p.tex=/straight/.test(t)?"straight":/\bcurl(y|s)?\b/.test(t)?"curly":/\bwav(y|es)\b/.test(t)?"wavy":null;return p;
-}
 const texConflict=(st,tx)=>{const a=styleProfile(st).tex,c=HAIR_TEX_CLASS[tx];return !!(a&&c&&((a==="straight")!==(c==="straight")))};
 const lenFits=(st,ln)=>{const p=styleProfile(st),rk=lenRank(ln);return !(p.range&&rk!==null&&(rk<p.range[0]||rk>p.range[1]))};
-function moveBlocked(st,ln,mv,lenDropped){
-  if(!mv)return false;const p=styleProfile(st);
-  if(p.tied&&(LONG_REACH.test(mv)||FALLING.test(mv)))return"tied";
-  let rk=lenRank(ln);if((lenDropped||rk===null)&&p.range)rk=(p.range[0]+p.range[1])/2;
-  if(LONG_REACH.test(mv)&&rk!==null&&rk<4)return"short";return false;
-}
-function hairIssues(){
-  const sty=g("hairStyle"),len=g("hairLength"),tex=g("hairTexture"),mv=g("hairMovement"),r={};
-  const clear=(id)=>({label:`Clear ${id==="hairLength"?"length":id==="hairTexture"?"texture":"movement"}`,fn:()=>mut(()=>{delete S.c[id]})});
-  if(sty&&len&&!lenFits(sty,len)){r.dropLen=true;note("warn",`Hair length “${len}” conflicts with “${sty}”, which already sets the length. ${CK.auto?"Left out of the prompt.":"Kept as you set it."}`,clear("hairLength"))}
-  if(sty&&tex&&texConflict(sty,tex)){r.dropTex=true;note("warn",`Hair texture “${tex}” conflicts with “${sty}”. ${CK.auto?"Left out of the prompt.":"Kept as you set it."}`,clear("hairTexture"))}
-  const mb=moveBlocked(sty,len,mv,r.dropLen);
-  if(mb){r.dropMove=true;note("warn",mb==="tied"?`Hair movement doesn’t fit “${sty}”, which is tied up. ${CK.auto?"Left out.":"Kept."}`:`Hair movement “${mv}” needs longer hair than this. ${CK.auto?"Left out.":"Kept."}`,clear("hairMovement"))}
-  if(!CK.auto){r.dropLen=r.dropTex=r.dropMove=false}
-  r.sty=sty;r.len=r.dropLen?"":len;r.tex=r.dropTex?"":tex;r.mv=r.dropMove?"":mv;return r;
-}
-function hairSentence(){
-  const hi=hairIssues(),Sx=cap(subjectPhrase()),out=[],bangs=g("bangs");
-  if(CK.compact){
-    const t=[hi.len,hi.tex,hi.sty,bangs].filter(Boolean);
-    const byC=colorGroups();if(byC.length)t.push(...byC.map(({c,labels})=>`${c} hair${labels[0]==="base"?"":" "+joinNatural(labels)}`));if(g("hairBlend"))t.push(g("hairBlend"));
-    return t.length?t.join(", ")+".":"";
-  }
-  const nounTex=hi.tex&&/(waves|curls|coils)$/i.test(hi.tex)?hi.tex:"";
-  const lead=[hi.len,nounTex?"":hi.tex].filter(Boolean),withTex=nounTex?`, with ${nounTex}`:"";
-  if(hi.sty)out.push(/\bhair$/i.test(hi.sty)?`${Sx} has ${[...lead,hi.sty].join(", ")}${withTex}.`:`${Sx} has ${lead.length?lead.join(", ")+" hair":"hair"} styled as ${withArticle(hi.sty)}${withTex}.`);
-  else if(lead.length||nounTex)out.push(`${Sx} has ${lead.length?lead.join(", ")+" hair":"hair"}${withTex}.`);
-  if(bangs)out.push(`She has ${withArticle(bangs)}.`);
-  if(hi.mv)out.push(`Her hair ${hi.mv}.`);
-  const items=colorGroups().map(({c,labels})=>`${c} ${joinNatural(labels)}`),blend=g("hairBlend");
-  if(items.length){const base=g("hairBase"),hl=g("hairHighlights"),grad=!blend&&base&&hl&&base.toLowerCase()!==hl.toLowerCase();out.push(`Her hair features ${joinNatural(items)}${grad?`, with blended ${base} and ${hl} gradient streaks`:""}.`)}
-  if(blend)out.push(`Her hair has ${blend}.`);
-  return out.join(" ");
-}
-function colorGroups(){
-  const by=new Map();
-  [["hairBase","base"],["hairUnderlayer","underlayer"],["hairInner","inner sections"],["hairHighlights","highlights"]].forEach(([id,label])=>{const c=g(id);if(!c)return;const k=c.toLowerCase();if(!by.has(k))by.set(k,{c,labels:[]});by.get(k).labels.push(label)});
-  return[...by.values()];
-}
 /* v123: a posture written as an action ("sitting on the edge of the bed", "kneeling with an arched back") gets its own sentence */
-function poseAction(p){return !!p&&/^(\w+ing|curled|propped)\b/i.test(p)&&!/(posture|stance|glance|pose)$/i.test(p)}
-function bodySentence(){
-  const Sx=cap(subjectPhrase()),s=[],size=g("bustSize"),shape=g("bustShape"),weight=g("bustWeight");
-  const bf=activeBodyForm(),noLeg=!!(bf&&(bf.noLegs||bf.dropLegs))||fullBeast();
-  if(CK.compact){
-    const t=[size,g("heightStature"),withArticle(g("torsoShape")),withArticle(g("armShape")),g("handShape")?(/\b(hands?|fingers)$/i.test(g("handShape"))?g("handShape"):g("handShape")+" hands"):"",withArticle(g("waistShape")),withArticle(g("stomachShape")),g("hipShape"),noLeg?"":withArticle(g("buttSize")),noLeg?"":g("thighBuild"),withArticle(g("bodySoftness")),g("bodyHair"),g("bodyMarkings")].filter(v=>v&&v!=="a ");
-    if(bf)t.push(bf.key);return t.length?t.join(", ")+".":"";
-  }
-  const extra=[shape&&withArticle(shape),weight].filter(Boolean);
-  if(size)s.push(`${Sx} has ${withArticle(size)}${extra.length?` with ${joinNatural(extra)}`:""}.`);else if(extra.length)s.push(`${Sx} has ${joinNatural(extra)}.`);
-  const rest=[g("heightStature"),g("shoulderShape"),withArticle(g("torsoShape")),withArticle(g("armShape")),g("handShape")?(/\b(hands?|fingers)$/i.test(g("handShape"))?g("handShape"):g("handShape")+" hands"):"",withArticle(g("waistShape")),withArticle(g("stomachShape")),g("hipShape"),noLeg?"":withArticle(g("buttSize")),noLeg?"":g("thighBuild"),noLeg?"":g("legShape"),withArticle(g("bodySoftness")),g("bodyHair"),poseAction(g("posture"))?"":g("posture")].filter(v=>v&&v!=="a ");
-  if(rest.length)s.push(`She has ${joinNatural(rest)}.`);
-  if(poseAction(g("posture")))s.push(`She is ${g("posture")}.`);
-  if(bf)s.push(bf.s);
-  {const bm=g("bodyMarkings");if(bm)s.push(cap(bm.replace(/[.\s]+$/,""))+".")}
-  return s.join(" ");
-}
-function skinSentence(){
-  const p=[];if(g("skinTone"))p.push(`${g("skinTone")} skin`);if(g("undertone"))p.push(`${g("undertone")} undertones`);
-  if(g("skinFinish"))p.push(g("skinFinish"));if(g("markings")&&!/^no markings$/i.test(g("markings")))p.push(g("markings"));
-  if(CK.compact)return p.length?p.join(", ")+".":"";
-  return p.length?`${cap(subjectPhrase())} has ${joinNatural(p)}.`:"";
-}
-function nailSentence(){
-  const st=g("nailStyle"),col=g("nailColor");if(!st&&!col)return"";
-  const multi=S.c.nailColor&&String(S.c.nailColor).includes("+");
-  if(CK.compact)return[st,col?col+" nails":""].filter(Boolean).join(", ");
-  if(st&&col)return`Her ${st} ${/manicure$/.test(st)?"is":"are"} painted in ${multi?"coordinating shades of ":""}${col}.`;
-  if(col)return`Her fingernails are painted ${multi?"in coordinating shades of ":""}${col}.`;
-  return`She has ${st}.`;
-}
-function makeupSentence(){
-  const nl=nailSentence();
-  if(CK.compact)return nl?nl+".":"";
-  const m=makeupCore();return[m,nl].filter(Boolean).join(" ");
-}
-function makeupCore(){
-  const cat=v=>/eyeliner/i.test(v)?"liner":/eyeshadow/i.test(v)?"shadow":/lash/i.test(v)?"lash":/blush/i.test(v)?"blush":/\blips?\b|gloss/i.test(v)?"lip":/highlight|glitter|gem|star|freckle/i.test(v)?"accent":"";
-  const clean=v=>v&&!/^no /i.test(v);
-  const style=g("makeupStyle"),items=[],covered=new Set(),skipped=[];
-  if(clean(style)){if(style.includes(","))style.split(/,\s*(?:and\s+)?/).map(x=>x.trim()).filter(Boolean).forEach(x=>{items.push(x);const c=cat(x);if(c)covered.add(c)});else items.push(style)}
-  [["eyelinerStyle","liner"],["eyeshadowStyle","shadow"],["lashStyle","lash"],["blushStyle","blush"],["lipFinish","lip"],["faceAccents","accent"]].forEach(([id,c])=>{
-    const v=g(id);if(!clean(v))return;if(covered.has(c)){skipped.push(v);return}items.push(v)});
-  if(skipped.length)note("info",`Makeup ${joinNatural(skipped.map(v=>`“${v}”`))} ${skipped.length>1?"were":"was"} left out because the makeup style already covers ${skipped.length>1?"those":"that"}.`);
-  const list=[...new Set(items)];if(!list.length)return"";
-  const c=g("makeupColor");return c?`Her makeup uses ${c} accents with ${joinNatural(list)}.`:`Her makeup features ${joinNatural(list)}.`;
-}
 
 /* ---------- outfit ---------- */
-function itemColor(field,it){
-  if(!it)return"";const c=it.c==null?"auto":it.c;
-  if(c==="-")return"";
-  if(COLOR_RX.test(it.v))return"";
-  if(c==="auto"){const slot=ROLE_AUTO[field];return slot?(S.pal[slot]||""):""}
-  return rc(c);
-}
-function outfitState(o){
-  /* decides what is actually shown, and why things are dropped */
-  const it=o.items,bf=activeBodyForm(),noLegs=!!(bf&&bf.noLegs)||(bf&&bf.dropLegs)||fullBeast();
-  const drop={},why={};
-  const dropIt=(f,msg,fix)=>{if(it[f]&&CK.auto){drop[f]=true;note("info",msg+" Left out of the prompt.",fix)}else if(it[f]){note("warn",msg+" Kept as you set it.",fix)}};
-  const rm=f=>({label:`Remove ${OUT_LABEL[f].toLowerCase()}`,fn:()=>mut(()=>{delete cur().items[f]})});
-  if(noLegs){["legwear"].forEach(f=>it[f]&&dropIt(f,`${OUT_LABEL[f]} “${it[f].v}” doesn’t fit a body with no legs.`,rm(f)));
-    if(it.bottom&&/pants|shorts|midi|skirt/.test("")){}
-    if(it.bottom){const k=parseOpt("bottom",it.bottom.v).kind;if(k==="pants"||k==="shorts")dropIt("bottom",`Bottom “${it.bottom.v}” needs legs.`,rm("bottom"))}}
-  const isDress=!!(it.top&&parseOpt("top",it.top.v).kind==="dress");
-  if(isDress&&it.bottom)dropIt("bottom",`“${it.top.v}” already covers the lower body, so “${it.bottom.v}” isn’t needed.`,rm("bottom"));
-  const topShown=it.top&&!drop.top,botShown=it.bottom&&!drop.bottom;
-  if(it.bra||it.panties){
-    const braHidden=!!(topShown||it.corset),panHidden=!!botShown||(isDress&&!!topShown);
-    if(it.bra&&braHidden&&!o.showUnder)dropIt("bra","Bra is covered by the top or corset layer.",{label:"Show underwear",fn:()=>mut(()=>{cur().showUnder=true})});
-    if(it.panties&&panHidden&&!o.showUnder)dropIt("panties","Panties are covered by the bottom.",{label:"Show underwear",fn:()=>mut(()=>{cur().showUnder=true})});
-    if(o.showUnder&&((it.bra&&braHidden)||(it.panties&&panHidden)))note("info","Underwear is set to show under covering clothes, so the generator may draw the clothes as see-through.");
-  }
-  if(it.corset&&it.top&&parseOpt("top",it.top.v).kind==="corset")note("warn",`Corset layer and “${it.top.v}” are both corset-style, so they may merge into one garment.`,rm("corset"));
-  if(it.headwear&&(traitValue("earStyle")||traitValue("hornStyle"))&&parseOpt("headwear",it.headwear.v).kind==="beret")note("info",`“${it.headwear.v}” sits on top of the ${traitValue("earStyle")||traitValue("hornStyle")}. Mention how they fit in your notes if the generator hides them.`);
-  const wingsOn=!!traitValue("wingStyle");
-  if(wingsOn&&it.outerwear&&/coat|jacket|blazer|trench|bomber|puffer|robe|cape/.test(it.outerwear.v.toLowerCase()))note("warn",`Wings plus “${it.outerwear.v}” often clip. Consider a shrug, vest, or open-back piece.`,rm("outerwear"));
-  return{drop,noLegs};
-}
-function garmentPhrases(fields,o,st){
-  const out=[];
-  fields.forEach(f=>{const it=o.items[f];if(!it||st.drop[f])return;const c=itemColor(f,it),fi=fillItem(it.v,c,accentFor(f,it)),base=(c&&!fi.inline)?`${c} ${fi.t}`:fi.t;let w=it.w||"";
-    if(f==="wristAccessory"&&!/\bover\b/.test(w)){const g=o.items.gloves;if(g&&!st.drop.gloves&&parseOpt("gloves",g.v).kind==="long")w=(w?w+" ":"")+"worn over the gloves"}
-    out.push(w?withArticle(base)+" "+w:base)});
-  return out;
-}
-function outfitLayers(){
-  const o=cur(),st=outfitState(o),L={garments:"",accessories:"",underwear:"",details:""};LAST={drop:st.drop,noLegs:st.noLegs};
-  const gp=garmentPhrases(["top","corset","bottom","legwear","outerwear"],o,st);
-  const ap=garmentPhrases(OUT_GROUPS[1].fields.filter(f=>f!=="heldItem"),o,st),up=garmentPhrases(["bra","panties"],o,st),hp=garmentPhrases(["heldItem"],o,st);
-  if(CK.compact){L.garments=gp.join(", ");L.accessories=ap.join(", ");L.underwear=up.join(", ")}
-  else{
-    if(gp.length)L.garments=`She wears ${joinNatural(gp.map(withArticle))}.`;
-    if(ap.length)L.accessories=gp.length?`She also wears ${joinNatural(ap.map(withArticle))}.`:`She wears ${joinNatural(ap.map(withArticle))}.`;
-    if(up.length)L.underwear=`Her underwear is ${joinNatural(up.map(withArticle))}.`;
-    if(hp.length)L.accessories=(L.accessories?L.accessories+" ":"")+`She holds ${joinNatural(hp.map(withArticle))}.`;
-  }
-  if(hp.length&&CK.compact)L.accessories=[L.accessories].concat(hp).filter(Boolean).join(", ");
-  const d=OUT_GROUPS[3].fields.map(f=>fillD(o.details[f],dcolFor(o,f))).filter(Boolean);
-  if(d.length)L.details=CK.compact?d.join(", "):`The outfit has ${joinNatural(d)}.`;
-  /* youth guard */
-  return L;
-}
 
 /* ---------- weights ---------- */
-function weigh(text,w,fmt){
-  if(!text||!w||w===1)return text;
-  if(fmt==="braces"){const n=Math.max(1,Math.round(Math.abs(Math.log(w))/Math.log(1.05)));return w>1?"{".repeat(n)+text+"}".repeat(n):"[".repeat(n)+text+"]".repeat(n)}
-  return `${w}::${text}::`;
-}
 
 /* ---------- compose ---------- */
-function composeRaw0(){
-  CK={compact:!!S.out.compact,auto:!!S.out.auto,checks:[]};
-  const O=outfitLayers(),N=narrOn();
-  const raw={
-    identity:(N?[speciesSentence(),animalSentence()]:[identitySentence(),speciesSentence(),animalSentence()]).filter(Boolean).join(" "),
-    palette:(N&&S.out.mode!=="outfit")?narrPalette():paletteSentence(S.out.mode==="outfit"?"The outfit":undefined),
-    eyes:N?narrEyes():eyesSentence(),face:N?"":faceSentence(),hair:N?narrHair():hairSentence(),body:N?narrBody():bodySentence(),skin:N?narrSkin():skinSentence(),makeup:N?"":makeupSentence(),
-    garments:O.garments+((COVNOW&&COVNOW.clause&&O.garments)?(CK.compact?", "+COVNOW.clauseCompact:" "+COVNOW.clause):""),accessories:O.accessories,underwear:O.underwear,details:O.details,
-    extras:[S.out.must.trim()?`Additional details include ${S.out.must.trim().replace(/[.\s]+$/,"")}.`:"",(window.robesNotes?window.robesNotes(S.out.notes):S.out.notes).trim()].filter(Boolean).join(" ").replace(/ , /,", ")
-  };
-  if(S.out.repeatBody&&raw.body&&!CK.compact)raw.body=raw.body+" "+raw.body;
-  intimateApply(raw);
-  if(isMale())Object.keys(raw).forEach(k=>{if(k!=="extras")raw[k]=maleize(raw[k])});
-  if(N&&S.out.mode!=="outfit")narrNotes();
-  if(CK.compact&&raw.palette)raw.palette=raw.palette.replace(/^.*? (?:has|uses) /,"").replace(/ color palette/," palette");
-  if(CK.compact)Object.keys(raw).forEach(k=>{raw[k]=(raw[k]||"").replace(/[.\s]+$/,"")});
-  const inMode=new Set(MODE_LAYERS[S.out.mode]||MODE_LAYERS.full);
-  const layers=S.order.map(id=>{
-    const def=LAYER_DEFS.find(d=>d[0]===id),ls=S.layers[id]||{},on=ls.on!==false,w=ls.w||1;
-    return{id,label:def[1],text:raw[id]||"",on,w,inMode:inMode.has(id),out:weigh(raw[id]||"",w,S.out.wfmt)};
-  });
-  let body=layers.filter(l=>l.on&&l.inMode&&l.text).map(l=>l.out).join(CK.compact?", ":" ").replace(/\s+/g," ").trim();
-  const blocked=!Policy.explicitAllowed();
-  if(S.out.explicit&&!blocked)body+=(CK.compact?", ":"\n\n")+"NSFW, Explicit";
-  const prompt=[S.out.sheet&&S.out.mode!=="outfit"?CHARACTER_SHEET_PREFIX:"",body].filter(Boolean).join("\n\n");
-  runChecks(layers,prompt);
-  return{layers,prompt,checks:CK.checks,blocked};
-}
 
 /* ---------- extra design checks ---------- */
 const BUST_SIZE_RANK=["flat chest","petite chest","small breasts","small-to-medium breasts","medium breasts","full breasts","large breasts","very large breasts"];
 const BUST_WEIGHT_RANK=["minimal weight","light delicate fullness","soft natural fullness","moderate fullness","heavy natural fullness","lush fullness"];
-function rgbOf(hex){const n=parseInt((hex||"#888888").slice(1),16);return[n>>16&255,n>>8&255,n&255]}
-function hexFor(name){return COLORS[(name||"").toLowerCase()]||COLORS[name]||""}
-function colorDist(a,b){const x=rgbOf(a),y=rgbOf(b);const rm=(x[0]+y[0])/2;return Math.sqrt((2+rm/256)*(x[0]-y[0])**2+4*(x[1]-y[1])**2+(2+(255-rm)/256)*(x[2]-y[2])**2)}
-function runChecks(layers,prompt){
-  const sz=BUST_SIZE_RANK.indexOf(S.c.bustSize),wt=BUST_WEIGHT_RANK.indexOf(S.c.bustWeight);
-  if(sz>=0&&wt>=0&&((sz<=2&&wt>=4)||(sz>=6&&wt<=1)))note("warn",`Breast size “${S.c.bustSize}” and weight “${S.c.bustWeight}” don’t match.`,{label:"Clear weight",fn:()=>mut(()=>{delete S.c.bustWeight})});
-  if(S.c.bustSize&&/flat|petite/.test(S.c.bustSize)&&/pendulous/.test(S.c.bustShape||""))note("warn",`Breast shape “${S.c.bustShape}” doesn’t suit “${S.c.bustSize}”.`,{label:"Clear shape",fn:()=>mut(()=>{delete S.c.bustShape})});
-  const one=g("eyeOne"),two=g("eyeTwo"),cfg=S.c.eyeConfig||"";
-  if(cfg&&cfg!=="matching"&&cfg!=="luminous matching"&&one&&two&&one.toLowerCase()===two.toLowerCase())note("info",`Eye setting “${cfg}” needs two different colors, but both eyes are ${one}.`,{label:"Use matching",fn:()=>mut(()=>{S.c.eyeConfig="matching"})});
-  if(cfg&&cfg!=="matching"&&cfg!=="luminous matching"&&(!one||!two)&&(one||two))note("info",`Eye setting “${cfg}” needs a second eye color.`);
-  const unresolved=[];
-  Object.entries(S.c).forEach(([f,v])=>{if(typeof v==="string"&&v[0]==="@")v.split("+").forEach(x=>{if(x[0]==="@"&&!S.pal[x.slice(1)])unresolved.push([f,x.slice(1)])})});
-  unresolved.forEach(([f,s])=>note("warn",`${labelOf(f)} follows the ${s} palette slot, but that slot is empty.`));
-  cur().items&&Object.entries(cur().items).forEach(([f,it])=>{if(typeof it.c==="string"&&it.c[0]==="@"){const sl=it.c.split("+").map(x=>x.replace(/^@/,""));if(sl.every(k=>!S.pal[k]))note("info",`${OUT_LABEL[f]} follows the ${sl.join(" + ")} slot, which is empty, so it has no color.`)}});
-  const p=hexFor(S.pal.primary),s2=hexFor(S.pal.secondary);
-  if(p&&s2&&colorDist(p,s2)<85)note("warn",`Primary (${S.pal.primary}) and secondary (${S.pal.secondary}) look very alike. The palette may read as one color.`);
-  const sk=g("skinTone")&&(SKIN_HEX[g("skinTone")]||hexFor(g("skinTone")));
-  if(sk&&p&&colorDist(sk,p)<45&&cur().items.top)note("info",`The primary color is close to the skin tone, so the top may blend into skin.`);
-  const lp=layers.filter(l=>l.on&&l.inMode&&l.text);
-  const toks=Math.round(prompt.length/4);
-  {const m=naiModel();
-  if(toks>m.max)note("warn",`The prompt is about ${toks} tokens, over the ${m.label} limit of about ${m.max}, so the end may be cut off. Turn on compact tags or switch off a layer.`,{label:"Compact tags",fn:()=>mut(()=>{S.out.compact=true})});
-  else if(toks>m.max*0.9)note("info",`The prompt is about ${toks} tokens, close to the ${m.label} limit of about ${m.max}. Compact tags make it shorter if you need room.`,{label:"Compact tags",fn:()=>mut(()=>{S.out.compact=true})});}
-  if(S.out.mode!=="outfit"&&!S.c.subjectType&&!S.c.age)note("info","No age category or species chosen. The prompt will say “the "+(isMale()?"man":"woman")+"”.");
-  if(!lp.length)note("info","Nothing to write yet. Pick a subject, or choose a starting point.");
-}
 const LABELS={};
 
 
@@ -1721,12 +1423,6 @@ const SKIN_TOK_F={"natural skin texture with a smooth, golden glow": ["natural s
   HERITAGE_CLEAR.push("finishColor","markingColor");
 })();
 /* fill {c} with a color, or drop it cleanly when no color is set */
-function skinTok(text,col){
-  if(!text)return"";let t=text;
-  if(col){t=t.replace(/\b(a|an) \{c\}/gi,()=>`${anA(col)} ${col}`).replace(/\{c\}/g,col)}
-  else t=t.replace(/\{c\}-?\s?/g,"");
-  return t.replace(/\s{2,}/g," ").replace(/\s+,/g,",").trim();
-}
 skinSentence=function(){
   const p=[],fc=g("finishColor"),mc=g("markingColor"),fin=g("skinFinish"),mk=g("markings");
   if(g("skinTone"))p.push(`${g("skinTone")} skin`);if(g("undertone"))p.push(`${g("undertone")} undertones`);

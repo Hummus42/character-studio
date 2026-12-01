@@ -3010,18 +3010,6 @@ function presetSexOk(p){
 
 /* ---- pronouns: the sentence builders write "She/Her"; male mode converts the finished layer text ---- */
 const OBJ_NEXT=/^(and|or|but|with|in|on|at|to|from|as|while|so|by|for|over|into|under|up|down|out|off|close|tight|apart|together|away|too|is|are|was|were|has|have|that|which|who|when|where|then|than|if|until|after|before)$/i;
-function maleize(t){
-  if(!t)return t;
-  return String(t)
-    .replace(/\bShe\b/g,"He").replace(/\bshe\b/g,"he")
-    .replace(/\bHerself\b/g,"Himself").replace(/\bherself\b/g,"himself")
-    .replace(/\bHers\b/g,"His").replace(/\bhers\b/g,"his")
-    .replace(/\b[Hh]er\b/g,(m,off,str)=>{
-      const after=str.slice(off+3),mm=after.match(/^\s+([^\s.,;:!?)\]}]+)/);
-      const poss=!!mm&&!OBJ_NEXT.test(mm[1].replace(/[^A-Za-z]/g,""));
-      return m[0]==="H"?(poss?"His":"Him"):(poss?"his":"him");
-    });
-}
 
 /* ---- labels that change in male mode ---- */
 const MALE_LABELS={bustSize:"Chest size",bustShape:"Chest shape",bustWeight:"Chest definition",faceMark:"Facial mark",

@@ -1,7 +1,4 @@
 /* ---- v50: color slots inside option text ---- */
-function fillItem(v,c,c2){const inline=/\{c\}/.test(v);let t=v;if(inline){t=c?t.replace(/\b(a|an) \{c\}/gi,()=>anA(c)+" "+c).replace(/\{c\}/g,c):t.replace(/\{c\}-and-/g,"").replace(/\{c\}-?\s?/g,"")}return{t:fillC2(t,c2).replace(/\s{2,}/g," ").trim(),inline}}
-function fillC2(t,col){const c=rc(col||"");if(!c)return t.replace(/\{c2\}/g,"contrast");return t.replace(/\b(a|an) \{c2\}/gi,(m,a)=>anA(c)+" "+c).replace(/\{c2\}/g,c)}
-function fillD(v,col){if(!v)return"";const c=rc(col||"");if(!c)return skinTok(v,"");return v.replace(/\b(a|an) \{c\}/gi,()=>anA(c)+" "+c).replace(/\{c\}/g,c)}
 function itemColor2Button(field,it){
   const c=rc(it.c2||""),hex=c?(hexFor(c)||Sprite.hexFor(c)):null,link=it.c2&&it.c2[0]==="@"?it.c2.slice(1):"";
   return h("button",{type:"button",class:"pick color mini","aria-haspopup":"dialog","aria-expanded":"false",title:"Second color for "+OUT_LABEL[field],
@@ -39,9 +36,6 @@ if(STEP_FIELDS.concept&&!STEP_FIELDS.concept.includes("noseColor"))STEP_FIELDS.c
 })();
 
 /* ---- v52: accent and detail colors follow the palette unless you pick one ---- */
-function autoAccent(main){const m=String(main||"").toLowerCase();for(const k of ["accent","secondary","third","extra","primary"]){const v=S.pal[k];if(v&&String(v).toLowerCase()!==m)return{k,v}}return{k:"",v:""}}
-function accentFor(f,it){if(!/\{c2\}/.test(it.v))return"";const c2=it.c2;if(c2==="-")return"";if(c2&&c2!=="auto")return rc(c2);return autoAccent(itemColor(f,it)).v}
-function dcolFor(o,f){const v=(o.dcol||{})[f];if(v==="-")return"";if(v&&v!=="auto")return rc(v);return autoAccent("").v}
 function accentButton(label,cur,eff,autoName,onAuto,onNone,onPick,title){
   const hex=eff?(hexFor(eff)||Sprite.hexFor(eff)):null,mode=!cur||cur==="auto"?"auto":cur==="-"?"none":cur[0]==="@"?"slot":"fixed";
   return h("button",{type:"button",class:"pick color mini","aria-haspopup":"dialog","aria-expanded":"false",title,
@@ -341,7 +335,6 @@ function renderStage(){
 /* ---------- side tabs ---------- */
 /* v127: image model token budgets (V5 Full about 1471, V5 Curated about 703, V4 and V4.5 about 512) */
 const NAI_MODELS={v5:{label:"V5",max:1471},v5c:{label:"V5 Curated",max:703},v45:{label:"V4 / V4.5",max:512}};
-function naiModel(){return NAI_MODELS[S&&S.out&&S.out.model]||NAI_MODELS.v5}
 function stats(t){const w=t.trim()?t.trim().split(/\s+/).length:0,m=naiModel();return `${w} words · ${t.length} characters · about ${Math.round(t.length/4)} of ${m.max} tokens (${m.label})`}
 function renderPrompt(){
   const C=LASTC;$("#output").value=C.prompt;$("#stats").textContent=stats(C.prompt);
@@ -366,15 +359,6 @@ function renderChecks(){
   const cs=LASTC.checks.slice().sort((a,b)=>(a.level==="warn"?0:1)-(b.level==="warn"?0:1));
   if(!cs.length)box.append(h("p",{class:"muted",text:"No conflicts found. The design reads cleanly."}));
   cs.forEach(c=>box.append(h("div",{class:"chk-item "+c.level},h("span",{class:"lvl",text:c.level==="warn"?"Check":"Note"}),h("p",{text:c.msg}),c.fix?h("button",{type:"button",class:"btn sm",onclick:c.fix.fn,text:c.fix.label}):null)));
-}
-function negText(){
-  const parts=[];
-  if(S.out.negGeneral!==false)parts.push(Q_GENERAL);
-  if(S.out.negCharacter!==false)parts.push(Q_CHARACTER);
-  if(S.out.negOutfit!==false)parts.push(Q_OUTFIT);
-  if(S.out.negPortrait===true||/full body/.test(S.out.framing))parts.push(S.out.negPortrait===true?Q_PORTRAIT:"");
-  const av=S.out.avoid.trim();if(av)parts.unshift(av.replace(/[.\s]+$/,""));
-  return parts.filter(Boolean).join(", ");
 }
 function qualityText(){
   const blocked=!Policy.explicitAllowed();
@@ -1234,82 +1218,6 @@ const narrOn=()=>!!S&&S.out.style==="narrative"&&!S.out.compact;
 const narrDropped=id=>narrOn()&&NARR_DROPPED.has(id);
 const COLW="blue|orange|green|brown|gray|grey|pink|red|purple|violet|gold|golden|silver|amber|yellow|white|black|teal|aqua|lavender|peach|cream|ivory|tan|bronze|copper|beige";
 const hyC=c=>String(c||"").replace(new RegExp("^(.*[a-z]) ("+COLW+")$","i"),"$1-$2");
-function narrOrder(o,on){
-  o=o.slice();const b=o.indexOf("body"),s=o.indexOf("skin");if(b<0||s<0)return o;
-  if(on&&b<s){o.splice(s,1);o.splice(b,0,"skin")}
-  else if(!on&&s<b){o.splice(s,1);o.splice(o.indexOf("body")+1,0,"skin")}
-  return o;
-}
-function narrPalette(){
-  const Sx=cap(subjectPhrase()),seen=new Set(),all=["primary","secondary","third","accent","extra"].map(k=>S.pal[k]).filter(c=>{if(!c)return false;const k=c.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
-  if(!all.length)return"";
-  const main=all.slice(0,3),name=(S.out.palName||"").trim()||joinNatural(main);
-  const list=joinNatural(all.length===1?[withArticle(all[0])]:[withArticle(all[0]),...all.slice(1,-1),hyC(all[all.length-1])+" accents"]);
-  return `${Sx} has ${anA(name)} ${name} color palette built around ${list}.`;
-}
-function narrEyes(){
-  const Sx=cap(subjectPhrase()),strip=v=>(v||"").replace(/\s*eyes?$/i,""),one=hyC(strip(g("eyeOne"))),two=hyC(strip(g("eyeTwo"))),cfg=S.c.eyeConfig||"";
-  const A=one||two,B=two||one,same=!A||!B||A.toLowerCase()===B.toLowerCase(),P=`${Sx}’s eyes`;
-  if(!A)return"";
-  if(same)return cfg==="luminous matching"?`${P} are a luminous ${A}.`:`${P} are ${A}.`;
-  const pair=`with one ${A} eye and one ${B} eye`;
-  switch(cfg){
-    case "heterochromatic":return `${P} are heterochromatic, ${pair}.`;
-    case "softly mismatched":return `${P} are subtly mismatched, ${pair}.`;
-    case "mystically mismatched":return `${P} are mystically mismatched, with one glowing ${A} eye and one glowing ${B} eye.`;
-    case "gradient-tinted":return `${P} are gradient-tinted, fading from ${strip(g("eyeOne"))||strip(g("eyeTwo"))} at the pupil to ${strip(g("eyeTwo"))||strip(g("eyeOne"))} at the outer edge.`;
-    case "ringed heterochromia":return `${P} are ringed, mostly ${A} with a distinct ${B} ring around the outer edge.`;
-    case "sectoral heterochromia":return `${P} are sectoral, mostly ${A} with ${withArticle(B)} wedge-shaped sector.`;
-    default:return `${P} are mismatched, ${pair}.`;
-  }
-}
-function narrHair(){
-  const hi=hairIssues(),Sx=cap(subjectPhrase()),bangs=g("bangs"),out=[];
-  const nounTex=hi.tex&&/(waves|curls|coils)$/i.test(hi.tex)?hi.tex:"",lead=[hi.len,nounTex?"":hi.tex].filter(Boolean),withTex=nounTex?`, with ${nounTex}`:"";
-  let desc;
-  if(hi.sty)desc=/\bhair$/i.test(hi.sty)?[...lead,hi.sty].join(", "):`${lead.length?lead.join(", ")+" hair":"hair"} styled as ${withArticle(hi.sty)}`;
-  else desc=`${lead.length?lead.join(", ")+" hair":"hair"}`;
-  let s=`${Sx} has ${desc}${withTex}`;
-  if(hi.mv)s+=` that ${hi.mv}`;
-  const base=g("hairBase"),under=g("hairUnderlayer"),inner=g("hairInner"),hl=g("hairHighlights"),blend=g("hairBlend");
-  const rest=[];
-  if(under)rest.push(withArticle(`${hyC(under)} underlayer`));
-  if(inner)rest.push(`${hyC(inner)} inner sections`);
-  if(hl)rest.push(`${hyC(hl)} highlights`);
-  if(blend)rest.push(/^blended /.test(blend)?blend:`${blend}`);
-  else if(base&&hl&&base.toLowerCase()!==hl.toLowerCase())rest.push(`blended ${base} and ${hl} gradient streaks`);
-  if(base){s+=`, featuring ${withArticle(`${hyC(base)} base`)}`+(rest.length?` with ${joinNatural(rest)}`:"")}
-  else if(rest.length)s+=`, featuring ${joinNatural(rest)}`;
-  out.push(s+".");
-  if(bangs)out.push(`${Sx} also has ${withArticle(bangs)}.`);
-  if(facialHairText())out.push(`${Sx} also has ${facialHairText()}.`);
-  return out.join(" ");
-}
-function narrSkin(){
-  const Sx=cap(subjectPhrase()),tone=g("skinTone"),und=g("undertone"),fin=g("skinFinish"),mk=g("markings");
-  const parts=[und&&`${und} undertones`,fin,mk&&!/^no markings$/i.test(mk)?mk:""].filter(Boolean);
-  if(tone)return `${Sx} has ${anA(tone)} ${tone} skin tone${parts.length?` with ${joinNatural(parts)}`:""}.`;
-  return parts.length?`${Sx} has ${joinNatural(parts)}.`:"";
-}
-function narrBody(){
-  const Sx=cap(subjectPhrase()),size=g("bustSize"),shape=g("bustShape"),weight=g("bustWeight"),bf=activeBodyForm(),noLeg=!!(bf&&(bf.noLegs||bf.dropLegs))||fullBeast();
-  const extra=[shape&&withArticle(shape),weight].filter(Boolean),bust=size?`${withArticle(size)}${extra.length?` with ${joinNatural(extra)}`:""}`:(extra.length?joinNatural(extra):"");
-  const height=g("heightStature"),soft=g("bodySoftness"),frame=height&&soft?`${height} with ${withArticle(soft)}`:(height||withArticle(soft));
-  const s1=[frame,bust,g("shoulderShape"),withArticle(g("torsoShape")),withArticle(g("waistShape"))].filter(v=>v&&v!=="a ");
-  const s2=[withArticle(g("stomachShape")),g("hipShape"),noLeg?"":g("thighBuild"),noLeg?"":g("legShape"),noLeg?"":withArticle(g("buttSize")),withArticle(g("armShape")),g("bodyHair"),g("posture")].filter(v=>v&&v!=="a ");
-  const out=[];
-  if(s1.length)out.push(`${Sx} has ${joinNatural(s1)}.`);
-  if(s2.length)out.push(`${Sx} has ${joinNatural(s2)}.`);
-  if(bf)out.push(bf.s);
-  const bm=g("bodyMarkings");if(bm)out.push(cap(bm.replace(/[.\s]+$/,""))+".");
-  const hd=g("handShape");if(hd)out.push(`${Sx}’s hands are ${hd}.`);
-  return out.join(" ");
-}
-function narrNotes(){
-  const set=[...NARR_DROPPED].filter(id=>S.c[id]!=null&&S.c[id]!==""&&S.c[id]!=="none");
-  const names=set.map(id=>labelOf(id).toLowerCase());
-  note(set.length?"warn":"info",`The Flowing sentence style leaves out the face (shape, expression, brows, nose, mouth, beauty mark, impression), eye details (shape, sclera, pupils, iris, eyelashes), makeup and nails.${set.length?` Set but left out: ${joinNatural(names)}.`:""}`,{label:"Use Full detail sentences",fn:()=>mut(()=>{S.out.style="studio";S.order=narrOrder(S.order,false)})});
-}
 function narrDim(el){if(el&&el.nodeType&&narrOn()){el.classList.add("dropped");el.setAttribute("inert","")}return el}
 function narrCallout(kind){
   if(!narrOn())return null;
@@ -1460,56 +1368,8 @@ function narrStyleRows(){
 const INTIMATE_FIELDS=["nippleColor","nippleType","nippleLength","areolaColor","areolaType","areolaSize","vaginaColor","vaginaType","penisColor","penisType","penisSize","pubicHair"];
 const INTIMATE_COVERING=["top","bottom","corset","outerwear","bra","panties"];
 const intimateSet=()=>INTIMATE_FIELDS.filter(f=>S.c[f]!=null&&S.c[f]!==""&&S.c[f]!=="none");
-function intimateGate(){
-  if(S.out.mode==="outfit")return{open:false,why:"mode",msg:"Outfit only mode doesn’t write the body."};
-  /* the existing safeguard decides, the same way it does for adult body presets and the explicit tag */
-  if(!Policy.presetAllowed({adultOnly:true}))return{open:false,why:"policy",msg:Policy.presetNote({adultOnly:true})||"Not available for this subject."};
-  if(!Policy.explicitAllowed())return{open:false,why:"policy",msg:Policy.reason()||Policy.banner()||"Not available for this design."};
-  if(S.out.mode!=="char"){
-    const worn=INTIMATE_COVERING.filter(f=>cur().items[f]);
-    if(worn.length)return{open:false,why:"clothed",msg:"Only used when the outfit is nude or the output mode is Character only. This outfit has: "+worn.map(f=>OUT_LABEL[f].toLowerCase()).join(", ")+"."};
-  }
-  return{open:true};
-}
 const intimateDropped=id=>INTIMATE_FIELDS.includes(id)&&!intimateGate().open;
-function intimateStrip(){
-  const o=cur(),L=o.lock||{};let kept=0;
-  INTIMATE_COVERING.forEach(f=>{if(!o.items[f])return;if(L["*"]||L[f]){kept++;return}delete o.items[f]});
-  o.showUnder=false;return kept;
-}
-function intimateFix(){return{label:"Remove clothing",fn:()=>{let k=0;mut(()=>{k=intimateStrip()});if(k)toast(k+" locked item"+(k>1?"s were":" was")+" kept.")}}}
 /* her pubic hair in plain words: every value reads as a full phrase that names the hair (or says there is none) */
-function pubicPhrase(v){v=String(v||"").trim();if(!v)return"";
-  const bare=/^(?:smooth and bare|bare|smooth|shaved|waxed|hairless)(.*)$/i.exec(v);if(bare)return "a smooth bare mound with no pubic hair"+(bare[1]?bare[1].replace(/^ with /," and "):"");
-  if(/pubic|hair rising from|happy trail/i.test(v))return v;
-  if(/hair(?![a-z])/i.test(v))return v.replace(/hair(?![a-z])/i,"pubic hair");
-  return v.replace(/(landing strip|patch|triangle|bush|strip|heart|crescent|tuft)(?![a-z-])/i,"$1 of pubic hair")}
-function intimateText(){
-  const G=id=>{const v=S.c[id];return v&&v!=="none"?rc(String(v)):""},C=CK.compact;
-  const nip=[G("nippleColor"),G("nippleType"),G("nippleLength")].filter(Boolean),are=[G("areolaColor"),G("areolaType"),G("areolaSize")].filter(Boolean);
-  const vc=G("vaginaColor"),vt=G("vaginaType"),ph=G("pubicHair"),pc=G("penisColor"),pt=G("penisType"),ps=G("penisSize"),out=[];
-  if(C){
-    if(nip.length)out.push(nip.join(", ")+" nipples");
-    if(are.length)out.push(are.join(", ")+" areolae");
-    if(vc||vt)out.push([vc,vt].filter(Boolean).join(", ")+" vagina");
-    if(pc||pt||ps)out.push([ps,pc,pt].filter(Boolean).join(", ")+" penis");
-    if(ph)out.push(isMale()?ph:pubicPhrase(ph));
-    return out.join(", ");
-  }
-  if(nip.length)out.push(`Her nipples are ${joinNatural(nip)}.`);
-  if(are.length)out.push(`Her areolae are ${joinNatural(are)}.`);
-  if(vt)out.push(`Her ${vc?vc+" ":""}vagina is ${vt}.`);else if(vc)out.push(`Her vagina is ${vc}.`);
-  {const pa=[ps,pc].filter(Boolean);if(pt)out.push(`Her ${pa.length?pa.join(", ")+" ":""}penis is ${pt}.`);else if(pa.length)out.push(`Her penis is ${joinNatural(pa)}.`)}
-  if(ph)out.push(`She has ${isMale()?ph:pubicPhrase(ph)}.`);
-  return out.join(" ");
-}
-function intimateApply(raw){
-  const set=intimateSet();if(!set.length||S.out.mode==="outfit")return;
-  const gt=intimateGate();
-  if(!gt.open){if(gt.why==="clothed"&&S.outfits.some((o,i)=>i!==S.cur&&!INTIMATE_COVERING.some(f=>o.items[f])))return;
-    note("info",`Intimate details (${set.length} set) are held out of the prompt. ${gt.msg}`,gt.why==="clothed"?intimateFix():undefined);return}
-  const t=intimateText();if(t)raw.body=raw.body?raw.body+(CK.compact?", ":" ")+t:t;
-}
 function intimateRows(f){
   const gt=intimateGate();
   f.append(sub("Intimate details","Adult subjects only. Used only when the outfit is nude (no top, bottom, "+(isMale()?"vest or armor layer, outerwear, undershirt or underwear":"corset, outerwear, bra or panties")+") or the output mode is Character only. Written after the body paragraph."));
@@ -1770,44 +1630,6 @@ const COV_MID=/midi|tea-length|knee-length|pencil skirt|calf/i;
 const COV_SLEEVE=/long[- ]sleeve|sweater|cardigan|jacket|coat|parka|blazer|hoodie|turtleneck|henley|flannel|cloak|peacoat/i;
 const COV_BARE=/sleeveless|strapless|tank|camisole|halter|off-shoulder|slipping|bare shoulders|unbuttoned|worn open|open over|short-sleeve|puff-sleeve|cap-sleeve/i;
 const COV_CROP=/crop|bandeau|bikini|bralette|cut-?out|tied|tube|bustier|micro|halter|plunging|sheer|mesh|bodysuit|corset|unbuttoned|open-front/i;
-function coverageHolds(){
-  const o=cur(),it=o.items,st=outfitState(o),drop=st.drop||{};
-  const nm=f=>(it[f]&&!drop[f])?it[f].v:"";
-  const top=nm("top"),bot=nm("bottom"),out=nm("outerwear");
-  const isDress=!!(top&&parseOpt("top",top).kind==="dress");
-  let lowName=bot||(isDress?top:"");let legSrc="skirt";
-  let legs="";
-  if(lowName&&!COV_OPEN.test(lowName)){if(COV_FLOOR.test(lowName))legs="full";else if(COV_MID.test(lowName))legs="mid"}
-  if(legs!=="full"&&out&&COV_FLOOR.test(out)&&!COV_OPEN.test(out)&&!COV_BARE.test(out)){legs="full";lowName=out;legSrc="gown"}   /* a floor-length gown or coat over a shorter skirt still covers the legs */
-  const sleeved=n=>n&&COV_SLEEVE.test(n)&&!COV_BARE.test(n);
-  const arms=sleeved(top)||sleeved(out);
-  const mid=isDress&&!COV_CROP.test(top)&&!/bodycon|mini|micro/i.test(top);   /* one-piece dresses and gowns only: tees and blouses do not need it */
-  const want=[];
-  if(legs==="full")want.push("thighBuild","legShape");else if(legs==="mid")want.push("thighBuild");
-  if(arms)want.push("armShape");
-  if(mid)want.push("stomachShape");
-  const holds=[...new Set(want)].filter(f=>S.c[f]!=null&&S.c[f]!==""&&S.c[f]!=="none");
-  return{legs,arms,mid,holds,lowName,
-    clause:legs==="full"?`Her ${legSrc} falls all the way to the floor, completely covering her legs and thighs.`:"",
-    clauseCompact:legs==="full"?`${legSrc} falls to the floor covering the legs`:""};
-}
-function composeRaw(){
-  COVNOW=null;
-  if(!S.out.coverMatch||S.out.mode==="char"||S.out.mode==="outfit"||(S.layers.garments&&S.layers.garments.on===false))return composeRaw0();
-  const ck0=CK;let cv;CK={compact:false,auto:!!S.out.auto,checks:[]};   /* outfitState writes notes; this scratch CK swallows them */
-  try{cv=coverageHolds()}finally{CK=ck0}
-  if(!cv.holds.length&&!cv.clause)return composeRaw0();
-  COVNOW=cv;
-  const c0=S.c;S.c={...c0};cv.holds.forEach(f=>{delete S.c[f]});
-  try{
-    const r=composeRaw0();
-    if(cv.holds.length){
-      const why=cv.legs==="full"?`The ${cv.lowName} covers the legs.`:cv.legs==="mid"?`The ${cv.lowName} covers the thighs.`:"This outfit covers the body.";
-      note("info",`${why} These body details are left out of the prompt so the generator doesn’t pull the clothes aside: ${joinNatural(cv.holds.map(f=>labelOf(f).toLowerCase()))}. Your overall body shape and size still apply.`,{label:"Keep all body details",fn:()=>mut(()=>{S.out.coverMatch=false})});
-    }
-    return r;
-  }finally{S.c=c0;COVNOW=null}
-}
 /* ---- v91: "Griffin robes" starting point (imported from a saved design) ---- */
 (function(){
   const addO=(f,v,t,fam,s,g)=>{OUTFIT[f]=OUTFIT[f]||[];if(!OUTFIT[f].some(i=>i.v===v)){const it={v,t};if(fam)it.f=fam;if(s)it.s=s;if(g)it.g=g;OUTFIT[f].push(it)}};

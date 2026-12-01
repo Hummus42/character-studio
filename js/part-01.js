@@ -543,13 +543,6 @@ const Policy=(()=>{
 function itemTiers(field,o){return Policy.tiers(o,o.t||"CUSL")}
 
 /* Builds the prompt with Policy's view applied, then adds Policy's notices. */
-function compose(){
-  const r=Policy.view(composeRaw);
-  Policy.notices().forEach(n=>r.checks.push(n));
-  r.blocked=!Policy.explicitAllowed();
-  r.banner=Policy.banner();
-  return r;
-}
 
 
 const KIND_RULES={
@@ -566,7 +559,6 @@ const KIND_RULES={
   hipAccessory:[["bag",/pouch|satchel|bag|purse|canteen|book|bottle|camera|phone|wallet/],["chain",/chain|charm|tassel|bell/],["hip",/./]],
   bra:[["bra",/./]],panties:[["panty",/./]],corset:[["corset",/./]],wristAccessory:[["wrist",/./]],tagCharm:[["tag",/./]],earAccessory:[["ear",/./]],ringAccessory:[["ring",/./]]
 };
-function kindOf(field,value){const rules=KIND_RULES[field];if(!rules)return"";const v=value.toLowerCase();for(const [k,rx] of rules)if(rx.test(v))return k;return""}
 /* ===== Color lookup ===== */
 const Sprite=(()=>{
     const SKINS=[["Fair","#f6dcc8"],["Light","#efc7a8"],["Tan","#d9a67e"],["Brown","#a8714d"],["Deep","#7a4a31"],["Dark","#503023"]];
