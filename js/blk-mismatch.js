@@ -19,7 +19,7 @@
   /* (the sentences are in engine-intimate.js) */
   intimateRows=function(f){
     const gt=intimateGate();
-    f.append(sub("Intimate details","Adult subjects only. Used only when the outfit is nude (no top, bottom, "+(isMale()?"vest or armor layer, outerwear, undershirt or underwear":"corset, outerwear, bra or panties")+") or the output mode is Character only. Written after the body paragraph. Leave the left colors empty for a matching pair."));
+    f.append(sub("Intimate details","Adult subjects only. Nipple and areola details, and vagina and pubic hair details, are each used when that part of her shows in the outfit, pose and framing, or the output mode is Character only (the Finish tab can change either). Written after the body paragraph. Leave the left colors empty for a matching pair."));
     if(!gt.open){
       f.append(h("p",{class:"callout warn"},gt.msg));
       if(gt.why==="clothed")f.append(h("div",{class:"btnrow"},h("button",{type:"button",class:"btn sm",onclick:intimateFix().fn,text:"Remove clothing from this outfit"})));

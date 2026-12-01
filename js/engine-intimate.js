@@ -3,8 +3,9 @@
    from what she wears, layer by layer, then from the words that uncover or cover her (pose, Notes, scene), her body form
    and the framing: "bare" and "sheer" write its details, "part" (underboob, plunging, pasties) and "hidden" do not.
    A piece nobody has described counts as covering, so a gap can only leave details out. The safeguards decide first.
-   ZONES.on is the switch: off, the old rule applies (all or nothing). ---- */
-const ZONES={on:false};
+   The Finish tab can set either zone to Always or Never (S.out.zoneB, S.out.zoneV). ZONES.on=false brings back the old
+   all-or-nothing rule (used by the tests). ---- */
+const ZONES={on:true};
 
 /* her pubic hair in plain words: every value reads as a full phrase that names the hair (or says there is none) */
 function pubicPhrase(v){v=String(v||"").trim();if(!v)return"";
@@ -18,16 +19,17 @@ const COVER_RX={
   /* words that make a piece reach the other zone */
   onepiece:/\b(dress|gown|leotard|bodysuit|body ?stocking|one-piece|romper|jumpsuit|catsuit|playsuit|shift|nightgown|nightie|negligee|babydoll|chemise|slip|teddy|swimsuit|highleg|kimono|yukata|hanfu|qipao|cheongsam|sundress|robe|tunic|toga|apron|towel|bedsheet|sheet|blanket|habit|cassock|coat|ball ?gown|overalls|dungarees|onesie|pajamas|suit|chiton|costume|straitjacket|armor|armour|uniform|sari|poncho|muumuu|bikini(?! top| bra))\b/i,
   /* sheer cloth; sleeves, trains, panels and the like do not count */
-  sheer:/\b(see-through|sheer(?!-panel)|transparent|translucent|gauzy|diaphanous|fishnet|mesh(?![- ]cut)|(?<!-)soaked|wet (?:white|t-shirt|shirt|blouse|silk)|clinging wet)\b/i,
+  sheer:/\b(see-through|sheer(?!-panel)|transparent|translucent|gauzy|diaphanous|fishnet|mesh(?![- ]cut)|(?<!-)soaked(?! (?:dark|at|panties|through))|wet (?:white|t-shirt|shirt|blouse|silk)|clinging wet)\b/i,
   sheerOnly:/\b(?:sheer|see-through|transparent|translucent|mesh|gauzy|fishnet) (?:[a-z-]+ ){0,2}(sleeves?|overlay|panels?|hem|train|cape|veil|back|trim|collar|cuffs?|gloves?|stockings?|thigh-highs?|thighhighs?|socks?|ruffles?|skirt|overskirt|lining|shawl|bow|ribbons?|wings?|midriff|yoke)\b/i,
   sheerLower:/\b(?:sheer|see-through|transparent|translucent|mesh|gauzy) (?:[a-z-]+ ){0,2}(skirt|overskirt|sarong|pareo|panel)\b/i,
   under:/\bover (?:an? |her |its )?(?:matching )?(?:[a-z{}0-9-]+ ){0,4}(bra|bralette|bandeau|camisole|tank top|tank|bikini(?: top)?|bodysuit|leotard|slip|corset|bustier|undershirt|lingerie set|lingerie|swimsuit|crop top|tube top|t-shirt|shirt|blouse|sweater|dress)\b/i,
   /* open over the body */
   open:/\b(hanging (?:wide )?open|worn (?:wide )?open|wide open|falling open|fallen open|thrown open|left open|open over (?:her )?(?:bare|naked)|over her (?:naked|nude|bare) (?:body|skin|chest|breasts)|over nothing)\b(?! at the (?:shoulder|collar|neck))/i,
-  bareB:/\b(bare breasts?|bare chest|exposed breasts?|breasts? (?:exposed|out|bare|spilling out)|topless|slipping off (?:one|both|her) breasts?|off one breast|one breast (?:bare|out|exposed)|cupless|open-cup|open cup|shelf bra|quarter-cup|nipples? (?:exposed|showing|visible|out|peeking out|slipping out)|pulled (?:down|up) (?:below|under|over|above) her breasts|lifted (?:over|above) her breasts|framing her (?:bare )?breasts)\b/i,
+  bareB:/\b(bare breasts?|bare chest|exposed breasts?|breasts? (?:exposed|out|bare|spilling out)|topless|slipping off (?:one|both|her) breasts?|off one breast|one breast (?:bare|out|exposed)|cupless|open-cup|open cup|shelf bra|quarter-cup|nipples? (?:exposed|showing|visible|out|peeking out|slipping out)|(?:pulled|tugged|yanked|rolled|shoved) (?:down|up) (?:off |to |past |below |under |over |above |around )(?:the |her )?(?:bare )?(?:breasts|chest|waist|hips)|off (?:the|her) (?:bare )?breasts|torn open|lifted (?:over|above) her breasts|framing her (?:bare )?breasts)\b/i,
   bareV:/\b(crotchless|open-crotch|open crotch|split-crotch|ouvert|pulled (?:aside|to the side)|pulled down (?:to|around|past)|around her (?:thighs|knees|ankles)|hiked up (?:to|around|over|above) (?:her )?(?:hips?|waist)|lifted to her waist|bottomless|bare pussy|bare crotch|nothing below)\b/i,
   partB:/\b(underboob|sideboob|side ?boob|cleavage|center opening|sideless|overalls|apron|plunging|deep v|low-cut|micro|barely (?:covering|containing|there)|cut-?outs?|keyhole|unbuttoned|undone|unzipped|slipping|pasties|nipple covers?|stickers?|tape|string|strapless|off-shoulder|open back|backless|lace-up|harness|straps?)\b/i};
 function coverOf(f,v){const s=String(v||"").replace(/\{c2?\}(?:-(?:and|to)-\{c2\})?[- ]?/g,""),R=COVER_RX,o={b:"none",v:"none"};
+  if(/stuffed in her mouth|hanging from|in her hand|around her (?:neck|wrist|ankle)|on the floor|pulled over her head/i.test(s))return o;   /* not worn where it would cover her */
   const base={top:["b"],bra:["b"],corset:["b"],bottom:["v"],panties:["v"],outerwear:["b","v"]}[f];
   if(f==="legwear"){if(/\b(tights|pantyhose|leggings|body ?stocking|hose)\b/i.test(s)&&!/thigh-?high/i.test(s))o.v=/fishnet|see-through|crotchless|body ?stocking/i.test(s)?"sheer":"full";return o}
   if(!base){if(/\b(towel|bedsheet|blanket)\b/i.test(s)&&/wrapped|around her body|held/i.test(s)){o.b=o.v="full"}
@@ -57,7 +59,7 @@ const ZONE_WORDS={
   coverB:/\b(covering (?:her )?(?:own )?(?:bare )?(?:breasts|chest)|hand bra|arm bra|hair over (?:her )?breasts)\b/i,
   coverV:/\b(covering (?:her )?(?:own )?crotch|covering (?:her )?(?:own )?privates|hands between her thighs)\b/i,
   not:/\b(no|without|covered|convenient censoring|censored)\s+(?:the\s+)?(nipples?|pussy)\b/i};
-function zoneText(){const p=S.out.pair,a=[S.out.notes,S.c.posture];if(p)a.push(p.scene&&p.id?p.scene:p.solo||p.scene,p.act);return a.filter(Boolean).join(". ")}
+function zoneText(){const p=S.out.pair,a=[window.robesNotes?window.robesNotes(S.out.notes):S.out.notes,S.c.posture];if(p)a.push(p.scene&&p.id?p.scene:p.solo||p.scene,p.act);return a.filter(Boolean).join(". ")}
 /* {b:{state,why},v:{state,why}} for the outfit being written */
 function intimateZones(){
   const o=cur(),R={b:{state:"bare",why:"nothing covers her"},v:{state:"bare",why:"nothing covers her"}};
@@ -84,6 +86,9 @@ function intimateZones(){
     if(/^portrait$/i.test(fr))R.b={state:"hidden",why:"out of frame"};
   }
   const bf=activeBodyForm();if((bf&&bf.noLegs)||fullBeast())R.v={state:"hidden",why:"her body form"};
+  const set={on:"bare",off:"hidden"};
+  if(set[S.out.zoneB])R.b={state:set[S.out.zoneB],why:"set on the Finish tab",set:true};
+  if(set[S.out.zoneV]&&R.v.why!=="her body form")R.v={state:set[S.out.zoneV],why:"set on the Finish tab",set:true};
   return R}
 const zoneShows=z=>z.state==="bare"||z.state==="sheer";
 

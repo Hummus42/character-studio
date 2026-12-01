@@ -131,7 +131,7 @@
   stateFromTemplate=function(t){const b=sft(t);if(b&&b.out){
       if(b.out.style==="narrative"&&typeof narrOrder==="function")b.order=narrOrder(b.order,false);
       b.out.style="studio";b.out.compact=false;/* v197: your own words come from the starting point itself (empty when it has none), never from the last design */
-      ["must","notes","avoid"].forEach(k=>{const v=t&&t.out&&t.out[k];b.out[k]=typeof v==="string"?v:""});if(b.out.pair)b.out.pair={...b.out.pair,compact:false}}
+      delete b.out.zoneB;delete b.out.zoneV;["must","notes","avoid"].forEach(k=>{const v=t&&t.out&&t.out[k];b.out[k]=typeof v==="string"?v:""});if(b.out.pair)b.out.pair={...b.out.pair,compact:false}}
     return b};
 
   /* ---------- Ultra-anime / Ultra-realistic checkboxes (Prompt tab, Scene tab, and the Ultra switch in Quality and UC) ---------- */
@@ -182,6 +182,13 @@
       f.append(h("div",{class:"checks"},
         cbox("qLewd","Add “sexy, lewd” to the quality tags",!!S.out.lewdtag,v=>{S.out.lewdtag=v},{disabled:blocked,reason}),
         cbox("qExplicit","End the prompt with “NSFW, Explicit”",!!S.out.explicit,v=>{S.out.explicit=v},{disabled:blocked,reason})));
+      /* intimate details, per zone: Auto follows the outfit, the pose and the framing */
+      if(typeof intimateZones==="function"&&intimateSet().length&&!isMale()){
+        let z=null;try{z=intimateGate().why==="policy"?null:intimateZones()}catch(e){}
+        const pick=(k,lab,zone)=>{const s=h("select",{"aria-label":lab,onchange:e=>mut(()=>{if(e.target.value)S.out[k]=e.target.value;else delete S.out[k]})},[["","Auto"],["on","Always"],["off","Never"]].map(([v,l])=>h("option",{value:v,selected:(S.out[k]||"")===v?true:null,text:l})));
+          const why=z?(zoneShows(z[zone])?"In the prompt: ":"Left out: ")+({bare:"bare",sheer:"seen through",part:"partly covered",hidden:"hidden"})[z[zone].state]+" ("+z[zone].why+").":"Held back for this design.";
+          return row(lab,why,s)};
+        f.append(pick("zoneB","Nipple and areola details","b"),pick("zoneV","Vagina and pubic hair details","v"))}
       const qa=h("textarea",{id:"qOut",readonly:true,rows:"2","aria-label":"Quality tags"});qa.value=withQualityPreview();
       f.append(h("div",{class:"qucout"},h("div",{class:"nhead"},h("b",{text:"Everything at the start"}),copyBtn(qa,"Quality tags copied")),qa));
       return f;
