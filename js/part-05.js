@@ -104,8 +104,8 @@
   /* v255: people (t: the template lookup): the headmistresses, the boyfriends, the principals and each girl's own robes,
      by template id: their name, blurb and biography */
   const PERSON=id=>/^(principal[a-z0-9]+|[a-z0-9]+(robes|head|man))$/.test(id);
-  DK.people={take:t=>{const o={};(typeof TEMPLATES!=="undefined"?TEMPLATES:[]).forEach(tp=>{if(tp&&PERSON(tp.id))o[tp.id]={name:tp.name,blurb:tp.blurb,bio:cj(tp.bio)}});return o},
-    put:(t,d)=>Object.entries(d).forEach(([id,p])=>{const tp=t(id);if(!tp)return;["name","blurb"].forEach(k=>{if(p[k]!==undefined)tp[k]=p[k]});if(p.bio!==undefined)tp.bio=cj(p.bio)})};
+  DK.people={take:t=>{const o={};(typeof TEMPLATES!=="undefined"?TEMPLATES:[]).forEach(tp=>{if(tp&&PERSON(tp.id)){const e=o[tp.id]={name:tp.name,blurb:tp.blurb,bio:undefined};if(BIO.pending(tp)&&DATA&&DATA.people&&DATA.people[tp.id])PIECES.lazy(e,"bio",()=>cj(DATA.people[tp.id].bio));else e.bio=cj(tp.bio)}});return o},
+    put:(t,d)=>Object.entries(d).forEach(([id,p])=>{const tp=t(id);if(!tp)return;["name","blurb"].forEach(k=>{if(p[k]!==undefined)tp[k]=p[k]});const st=BIO.stub(p);if(st)BIO.later(tp,st,()=>cj(p.bio));else if(p.bio!==undefined)tp.bio=cj(p.bio)})};
   /* v255: "t.<name>" kinds are tables of written lore (an object or a list), read whole from the data */
   const TABLE={take:t=>cj(t),put:(t,d)=>{if(Array.isArray(t)&&Array.isArray(d))t.splice(0,t.length,...cj(d));else Object.entries(d).forEach(([k,v])=>{t[k]=cj(v)})}};
   const fromData=(kind,t)=>{const k=DK[kind]||(/^t\./.test(kind)?TABLE:null);if(!k)return;

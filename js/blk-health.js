@@ -20,7 +20,7 @@
     const rvOf=new Set();(REL.RV||[]).forEach(p=>{rvOf.add(p[0]);rvOf.add(p[1])});
     add("Girls","no secret girlfriend",members.filter(([g,h])=>!sgOf.has(h)&&!((REL.SG_PENDING||{})[h])).map(([g,h])=>HN(h)));
     add("Girls","no rival",members.filter(([g,h])=>!rvOf.has(h)).map(([g,h])=>HN(h)));
-    add("Boys and headmistresses","no bio name or story",members.filter(([g,h])=>{const m=tplById(h+"man"),k=tplById(h+"head");return !m||!k||!(m.bio&&m.bio.fullName)||!(k.bio&&k.bio.fullName)}).map(([g,h])=>HN(h)));
+    add("Boys and headmistresses","no bio name or story",members.filter(([g,h])=>{const m=tplById(h+"man"),k=tplById(h+"head");return !m||!k||!BIO.name(m)||!BIO.name(k)}).map(([g,h])=>HN(h)));
     const FAM=REL.FAM||[],key2=(x,y)=>[x,y].sort().join("|"),rom=new Set((REL.SG||[]).concat(REL.FLING||[]).map(p=>key2(p[0],p[1]))),ageOf=x=>+((B[x]||{}).age)||0;
     add("Family","a tie that is not by blood (the baked-in cast has only real family)",FAM.filter(r=>r[2]!=="blood").map(r=>HN(r[0])+" and "+HN(r[1])));
     add("Family","a family tie that is also a couple or a fling",FAM.filter(r=>rom.has(key2(r[0],r[1]))).map(r=>HN(r[0])+" and "+HN(r[1])));

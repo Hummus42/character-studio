@@ -667,7 +667,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
     const rel=E("dl",{class:"enc-facts enc-c"});
     [["Best friends",b.bestFriends],[ACAD.ROM&&b.romType?ACAD.ROM.label(b.romType):"Girlfriend",b.yuriBuddy],["Flings",b.flings],["Rivals",b.rivals],["Family",b.kin],["Friends",b.friends],["Boyfriend",b.partner]].forEach(([k,v])=>{if(!v)return;
       /* v257: his name leads to his page */
-      const mn=k==="Boyfriend"&&typeof tplById==="function"&&tplById(h+"man"),fn=mn&&mn.bio&&mn.bio.fullName;
+      const mn=k==="Boyfriend"&&typeof tplById==="function"&&tplById(h+"man"),fn=mn&&BIO.name(mn);
       if(fn&&String(v).startsWith(fn)&&ENC.pages["boy:"+h]){rel.append(E("dt",null,k),E("dd",null,lnk("boy:"+h,fn),ENC.linkNames(String(v).slice(fn.length).replace(/^, her boyfriend/,""))));return}
       rel.append(E("dt",null,k),E("dd",null,ENC.linkNames(v)))});
     rel.append(E("div",{class:"enc-facts-tag"},tag("c")));
@@ -891,7 +891,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
         E("p",{class:"enc-note"},"Choose a headmistress to read her page."));
       ENC.FACTIONS.forEach(f=>f.groups.forEach(gid=>{const g=G(gid),c=ENC.crestCols(gid);
         art.append(E("div",{class:"enc-hm"},E("div",{class:"gh"},ENC.crest(gid,22),lnk("group:"+gid,g.name),E("small",null,(ACAD.PRINCIPALS||{})[gid]?" under "+ACAD.PRINCIPALS[gid].full:"")),
-          E("div",{class:"enc-hmgrid"},g.members.map(h=>{const hd=typeof tplById==="function"&&tplById(h+"head"),fn=hd&&hd.bio&&hd.bio.fullName;
+          E("div",{class:"enc-hmgrid"},g.members.map(h=>{const hd=typeof tplById==="function"&&tplById(h+"head"),fn=hd&&BIO.name(hd);
             return E("a",{href:"#",style:{"--gc":vis(gid)},onclick:ev=>{ev.preventDefault();ENC.go(ENC.headPage&&ENC.headPage(h)||"house:"+h)}},ENC.pixel(h,32),fn?E("span",null,fn,E("small",null,HN(h)+" House")):E("span",null,"The ",HN(h)," headmistress"))}))))}));
       art.append(E("p",{class:"enc-note",style:{marginTop:"26px"}},"Still in preparation for this chapter: ",SEC?SEC.plan:""));
       el.append(art)}});

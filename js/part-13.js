@@ -1365,24 +1365,17 @@ ACAD.ARCH233={"P":["an anime style with high detail, a harbor promenade at golde
   const A=ACAD.ARCH233;
   /* 2026-12: the scenes themselves (3 MB) are their own piece, fetched quietly once the app is open and read only when a
      scene is. Until then the archive knows each set's name and how many scenes it has (data-arch-index.js). */
-  let text=null,by=null;
-  const tag=document.querySelector("script[data-lazy=arch]"),url=tag&&tag.getAttribute("src");
+  let by=null;const piece=PIECES.piece("arch","ARCH_RESTORED");
   function scenes(label){
     if(!by){
-      if(!window.ARCH_RESTORED&&url){
-        if(text===null){const x=new XMLHttpRequest();try{x.open("GET",url,false);x.send();if(x.status===200||(x.status===0&&x.responseText))text=x.responseText}catch(e){}}
-        if(text)(0,eval)(text)}
-      const R=window.ARCH_RESTORED;if(!R)return[];
-      text=null;by=new Map();const off=A.P.length;R.P.forEach(x=>A.P.push(x));
+      const R=piece.need();if(!R)return[];
+      by=new Map();const off=A.P.length;R.P.forEach(x=>A.P.push(x));
       const re=x=>typeof x==="string"?(x.charCodeAt(0)===1?"\u0001"+(off+ +x.slice(1)):x):Array.isArray(x)?x.map(re):x&&typeof x==="object"?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,re(v)])):x;
       R.S.forEach(s=>by.set(s.s,{raw:s.v,re}));
       try{delete window.ARCH_RESTORED}catch(e){window.ARCH_RESTORED=null}}
     const e=by.get(label);if(!e)return[];if(!e.v){e.v=e.re(e.raw);e.raw=null}return e.v}
   const have=new Set(A.S.map(s=>s.s));
   (window.ARCH_INDEX||window.ARCH_RESTORED.S.map(s=>[s.s,s.v.length])).forEach(([l,n])=>{if(!have.has(l))A.S.push({s:l,n,get v(){return scenes(l)}})});
-  if(url&&!window.ARCH_RESTORED){
-    if(location.protocol==="file:")document.write('<script src="'+url+'"><\/script>');   /* a saved copy of the page cannot fetch */
-    else window.addEventListener("load",()=>setTimeout(()=>{if(!by&&text===null)fetch(url).then(r=>r.ok?r.text():null).then(t=>{if(t&&!by)text=t}).catch(()=>{})},2500))}
 })();
 /* v287: more general scenes written here (data-threesomes.js): plain strings, every girl's shelf when g is "ALL" */
 (function(){

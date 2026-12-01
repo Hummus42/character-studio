@@ -978,7 +978,7 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
       /* v328: a girl who joins a living House shares its headmistress (blk-world.js aliases her) */
       if(suf==="head"&&a.place&&a.place.kind==="house"&&a.place.house&&a.place.house!==h)return;
       const m=(a.men&&a.men[suf])||{};
-      if(T(h+suf)){if(!waved)return;const t=T(h+suf);t.name=m.name?(suf==="head"?m.name+", Headmistress of "+nm+" House":m.name):nm+" "+word;if(m.name||m.bio)t.bio=Object.assign({},t.bio||{},m.name?{fullName:m.name}:{},m.bio||{});if(m.blurb)t.blurb=m.blurb;
+      if(T(h+suf)){if(!waved)return;const t=T(h+suf);t.name=m.name?(suf==="head"?m.name+", Headmistress of "+nm+" House":m.name):nm+" "+word;{const st=BIO.stub(m);if(st){const was=Object.assign({},t.bio||{},m.name?{fullName:m.name}:{});BIO.later(t,Object.assign({},was,st),()=>Object.assign({},was,m.bio))}else if(m.name||m.bio)t.bio=Object.assign({},t.bio||{},m.name?{fullName:m.name}:{},m.bio||{})}if(m.blurb)t.blurb=m.blurb;
         if(m.look&&m.look.outfit){t.pal=clone(m.look.pal||{});t.c=clone(m.look.c||{});t.outfit=clone(m.look.outfit);if(Array.isArray(m.look.more))t.more=clone(m.look.more)}return}const src=mate?T(mate+suf):null;if(!src&&!m.look)return;
       const t=src?clone(src):{pal:{},c:{},outfit:{items:{},details:{}},more:[],out:{framing:"full body"}};
       t.id=h+suf;t.name=m.name?(suf==="head"?m.name+", Headmistress of "+nm+" House":m.name):nm+" "+word;t.blurb=m.blurb||(m.look&&ACAD.describeFigure?ACAD.describeFigure(m.look,(m.name?m.name+", her ":"Her ")+word):"")||(m.name?m.name+", her "+word+".":"");t.bio=Object.assign(m.name?{fullName:m.name}:{},m.bio||{});
@@ -1409,7 +1409,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
       neckAccessory:[sex==="m"?"{c} silk cravat with a {c2} crest pin":"{c}-and-{c2} striped necktie","@accent",null,"@secondary"],tagCharm:[hn+" crest brooch","@accent"]};
     reg(it,sex==="m");return {outfit:{oname:"House regalia",look:"costume",items:it,details:{},dcol:{}},out:{framing:"full body",must:MUST}}};
   const BOY=[],HEAD=[];
-  function boy(h){const m=tplById(h+"man");if(!m||!m.bio||!m.bio.fullName)return;const n=m.bio.fullName,g=ACAD.GROUP_OF&&ACAD.GROUP_OF(h);
+  function boy(h){const m=tplById(h+"man"),n=BIO.name(m);if(!n)return;const g=ACAD.GROUP_OF&&ACAD.GROUP_OF(h);
     const robes=(m.more||[]).find(o=>/House robes/i.test(o.oname||""));
     const base={c:{posture:STAND.him},out:{framing:"cowboy shot",must:MUST},more:[]};
     if(robes)BOY.push(Object.assign(clone(base),{id:h+"manrobes",base:h+"man",name:`${n} in ${HN(h)} House robes`,
@@ -1429,7 +1429,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
     outerwear:["long {c} academic gown with {c2} velvet facings and bell sleeves","@primary",null,"@secondary"],
     neckAccessory:["{c}-and-{c2} striped necktie","@third",null,"@primary"],legwear:["sheer black stockings","-"]};
   reg(FAC);
-  function head(h){const t=tplById(h+"head");if(!t||!t.bio||!t.bio.fullName)return;const n=t.bio.fullName,g=ACAD.GROUP_OF&&ACAD.GROUP_OF(h);
+  function head(h){const t=tplById(h+"head"),n=BIO.name(t);if(!n)return;const g=ACAD.GROUP_OF&&ACAD.GROUP_OF(h);
     const it=clone(FAC);it.tagCharm=[`${String(HN(h)).toLowerCase()} crest brooch`,"@accent"];item("tagCharm",it.tagCharm[0]);
     HEAD.push({id:h+"headrobes",base:h+"head",name:`${n} in faculty robes`,blurb:`${n}, Headmistress of ${HN(h)} House, in faculty robes: a long academic gown with velvet facings over a high-collared blouse and a long pleated skirt, in ${HN(h)} House's colors, with the ${HN(h)} crest brooch.`,
       c:{posture:STAND.her},outfit:{oname:"Faculty robes",look:"preppy",items:it,details:{},dcol:{}},more:[],out:{framing:"cowboy shot",must:MUST},tags:[h,"academy","faculty robes","headmistress"]});
@@ -1476,11 +1476,11 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
   if(typeof ENC==="undefined"||!ENC.page||typeof ACAD==="undefined"||typeof tplById!=="function")return;
   const E=ENC.E,HN=ENC.HN,lnk=ENC.lnk,tag=ENC.tagEl;
   const low=n=>String(n||"").replace(/^The /,"the ");
-  const boy=h=>{const t=tplById(h+"man");return t&&t.bio&&t.bio.fullName?t:null};
+  const boy=h=>{const t=tplById(h+"man");return t&&BIO.name(t)?t:null};
   const B=h=>(typeof BIOS!=="undefined"&&BIOS[h])||{};
   /* names of boys and girls in his text lead to their pages */
   function people(text){if(!text)return "";const out=[];let s=String(text);
-    const names=[];(ACAD.HOUSES||[]).forEach(h=>{const t=boy(h);if(t)names.push([t.bio.fullName,"boy:"+h])});
+    const names=[];(ACAD.HOUSES||[]).forEach(h=>{const t=boy(h);if(t)names.push([BIO.name(t),"boy:"+h])});
     names.sort((a,b)=>b[0].length-a[0].length);
     const rx=new RegExp("("+names.map(n=>n[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");
     let last=0;s.replace(rx,(m,_,i)=>{out.push(s.slice(last,i));const n=names.find(x=>x[0]===m);out.push(lnk(n[1],m));last=i+m.length;return m});out.push(s.slice(last));
@@ -1519,9 +1519,9 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
       E("div",{class:"enc-card"},E("h4",null,"Student record"),E("dl",null,rec.map(([k,v])=>[E("dt",null,k),E("dd",null,v)])),tag("n")),
       E("div",{class:"enc-card"},E("h4",null,"In the studio"),E("p",{class:"enc-note",style:{marginTop:0}},"Loads him in his House robes. His other looks are under Load him."),E("div",{class:"enc-loads"},ENC.loadBtn?ENC.loadBtn((ACAD.mainLook?ACAD.mainLook(h,"boy"):h+"man"),"Load him"):null,E("button",{type:"button",class:"enc-load",onclick:()=>ENC.go("house:"+h)},(B(h).fullName?B(h).fullName.split(/\s+/)[0]+"'s":"Her")+" page"))));
     el.append(E("div",{class:"enc-cols"},main,side))}
-  const make=h=>{const t=boy(h);if(!t||ENC.pages["boy:"+h])return;const b=t.bio;
-    ENC.page("boy:"+h,{title:b.fullName,short:b.fullName,sec:"boyfriends",crumbs:["boyfriends","house:"+h],kind:"Boys of the Houses",
-      searchText:()=>[b.fullName,b.nickname,b.title,HN(h),b.occupation,b.groupRole,b.summary,b.backstory,b.birthplace,b.likes,b.hobbies].join(" "),
+  const make=h=>{const t=boy(h);if(!t||ENC.pages["boy:"+h])return;const n=BIO.name(t);
+    ENC.page("boy:"+h,{title:n,short:n,sec:"boyfriends",crumbs:["boyfriends","house:"+h],kind:"Boys of the Houses",
+      searchText:()=>{const b=t.bio;return [b.fullName,b.nickname,b.title,HN(h),b.occupation,b.groupRole,b.summary,b.backstory,b.birthplace,b.likes,b.hobbies].join(" ")},
       build:el=>build(el,h)})};
   (ACAD.HOUSES||[]).forEach(make);
   ENC.boyPage=h=>{make(h);return ENC.pages["boy:"+h]?"boy:"+h:null};
@@ -1534,14 +1534,14 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
   if(typeof ENC==="undefined"||!ENC.page||typeof ACAD==="undefined"||typeof tplById!=="function")return;
   const E=ENC.E,HN=ENC.HN,lnk=ENC.lnk,tag=ENC.tagEl;
   const low=n=>String(n||"").replace(/^The /,"the ");
-  const head=h=>{const t=tplById(h+"head");return t&&t.bio&&t.bio.fullName?t:null};
+  const head=h=>{const t=tplById(h+"head");return t&&BIO.name(t)?t:null};
   const B=h=>(typeof BIOS!=="undefined"&&BIOS[h])||{};
   const SV=h=>{const g=ACAD.GROUP_OF&&ACAD.GROUP_OF(h);return !!(g&&g.apart)};
   /* the year each House woke, as the headmistresses' biographies have it now (an admin's change included) */
-  ACAD.WOKE=ACAD.WOKE||{};(ACAD.HOUSES||[]).forEach(h=>{const t=head(h);if(t&&t.bio.woke!==undefined){if(t.bio.woke)ACAD.WOKE[h]=String(t.bio.woke);else delete ACAD.WOKE[h]}});
+  ACAD.WOKE=ACAD.WOKE||{};(ACAD.HOUSES||[]).forEach(h=>{const t=head(h);const w=t&&BIO.get(t,"woke");if(t&&w!==undefined){if(w)ACAD.WOKE[h]=String(w);else delete ACAD.WOKE[h]}});
   /* the people her text names lead to their pages: the headmistresses, the boys and (through ENC.linkNames) the girls */
   function people(text){if(!text)return "";const s=String(text),names=[];
-    (ACAD.HOUSES||[]).forEach(x=>{const a=head(x),m=tplById(x+"man");if(a)names.push([a.bio.fullName,"head:"+x]);if(m&&m.bio&&m.bio.fullName&&ENC.pages["boy:"+x])names.push([m.bio.fullName,"boy:"+x])});
+    (ACAD.HOUSES||[]).forEach(x=>{const a=head(x),m=tplById(x+"man");if(a)names.push([BIO.name(a),"head:"+x]);if(m&&BIO.name(m)&&ENC.pages["boy:"+x])names.push([BIO.name(m),"boy:"+x])});
     if(!names.length)return ENC.linkNames?ENC.linkNames(s):s;
     names.sort((a,b)=>b[0].length-a[0].length);
     const rx=new RegExp("("+names.map(n=>n[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","g");const out=[];let last=0;
@@ -1588,9 +1588,9 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
       E("div",{class:"enc-card"},E("h4",null,"In the studio"),E("p",{class:"enc-note",style:{marginTop:0}},"Loads her in her faculty robes. Her other looks are under Load her."),
         E("div",{class:"enc-loads"},ENC.loadBtn?ENC.loadBtn((ACAD.mainLook?ACAD.mainLook(h,"head"):h+"head"),"Load her"):null,E("button",{type:"button",class:"enc-load",onclick:()=>ENC.go("house:"+h)},"Her Keeper's page"))));
     el.append(E("div",{class:"enc-cols"},main,side))}
-  const make=h=>{const t=head(h);if(!t||ENC.pages["head:"+h])return;const b=t.bio;
-    ENC.page("head:"+h,{title:b.fullName,short:b.fullName,sec:"academy",crumbs:["academy","house:"+h],kind:"Headmistresses",
-      searchText:()=>[b.fullName,b.address,b.nickname,"headmistress",HN(h),b.teaches,b.summary,b.backstory,b.choosing,b.birthplace,b.keeperYears].join(" "),
+  const make=h=>{const t=head(h);if(!t||ENC.pages["head:"+h])return;const n=BIO.name(t);
+    ENC.page("head:"+h,{title:n,short:n,sec:"academy",crumbs:["academy","house:"+h],kind:"Headmistresses",
+      searchText:()=>{const b=t.bio;return [b.fullName,b.address,b.nickname,"headmistress",HN(h),b.teaches,b.summary,b.backstory,b.choosing,b.birthplace,b.keeperYears].join(" ")},
       build:el=>build(el,h)})};
   (ACAD.HOUSES||[]).forEach(make);
   ENC.headPage=h=>{make(h);return ENC.pages["head:"+h]?"head:"+h:null};
