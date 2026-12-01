@@ -1812,11 +1812,14 @@ const START=(()=>{
   /* a field with its own maker (a House copy re-cut from another girl's look) */
   const MK=Symbol("makers");
   function defer(t,f,mk){if(!t[MK])Object.defineProperty(t,MK,{value:{}});t[MK][f]=mk;if(t[SEQ]===undefined)Object.defineProperty(t,SEQ,{value:++seq});Object.defineProperty(t,f,ACC[f])}
+  /* every field of a copy at once: maker is one object whose methods (blurb, pal, c, outfit, more, out) work the fields out */
+  function deferAll(t,maker){Object.defineProperty(t,MK,{value:maker});if(t[SEQ]===undefined)Object.defineProperty(t,SEQ,{value:++seq});Object.defineProperties(t,ACCALL)}
   function make(t,f,bare){const m=t[MK]&&t[MK][f];let v;
-    if(m)v=m();else{const e=t[REC],bt=e.base?tplById(e.base):null;v=raw[f](e,e.base?(x=>before(bt,x)):null)}
+    if(m)v=m.call(t[MK]);else{const e=t[REC],bt=e.base?tplById(e.base):null;v=raw[f](e,e.base?(x=>before(bt,x)):null)}
     if(!bare)(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});return v}
   const own=(t,f,v)=>{Object.defineProperty(t,f,{value:v,writable:true,configurable:true,enumerable:true});return v};
   const ACC={};["blurb","pal","c","outfit","more","out"].forEach(f=>{ACC[f]={configurable:true,enumerable:true,get(){return build(this,f)},set(v){own(this,f,v)}}});
+  const ACCALL=ACC;
   function build(t,f){const r=make(t,f,true);let v=r;(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});own(t,f,v);if(v!==r)stash(t,f,v,r);return v}
   function hook(fields,fn,opts){const h={fn,upto:opts&&opts.future?Infinity:seq};fields.forEach(f=>{(HOOKS[f]=HOOKS[f]||[]).push(h);
     TEMPLATES.forEach(t=>{if(t&&!pending(t,f)&&!(opts&&opts.lazyOnly)){const v=t[f],w=fn(v,t,f);if(w!==v){const r=before(t,f);t[f]=w;stash(t,f,w,r)}}})})}
@@ -1832,7 +1835,7 @@ const START=(()=>{
     if(e.base&&!tplById(e.base)){warn(e.id+": base “"+e.base+"” not found");return null}
     Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE[k]&&PRE[k]();if(!(P&&P[key]))warn(e.id+": no "+k+" preset “"+key+"”")});
     const T={id:e.id,name:e.name||e.id};
-    ["blurb","pal","c","outfit","more","out"].forEach(f=>Object.defineProperty(T,f,ACC[f]));
+    Object.defineProperties(T,ACCALL);
     if(e.tags)T.tags=e.tags.slice();if(e.adultOnly)T.adultOnly=true;
     Object.defineProperty(T,REC,{value:e});Object.defineProperty(T,SEQ,{value:++seq});
     return T;
@@ -1875,7 +1878,7 @@ const START=(()=>{
       check(e);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
     });
   }
-  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,outTrait,rowHouse,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
+  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,outTrait,rowHouse,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,keep:stash,defer,deferAll,maker:(t,f)=>{const k=t&&t[MK];return k&&k[f]?k[f].bind(k):undefined},hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
 })();
 
 /* ---- v108: Fox, Peacock and Flamingo houses (students; their headmistresses are added in the next block) ---- */

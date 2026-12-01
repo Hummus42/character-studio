@@ -20,7 +20,7 @@ const EVERSPIRE_WARD={"kinds":[{"t":[["top","adventurer's tunic torn to shreds",
     if(k==="ptest")f.heldItem=HELD[r[7]].slice();return f};
   const tl=(...a)=>[...new Set(a.filter(Boolean).join(", ").split(/,\s*/).filter(Boolean))].join(", ");
   const own=(T,k,v)=>{Object.defineProperty(T,k,{value:v,writable:true,configurable:true,enumerable:true});return v};
-  const lazy=(T,k,make)=>Object.defineProperty(T,k,{configurable:true,enumerable:true,get(){return own(T,k,make())},set(v){own(T,k,v)}});
+  const lazy=(T,k,make)=>Object.defineProperty(T,k,{configurable:true,enumerable:true,get(){const raw=START.before(T,k);return START.keep(T,k,own(T,k,make()),raw)},set(v){own(T,k,v)}});
   
   Object.keys(EVERSPIRE_STORIES).forEach(h=>{
     let hs=0;for(let i=0;i<h.length;i++)hs+=h.charCodeAt(i);
@@ -29,7 +29,7 @@ const EVERSPIRE_WARD={"kinds":[{"t":[["top","adventurer's tunic torn to shreds",
       START.option("posture",r[2],GRP[k]);
       T.name=r[0];T.blurb=r[3]+" Solo by default; pick a partner in the Scene tab to add one.";
       T.tags=BASE[k].concat([h]);
-      const mkC=T._mk_c,oc=Object.getOwnPropertyDescriptor(T,"c"),mkO=T._mk_out,oo=Object.getOwnPropertyDescriptor(T,"out");
+      const mkC=START.maker(T,"c"),oc=Object.getOwnPropertyDescriptor(T,"c"),mkO=START.maker(T,"out"),oo=Object.getOwnPropertyDescriptor(T,"out");
       lazy(T,"c",()=>Object.assign({},oc&&oc.get?(mkC?mkC():oc.get.call(T)):(oc&&oc.value),{posture:r[2]}));
       lazy(T,"out",()=>{
         const o0=oo&&oo.get?(mkO?mkO():oo.get.call(T)):(oo&&oo.value);

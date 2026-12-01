@@ -1220,7 +1220,6 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
       [e.c,e.out&&e.out.pair&&e.out.pair.c1].forEach(c=>{if(c)for(const f in c){const v=c[f];if(typeof v==="string"){const w=tr(v);if(w&&w!==v)regOpt(f,v,w,male)}}});
       id=e.base}};
   const own=(T,k,v)=>{Object.defineProperty(T,k,{value:v,writable:true,configurable:true,enumerable:true});return v};
-  const lazy=(T,k,make)=>{Object.defineProperty(T,"_mk_"+k,{value:make,configurable:true});START.defer(T,k,make)};
   /* a look at a copy's character fields without keeping them (the picker's search text) */
   ACAD.peekC=t=>{if(!t)return t;return START.peek(t,"c")};
   /* the scene and setting text of a copy is translated when it is first read; lists that only need to know whether an
@@ -1237,6 +1236,21 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
       out.pair=q}
     return out;
   }
+  /* a colour word the source outfit lost because it repeated the piece's own colour stays lost in an unreworded copy */
+  const slim=(o,s,now)=>{if(!o||!o.items||!s||!now||!now.items)return o;let it=null;Object.entries(o.items).forEach(([f,a])=>{const x=s.items&&s.items[f],y=now.items[f];
+      if(Array.isArray(a)&&Array.isArray(x)&&Array.isArray(y)&&a[0]===x[0]&&y[0]!==x[0]&&String(x[0]).endsWith(y[0])){const b=a.slice();b[0]=y[0];(it=it||Object.assign({},o.items))[f]=b}});return it?Object.assign({},o,{items:it}):o};
+  /* the options an outfit's wording adds, without putting the outfit together */
+  const regOutfit=(o,tr)=>{if(!o)return;const it=o.items,d=o.details;
+    if(it)for(const f in it){const a=it[f];if(Array.isArray(a)&&typeof a[0]==="string"){const w=tr(a[0]);if(w!==a[0])regItem(f,a[0],w)}}
+    if(d)for(const f in d){const v=d[f];if(typeof v==="string"){const w=tr(v);if(w!==v)regItem(f,v,w)}}};
+  /* what a copy needs to work its fields out; one small object per look instead of six functions */
+  class Copy{constructor(t,tr,sr,nr,k,male){this.t=t;this.tr=tr;this.sr=sr;this.nr=nr;this.k=k;this.male=male}
+    blurb(){return this.tr(START.before(this.t,"blurb")||"")}
+    pal(){return rebasePal(START.before(this.t,"pal")||{},this.sr.pal||{},this.nr.pal||{},this.tr)}
+    c(){return rebaseC(START.before(this.t,"c")||{},this.sr.c||{},this.nr.c||{},dropsOf(this.k),this.tr,this.male)}
+    outfit(){const s=START.before(this.t,"outfit"),o=slim(outfit(s,this.tr),s,START.peek(this.t,"outfit"));return o===s?JSON.parse(JSON.stringify(o)):o}
+    more(){const now=START.peek(this.t,"more")||[];return(START.before(this.t,"more")||[]).map((m,i)=>slim(outfit(m,this.tr),m,now[i]))}
+    out(){return outOf(this.t,this.tr)}}
   const made=[],byGroup=new Map();
   let nShared=0;
   jobs.forEach(([g,k,r])=>{
@@ -1247,17 +1261,9 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     const tr=translator(o,ph);
     const male=kind==="man";
     const T={id:cloneId(k),name:tr(t.name||k)};
-    lazy(T,"blurb",()=>tr(START.before(t,"blurb")||""));
-    lazy(T,"pal",()=>rebasePal(START.before(t,"pal")||{},sr.pal||{},nr.pal||{},tr));
-    lazy(T,"c",()=>rebaseC(START.before(t,"c")||{},sr.c||{},nr.c||{},dropsOf(k),tr,male));preReg(k,tr,male);
+    START.deferAll(T,new Copy(t,tr,sr,nr,k,male));preReg(k,tr,male);
     /* the wording changes are registered as options once per source outfit */
-    {const so=START.bare(t,"outfit"),sm=START.bare(t,"more")||[];outfit(so,tr);sm.forEach(m=>outfit(m,tr))}
-    /* a colour word the source outfit lost because it repeated the piece's own colour stays lost in an unreworded copy */
-    const slim=(o,s,now)=>{if(!o||!o.items||!s||!now||!now.items)return o;let it=null;Object.entries(o.items).forEach(([f,a])=>{const x=s.items&&s.items[f],y=now.items[f];
-      if(Array.isArray(a)&&Array.isArray(x)&&Array.isArray(y)&&a[0]===x[0]&&y[0]!==x[0]&&String(x[0]).endsWith(y[0])){const b=a.slice();b[0]=y[0];(it=it||Object.assign({},o.items))[f]=b}});return it?Object.assign({},o,{items:it}):o};
-    lazy(T,"outfit",()=>{const s=START.before(t,"outfit"),o=slim(outfit(s,tr),s,START.peek(t,"outfit"));return o===s?JSON.parse(JSON.stringify(o)):o});
-    lazy(T,"more",()=>{const now=START.peek(t,"more")||[];return(START.before(t,"more")||[]).map((m,i)=>slim(outfit(m,tr),m,now[i]))});
-    lazy(T,"out",()=>outOf(t,tr));
+    regOutfit(START.bare(t,"outfit"),tr);(START.bare(t,"more")||[]).forEach(m=>regOutfit(m,tr));
     if(t.tags)T.tags=t.tags.map(x=>x===o?n:x===ph&&PB[ph]?PB[ph]:tr(x));
     if(t.adultOnly)T.adultOnly=true;
     Object.defineProperty(T,"_clone",{value:k,enumerable:false});Object.defineProperty(T,"_house",{value:n,enumerable:false});

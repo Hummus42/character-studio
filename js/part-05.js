@@ -2293,6 +2293,8 @@
     ".scpart textarea{width:100%;font:inherit;resize:vertical;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px}.scpart button{padding:0 6px}";
   document.head.append(css2);
   const ACT_LIST=h("datalist",{id:"pairActList"});document.body.append(ACT_LIST);
+  /* the list reads every scene, so it is made when an act field is first used, not at start-up */
+  document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.getAttribute&&t.getAttribute("list")==="pairActList")buildActList()});
   let actListBuilt=false;
   const buildActList=()=>{if(actListBuilt)return;actListBuilt=true;const set=new Set();
     TEMPLATES.forEach(t=>{if(t._clone)return;const o_=START.peek(t,"out"),q=o_&&o_.pair;if(q&&q.act)splitTags(q.act).forEach(x=>set.add(x.replace(/^(mutual|source|target)#/i,"")))});
@@ -2772,7 +2774,7 @@
     sceneHint.hidden=!(p&&/\{(partner|his|he|him|cock|lover)\}/i.test(p.scene||""));
     if(document.activeElement!==actIn)actIn.value=p?p.act||"":"";
     /* v192 editors */
-    buildActList();actChips.render(soloNow(p)?null:p);actAB.render(soloNow(p)?null:p);actBA.render(soloNow(p)?null:p);t1Chips.render(p,zv?zv.tags1:undefined);t2Chips.render(p,zv?zv.tags2:undefined);
+    actChips.render(soloNow(p)?null:p);actAB.render(soloNow(p)?null:p);actBA.render(soloNow(p)?null:p);t1Chips.render(p,zv?zv.tags1:undefined);t2Chips.render(p,zv?zv.tags2:undefined);
     partTags.render(p);renderParts(p);renderPanels(p);posSel.disabled=!p||soloNow(p);MORE.render(p);
     emphSel.value=(p&&p.emph&&EMPH[p.emph]!==undefined)?p.emph:"strong";emphSel.disabled=!p;
     compactCb.checked=!!(p&&p.compact);fitCb.checked=!p||p.fit!==false;
