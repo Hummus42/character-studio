@@ -52,13 +52,14 @@
 
   /* a color written twice ("bronze bronze claw pendant") when an item's own words repeat its color: the second goes */
   {const last=v=>String(v||"").trim().split(/\s+/).pop().toLowerCase();
-    TEMPLATES.forEach(t=>{const pal=t.pal||{};const col=v=>typeof v==="string"&&v[0]==="@"?pal[v.slice(1)]:v;
-      [t.outfit].concat(t.more||[]).forEach(o=>{if(!o||!o.items)return;Object.entries(o.items).forEach(([f,a])=>{if(!Array.isArray(a)||typeof a[0]!=="string")return;
+    START.hook(["outfit","more"],(val,t)=>{const pal=START.peek(t,"pal")||{};const col=v=>typeof v==="string"&&v[0]==="@"?pal[v.slice(1)]:v;
+      let changed=false;const one=o=>{if(!o||!o.items)return o;let it=null;Object.entries(o.items).forEach(([f,a])=>{if(!Array.isArray(a)||typeof a[0]!=="string")return;
         let s=a[0];const c1=last(col(a[1])),c2=last(col(a[3]));
         if(c1&&s.includes("{c} "+c1+" "))s=s.replace("{c} "+c1+" ","{c} ");
         if(c2&&s.includes("{c2} "+c2+" "))s=s.replace("{c2} "+c2+" ","{c2} ");
         if(c1&&!s.includes("{c")&&s.toLowerCase().startsWith(c1+" "))s=s.slice(c1.length+1);
-        if(s!==a[0]){const b=a.slice();b[0]=s;o.items[f]=b}})})})}
+        if(s!==a[0]){const b=a.slice();b[0]=s;(it=it||Object.assign({},o.items))[f]=b}});if(!it)return o;changed=true;return Object.assign({},o,{items:it})};
+      const nv=Array.isArray(val)?val.map(one):one(val);return changed?nv:val})}
   if(typeof ENC==="undefined"||!ENC.ROLL)return;
   const E=ENC.E,HN=ENC.HN,lnk=ENC.lnk,tag=ENC.tagEl,G=ENC.G;
   const low=n=>String(n||"").replace(/^The /,"the ");
@@ -1364,8 +1365,8 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
 /* v252: and once more, after the Encyclopedia has made its own lists */
 if(typeof ACAD!=="undefined"&&ACAD.purgeTidy)ACAD.purgeTidy();
 /* v255: descriptions that still mentioned the nude outfits removed in v252 */
-if(typeof TEMPLATES!=="undefined")TEMPLATES.forEach(t=>{if(!t||typeof t.blurb!=="string"||!/nude/i.test(t.blurb))return;
-  t.blurb=t.blurb.replace(/ Off duty, or nude\./g," Off duty.").replace(/ and a nude outfit\./g,".").replace(/\s*Like every house's cheer entry, no Nude outfit\./g,"").trim()});
+if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!/nude/i.test(b))return b;
+  return b.replace(/ Off duty, or nude\./g," Off duty.").replace(/ and a nude outfit\./g,".").replace(/\s*Like every house's cheer entry, no Nude outfit\./g,"").trim()});
 
 /* ---- v261: a wardrobe for every boy of the Houses and every headmistress, as each girl has: four looks of their own.
    A boy: House robes (the consistent House-robes outfit, which "Load him" now loads), his Signature look (his own

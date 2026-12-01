@@ -562,7 +562,7 @@ kumiho:"crimson tassel earrings and a gilt half-mask pushed up in her hair, a se
       H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
     after=label;notes[suf]=tags;
     /* each girl's own light in the setting */
-    H.forEach(h=>{const t=tplById(h+suf);if(!t)return;t.out=Object.assign({},t.out,{must:must(set,h),notes:tags});if(typeof t.blurb==="string")t.blurb=t.blurb.replace(/: \. /,". ")});
+    H.forEach(h=>START.patchOut(h+suf,{must:must(set,h),notes:tags}));
   });
   /* the shelves: new categories (and the Exhibition looks join the existing Exhibition shelf) */
   if(Array.isArray(ACAD.CATS)){
@@ -582,7 +582,7 @@ kumiho:"crimson tassel earrings and a gilt half-mask pushed up in her hair, a se
     ruined:"after sex, ahegao, cum in pussy, cumdrip, cum overflow, cum on body, spread legs, trembling, tongue out, drooling",
     office:"office, desk, on desk, spread legs, pussy juice",
     library:"library, bookshelf, book, on table, spread legs, pussy juice, night"};
-  H.forEach(h=>Object.entries(OLD).forEach(([suf,tags])=>{const t=tplById(h+suf);if(t&&t.out&&!t.out.notes)t.out=Object.assign({},t.out,{notes:tags})}));
+  H.forEach(h=>Object.entries(OLD).forEach(([suf,tags])=>{const t=tplById(h+suf),o=t&&START.peek(t,"out");if(o&&!o.notes)START.patchOut(h+suf,{notes:tags})}));
   ACAD.AFTER_CATS=["Sensual","Exhibition","Explicit"].concat(CATS);
   ACAD.AFTERDARK={looks:L.length,girls:H.length,ms:Math.round(performance.now()-T0)};
 })();

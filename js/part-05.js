@@ -2290,7 +2290,7 @@
   const ACT_LIST=h("datalist",{id:"pairActList"});document.body.append(ACT_LIST);
   let actListBuilt=false;
   const buildActList=()=>{if(actListBuilt)return;actListBuilt=true;const set=new Set();
-    TEMPLATES.forEach(t=>{if(t._clone)return;const q=t.out&&t.out.pair;if(q&&q.act)splitTags(q.act).forEach(x=>set.add(x.replace(/^(mutual|source|target)#/i,"")))});
+    TEMPLATES.forEach(t=>{if(t._clone)return;const o_=START.peek(t,"out"),q=o_&&o_.pair;if(q&&q.act)splitTags(q.act).forEach(x=>set.add(x.replace(/^(mutual|source|target)#/i,"")))});
     [...set].sort().forEach(v=>ACT_LIST.append(h("option",{value:v})))};
   function chipEditor(id,label,get,set,listId){
     const input=h("input",{type:"text",id,placeholder:"add…","aria-label":label,list:listId||null,autocomplete:"off",

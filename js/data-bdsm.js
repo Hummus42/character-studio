@@ -71,5 +71,5 @@
     ACAD.set(label,after,suf,"BDSM, "+name.toLowerCase(),"edgy",{tags:["after dark","explicit","bdsm","humiliation"],oname,c:Object.assign({age:"woman"},AROUSED)},
       H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],"BDSM, "+name.toLowerCase(),{}]));
     after=label;
-    H.forEach(h=>{const t=tplById(h+suf);if(!t)return;t.out=Object.assign({},t.out,{must:MUST(set),notes:tags,explicit:true,lewdtag:true})})});
+    H.forEach(h=>START.patchOut(h+suf,{must:MUST(set),notes:tags,explicit:true,lewdtag:true}))});
 })();

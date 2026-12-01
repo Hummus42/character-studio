@@ -1220,12 +1220,12 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
       [e.c,e.out&&e.out.pair&&e.out.pair.c1].forEach(c=>{if(c)for(const f in c){const v=c[f];if(typeof v==="string"){const w=tr(v);if(w&&w!==v)regOpt(f,v,w,male)}}});
       id=e.base}};
   const own=(T,k,v)=>{Object.defineProperty(T,k,{value:v,writable:true,configurable:true,enumerable:true});return v};
-  const lazy=(T,k,make)=>{Object.defineProperty(T,"_mk_"+k,{value:make});Object.defineProperty(T,k,{configurable:true,enumerable:true,get(){return own(T,k,make())},set(v){own(T,k,v)}})};
+  const lazy=(T,k,make)=>{Object.defineProperty(T,"_mk_"+k,{value:make,configurable:true});START.defer(T,k,make)};
   /* a look at a copy's character fields without keeping them (the picker's search text) */
-  ACAD.peekC=t=>{if(!t)return t;const d=t._mk_c&&Object.getOwnPropertyDescriptor(t,"c");return d&&d.get?t._mk_c():t.c};
+  ACAD.peekC=t=>{if(!t)return t;return START.peek(t,"c")};
   /* the scene and setting text of a copy is translated when it is first read; lists that only need to know whether an
      entry is a scene, or what acts it uses, can read the sister's (ACAD.peekOut) without translating anything */
-  ACAD.peekOut=t=>{if(!t)return t;const d=t._clone&&Object.getOwnPropertyDescriptor(t,"out");return d&&d.get?(tplById(t._clone)||{}).out:t.out};
+  ACAD.peekOut=t=>{if(!t)return t;const d=t._clone&&Object.getOwnPropertyDescriptor(t,"out");return d&&d.get?START.peek(tplById(t._clone)||{},"out"):START.peek(t,"out")};
   function outOf(t,tr){
     const out=deep(Object.assign({},t.out||{},{pair:null}),tr);delete out.pair;
     if(t.out&&t.out.pair){const p=t.out.pair,q=deep(Object.assign({},p,{id:null,w1:null,w2:null,c1:null,c2:null}),tr);
@@ -1246,11 +1246,17 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     const pid=t.out&&t.out.pair&&t.out.pair.id,ph=partnerHouse(pid);
     const tr=translator(o,ph);
     const male=kind==="man";
-    const T={id:cloneId(k),name:tr(t.name||k),blurb:tr(t.blurb||"")};
-    T.pal=rebasePal(t.pal||{},sr.pal||{},nr.pal||{},tr);
-    lazy(T,"c",()=>rebaseC(t.c||{},sr.c||{},nr.c||{},dropsOf(k),tr,male));preReg(k,tr,male);
-    T.outfit=outfit(t.outfit,tr);if(T.outfit===t.outfit)nShared++;
-    T.more=(t.more||[]).map(m=>outfit(m,tr));
+    const T={id:cloneId(k),name:tr(t.name||k)};
+    lazy(T,"blurb",()=>tr(START.before(t,"blurb")||""));
+    lazy(T,"pal",()=>rebasePal(START.before(t,"pal")||{},sr.pal||{},nr.pal||{},tr));
+    lazy(T,"c",()=>rebaseC(START.before(t,"c")||{},sr.c||{},nr.c||{},dropsOf(k),tr,male));preReg(k,tr,male);
+    /* the wording changes are registered as options once per source outfit */
+    {const so=START.before(t,"outfit"),sm=START.before(t,"more")||[];outfit(so,tr);sm.forEach(m=>outfit(m,tr))}
+    /* a colour word the source outfit lost because it repeated the piece's own colour stays lost in an unreworded copy */
+    const slim=(o,s,now)=>{if(!o||!o.items||!s||!now||!now.items)return o;let it=null;Object.entries(o.items).forEach(([f,a])=>{const x=s.items&&s.items[f],y=now.items[f];
+      if(Array.isArray(a)&&Array.isArray(x)&&Array.isArray(y)&&a[0]===x[0]&&y[0]!==x[0]&&String(x[0]).endsWith(y[0])){const b=a.slice();b[0]=y[0];(it=it||Object.assign({},o.items))[f]=b}});return it?Object.assign({},o,{items:it}):o};
+    lazy(T,"outfit",()=>{const s=START.before(t,"outfit"),o=slim(outfit(s,tr),s,START.peek(t,"outfit"));return o===s?JSON.parse(JSON.stringify(o)):o});
+    lazy(T,"more",()=>{const now=START.peek(t,"more")||[];return(START.before(t,"more")||[]).map((m,i)=>slim(outfit(m,tr),m,now[i]))});
     lazy(T,"out",()=>outOf(t,tr));
     if(t.tags)T.tags=t.tags.map(x=>x===o?n:x===ph&&PB[ph]?PB[ph]:tr(x));
     if(t.adultOnly)T.adultOnly=true;

@@ -737,9 +737,8 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
 
   /* a pair scene's tags name the girl it actually brings in (some best-friend sets still named an earlier friend) */
   {const fixed=[];
-    (PRESET_GROUPS.start||[]).forEach(g=>{if(!/^Academy /.test(g.label))return;g.keys.forEach(k=>{const t=T(k);if(!t||!Array.isArray(t.tags)||!t.out||!t.out.pair)return;
-      const id=t.out.pair.id;if(typeof id!=="string"||!/robes$/.test(id))return;const p=id.slice(0,-5);if(!HS.has(p))return;
-      const hs=t.tags.filter(x=>HS.has(x));if(hs.length!==2||hs.includes(p))return;
+    (PRESET_GROUPS.start||[]).forEach(g=>{if(!/^Academy /.test(g.label))return;g.keys.forEach(k=>{const t=T(k);if(!t||!Array.isArray(t.tags))return;const hs=t.tags.filter(x=>HS.has(x));if(hs.length!==2)return;
+      const o_=START.peek(t,"out"),id=o_&&o_.pair&&o_.pair.id;if(typeof id!=="string"||!/robes$/.test(id))return;const p=id.slice(0,-5);if(!HS.has(p)||hs.includes(p))return;
       const own=hs.find(x=>k.includes(x))||hs[0],stale=hs.find(x=>x!==own);if(!stale||stale===p)return;
       t.tags=t.tags.map(x=>x===stale?p:x);fixed.push(k)})});
     ENC.TAGFIX=fixed}

@@ -226,8 +226,8 @@ if(typeof SV249!=="undefined")SV249.groups.forEach(g=>{if(!ACAD_GROUPS.some(x=>x
      ["Academy Rivals Lovers","lovers","rv3",(h,p,sc)=>`${HN(h)} and ${HN(p)}: lovers after ${SCW[sc]||"the fight"}`,(h,p)=>`Rivals to lovers, step 3 of 3: ${HN(h)} and ${HN(p)}, finally. ${HN(p)} is character 2.`]];
    steps.forEach(([label,pre,suf,nm,bl])=>{const g=grp(label);if(!g)return;
      const rows=ACAD.HOUSES.filter(h=>RIV[h]&&RIV[h].length&&tplById(pid(h))).map(h=>{const [p,note,sc]=RIV[h][0],src=R[pre+SRC[sc]];if(!src)return null;
-       const out=JSON.parse(JSON.stringify(src.out||{}));if(out.pair){out.pair.id=pid(p);if(typeof out.pair.outfit==="number")out.pair.outfit=out.pair.explicit?1:0}
-       return{id:suf+h,base:pid(h),name:nm(h,p,sc),blurb:bl(h,p,note),c:Object.assign({},src.c||{}),
+       const rb=tplById(pid(h)),own=(rb&&START.before(rb,"c")||{}).posture,out=Object.assign({framing:(rb&&START.before(rb,"out")||{}).framing},JSON.parse(JSON.stringify(src.out||{})));if(!out.framing)delete out.framing;if(out.pair){out.pair.id=pid(p);if(typeof out.pair.outfit==="number")out.pair.outfit=out.pair.explicit?1:0}
+       return{id:suf+h,base:pid(h),name:nm(h,p,sc),blurb:bl(h,p,note),c:Object.assign(own?{posture:own}:{},src.c||{}),
          outfit:src.outfit?JSON.parse(JSON.stringify(src.outfit)):undefined,more:JSON.parse(JSON.stringify(src.more||[])),nude:true,
          drop:(src.drop||[]).slice(),out,tags:(src.tags||["rivals","pair"]).filter(x=>!ACAD.HOUSES.includes(x)).concat([h,p])}}).filter(Boolean);
      const before=g.keys.slice();g.keys.length=0;START.add(label,rows);
@@ -1085,7 +1085,7 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
   const offAlt=m=>m&&(m.look==="boudoir"||UNDRESSED.test(String(m.oname||"")));
   /* v273: undressed alternates (Nude, boudoir, lingerie, topless...) stay on every look; Day Off keeps its panties */
   const keep=[];let alts=0;void offAlt;
-  TEMPLATES.forEach(t=>{if(gone.has(t.id))return;if(Array.isArray(t.more))alts+=t.more.filter(offAlt).length;keep.push(t)});
+  TEMPLATES.forEach(t=>{if(gone.has(t.id))return;keep.push(t)});
   TEMPLATES.length=0;for(let i=0;i<keep.length;i+=5000)TEMPLATES.push(...keep.slice(i,i+5000));
   /* the sets themselves */
   for(let i=S.length-1;i>=0;i--){const g=S[i];if(REMOVE.has(g.label)){S.splice(i,1);continue}g.keys=g.keys.filter(k=>!gone.has(k));if(!g.keys.length&&/^Academy/.test(g.label)){REMOVE.add(g.label);S.splice(i,1)}}
@@ -1234,8 +1234,13 @@ if(typeof ACAD!=="undefined"&&ACAD.crestURL)ACAD.crestURL16=ACAD.crestURL;
     const k=v.toLowerCase();COLORS[k]=hx;added++;
     if(typeof ALL_COLORS!=="undefined"&&!ALL_COLORS.includes(k)&&!(typeof EVERYDAY_SET!=="undefined"&&EVERYDAY_SET.has(k)))ALL_COLORS.push(k);
     if(typeof PAL_POOL!=="undefined"&&!PAL_POOL.includes(k)&&!(typeof HAIR_EYE_ONLY!=="undefined"&&HAIR_EYE_ONLY.test(k)))PAL_POOL.push(k)};
-  TEMPLATES.forEach(t=>{Object.values(t.pal||{}).forEach(take);
+  /* a look not worked out yet only adds what its own recipe sets (its base is in the list too) */
+  const PRE2={body:()=>BODY_PRESETS,face:()=>FACE_PRESETS,eyes:()=>EYE_PRESETS,makeup:()=>MAKEUP_PRESETS,skin:()=>SKIN_PRESETS};
+  TEMPLATES.forEach(t=>{
+    if(START.pending(t,"pal")){const e=START.RAW[t.id]||{};Object.values(e.pal||{}).forEach(take)}else Object.values(t.pal||{}).forEach(take);
     if(t._clone)return;   /* a house copy's own colors come from her robes, read below */
+    if(START.pending(t,"c")){const e=START.RAW[t.id]||{};FIELDS.forEach(f=>take((e.c||{})[f]));
+      Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE2[k]&&PRE2[k](),p=P&&P[key],v=p&&(p.v||p);if(v)FIELDS.forEach(f=>take(v[f]))});return}
     const c=t.c||{};FIELDS.forEach(f=>take(c[f]))});
   if(typeof NEWGIRLS!=="undefined")NEWGIRLS.forEach(g=>{Object.values(g.pal).forEach(take);Object.values(g.man).forEach(take);FIELDS.forEach(f=>take(g.c[f]))});
   window.COVER210={colors:added};
@@ -1431,18 +1436,24 @@ if(typeof ACAD!=="undefined"&&ACAD.crestURL)ACAD.crestURL16=ACAD.crestURL;
   const own=(e,v)=>{Object.defineProperty(e,"hay",{value:v,writable:true,configurable:true,enumerable:true});return v};
   const lazyHay=e=>Object.defineProperty(e,"hay",{configurable:true,enumerable:true,get(){return own(e,spHay(e))},set(v){own(e,v)}});
   const sigNow=()=>TEMPLATES.length+"|"+PRESET_GROUPS.start.length+"|"+PRESET_GROUPS.start.reduce((n,g)=>n+g.keys.length,0);
-  function build(){
+  /* one row of the catalogue: everything but its name is read from the look when it is shown or searched */
+  const HAY=new Map();
+  class Entry{constructor(k,t,g){this.key="t:"+k;this.t=t;this.name=t.name;this.group=g}
+    get blurb(){return START.peek(this.t,"blurb")||""} get pal(){return START.view(this.t,"pal")||{}}
+    get c(){return(ACAD.peekC?ACAD.peekC(this.t):this.t.c)||{}}
+    /* until the idle warm-up has reached it, a row is found by its name, set and tags; the list is refreshed as it fills in */
+    get hay(){let v=HAY.get(this.key);if(v===undefined){if(warming&&!making){partial=true;return[this.name,this.group].concat(this.t.tags||[]).join("\n").toLowerCase()}HAY.set(this.key,v=spHay(this))}return v}}
+  let warming=false,making=false,partial=false,shown=0;
+  const refresh=now=>{if(!partial||(!now&&Date.now()-shown<1200))return;shown=Date.now();if(now)partial=false;try{if(typeof SP!=="undefined"&&SP.q&&SP.q.trim()&&document.querySelector("#spQ")&&document.querySelector("#spQ").offsetParent)renderStartList()}catch(e){}};
+  function build(){HAY.clear();
     const tById=new Map();TEMPLATES.forEach(t=>tById.set(t.id,t));
     const inGroup=new Set();PRESET_GROUPS.start.forEach(g=>g.keys.forEach(k=>inGroup.add(k)));
     const HIDE=new Set(['crowbody']);   /* v223: hidden bases (Crow's grown-up set base) are building blocks, not starting points */
     const more=TEMPLATES.filter(t=>!inGroup.has(t.id)&&!HIDE.has(t.id)&&!t.hidden).map(t=>t.id);
     const groups=PRESET_GROUPS.start.concat(more.length?[{label:"More",keys:more}]:[]).map(g=>({label:g.label,keys:g.keys.filter(k=>tById.has(k))})).filter(g=>g.keys.length);
     const list=[],seen=new Set();
-    const peekC=typeof ACAD!=="undefined"&&ACAD.peekC;
     groups.forEach(g=>g.keys.forEach(k=>{if(seen.has(k))return;seen.add(k);const t=tById.get(k);
-      const e={key:"t:"+k,t,name:t.name,blurb:t.blurb||"",pal:t.pal||{},group:g.label};
-      Object.defineProperty(e,"c",{enumerable:true,configurable:true,get(){return(peekC?peekC(t):t.c)||{}}});
-      lazyHay(e);list.push(e)}));
+      list.push(new Entry(k,t,g.label))}));
     return{list,groups,sig:sigNow()};
   }
   spCatalog=function(){
@@ -1452,11 +1463,11 @@ if(typeof ACAD!=="undefined"&&ACAD.crestURL)ACAD.crestURL16=ACAD.crestURL;
     const byKey={};list.forEach((e,i)=>{e.i=i;byKey[e.key]=e});
     return{list,groups:C.groups,byKey};
   };
-  /* idle warm-up of the search text, a slice at a time */
-  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:5000}):f=>setTimeout(()=>f({timeRemaining:()=>8}),60);
+  /* idle warm-up of the search text, a slice at a time, once the picker has been opened (not at start-up) */
+  const idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:5000}):f=>setTimeout(()=>{const t0=performance.now();f({timeRemaining:()=>Math.max(0,14-(performance.now()-t0))})},16);
   let i=0;
-  const step=dl=>{try{if(!C)C=build();const L=C.list;while(i<L.length&&dl.timeRemaining()>2){void L[i].hay;i++}if(i<L.length)idle(step)}catch(e){}};
-  setTimeout(()=>idle(step),900);
+  const step=dl=>{try{if(!C)C=build();const L=C.list;making=true;try{while(i<L.length&&dl.timeRemaining()>2){void L[i].hay;i++}}finally{making=false}if(i<L.length){refresh(false);idle(step)}else{warming=false;refresh(true)}}catch(e){warming=false}};
+  let warm=false;const cat0=spCatalog;spCatalog=function(){if(!warm){warm=true;warming=true;setTimeout(()=>idle(step),300)}return cat0()};
 })();
 
 /* v252: the lists of sets made since the purge drop the removed ones too */

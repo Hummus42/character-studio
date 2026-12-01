@@ -1933,36 +1933,78 @@ const START=(()=>{
     if(!g){g={label,keys:[]};const i=after?PRESET_GROUPS.start.findIndex(x=>x.label===after):-1;if(i>=0)PRESET_GROUPS.start.splice(i+1,0,g);else PRESET_GROUPS.start.push(g)}
     return g;
   }
+  /* Rework (2026-12): a look is kept as its recipe (the entry given to add) and its fields are only worked out when
+     something reads them. The accessors below are shared by every look, so an unread look costs a few words of memory.
+     START.peek(t,field) reads a field without keeping it (use it to scan the whole library);
+     START.hook(fields,fn,opts) changes a field of every look: now where it is already worked out, else when it is. */
+  const REC=Symbol("recipe"),SEQ=Symbol("seq");let seq=0;
+  const HOOKS={};
+  const raw={
+    pal(e,b){return Object.assign({},b&&b("pal"),e.pal||{})},
+    c(e,b){const c=Object.assign({},b&&b("c"));
+      if(b&&c._body&&BODY_PRESETS[c._body]){const k=c._body;delete c._body;Object.assign(c,BODY_PRESETS[k].v)}
+      (e.drop||[]).forEach(f=>{delete c[f]});
+      Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE[k]&&PRE[k](),p=P&&P[key];if(p)Object.assign(c,clone(p.v||p))});
+      return Object.assign(c,e.c||{})},
+    outfit(e,b){return e.outfit?clone(e.outfit):b?clone(b("outfit")):{oname:"Outfit 1",look:"",items:{},details:{},dcol:{}}},
+    more(e,b){const m=e.more?clone(e.more):b?clone(b("more")||[]):[];
+      /* v273: the pre-made Nude outfit is back (removed in v252) */
+      if(e.nude&&!m.some(x=>x.oname==="Nude"))m.push(clone(NUDE));return m},
+    out(e,b){const bo=b&&b("out")||{},o=bo.pair?Object.assign({},bo,{pair:clone(bo.pair)}):Object.assign({},bo);return e.out?{...o,...e.out}:o},
+    blurb(e,b){if(typeof e.blurb!=="function")return e.blurb||"";
+      const v={id:e.id,name:e.name||e.id,blurb:"",tags:e.tags,adultOnly:e.adultOnly};
+      ["pal","c","outfit","more","out"].forEach(f=>Object.defineProperty(v,f,{configurable:true,enumerable:true,get(){return f==="outfit"&&e.outfit||raw[f](e,b)}}));return e.blurb(v)}
+  };
+  const pending=(t,f)=>{const d=t&&Object.getOwnPropertyDescriptor(t,f);return !!(d&&d.get)};
+  const peek=(t,f)=>pending(t,f)?make(t,f):t&&t[f];
+  /* a field to read only (never to change): shares the recipe's own objects instead of copying them, for long scans */
+  const bareView=(t,f)=>{if(!t)return undefined;if(!pending(t,f))return before(t,f);const e=t[REC];if(!e||(t[MK]&&t[MK][f]))return make(t,f,true);
+    if(f==="outfit"&&e.outfit)return e.outfit;if(f==="more"&&e.more&&!e.nude)return e.more;
+    if(e.base&&((f==="outfit"&&!e.outfit)||(f==="more"&&!e.more&&!e.nude)||(f==="pal"&&!e.pal)))return bareView(tplById(e.base),f);
+    return make(t,f,true)};
+  const view=(t,f)=>{if(!pending(t,f))return t&&t[f];let v=bareView(t,f);(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});return v};
+  /* one character field, without putting the whole character together */
+  const trait=(t,f)=>{let n=0;while(t&&n++<40){if(!pending(t,"c")){const c=n===1?t.c:before(t,"c");return c&&c[f]}
+      const e=t[REC];if(!e||(t[MK]&&t[MK].c)||(n===1&&HOOKS.c&&/robes$/.test(t.id)))return (n===1?make(t,"c"):make(t,"c",true))[f];
+      if(e.c&&e.c[f]!==undefined)return e.c[f];
+      if(e.use||(e.c&&e.c._body))return make(t,"c",n>1)[f];
+      if(e.drop&&e.drop.includes(f))return undefined;
+      t=e.base?tplById(e.base):null;if(t&&!t[REC]&&t.c&&t.c._body)return before(t,"c")[f]}
+    return undefined};
+  /* a field as it was before the hooks: what a look built on this one, or re-cut from it, starts from */
+  const PREV=Symbol("before hooks");
+  const before=(t,f)=>{if(!t)return undefined;if(pending(t,f))return make(t,f,true);const p=t[PREV]&&t[PREV][f];return p&&p.v===t[f]?p.raw:t[f]};
+  const stash=(t,f,v,r)=>{if(!t[PREV])Object.defineProperty(t,PREV,{value:{}});t[PREV][f]={v,raw:r};return v};
+  /* a field with its own maker (a House copy re-cut from another girl's look) */
+  const MK=Symbol("makers");
+  function defer(t,f,mk){if(!t[MK])Object.defineProperty(t,MK,{value:{}});t[MK][f]=mk;if(t[SEQ]===undefined)Object.defineProperty(t,SEQ,{value:++seq});Object.defineProperty(t,f,ACC[f])}
+  function make(t,f,bare){const m=t[MK]&&t[MK][f];let v;
+    if(m)v=m();else{const e=t[REC],bt=e.base?tplById(e.base):null;v=raw[f](e,e.base?(x=>before(bt,x)):null)}
+    if(!bare)(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});return v}
+  const own=(t,f,v)=>{Object.defineProperty(t,f,{value:v,writable:true,configurable:true,enumerable:true});return v};
+  const ACC={};["blurb","pal","c","outfit","more","out"].forEach(f=>{ACC[f]={configurable:true,enumerable:true,get(){return build(this,f)},set(v){own(this,f,v)}}});
+  function build(t,f){const r=make(t,f,true);let v=r;(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});own(t,f,v);if(v!==r)stash(t,f,v,r);return v}
+  function hook(fields,fn,opts){const h={fn,upto:opts&&opts.future?Infinity:seq};fields.forEach(f=>{(HOOKS[f]=HOOKS[f]||[]).push(h);
+    TEMPLATES.forEach(t=>{if(t&&!pending(t,f)&&!(opts&&opts.lazyOnly)){const v=t[f],w=fn(v,t,f);if(w!==v){const r=before(t,f);t[f]=w;stash(t,f,w,r)}}})})}
+  /* adds to a look's finish settings without working the look out */
+  function patchOut(id,o){const t=tplById(id);if(!t)return null;if(pending(t,"out")&&t[REC]&&RAW[id]===t[REC]){t[REC].out=Object.assign({},t[REC].out,o)}else t.out=Object.assign({},t.out,o);return t}
   function resolve(e){
-    let t;
-    if(e.base){
-      const b=tplById(e.base);
-      if(!b){warn(e.id+": base “"+e.base+"” not found");return null}
-      /* v210: only what the entry does not replace is copied from its base; the palette and character fields are flat, so a shallow copy is a full copy */
-      const bo=b.out||{};
-      t={pal:Object.assign({},b.pal),c:Object.assign({},b.c),outfit:e.outfit?null:clone(b.outfit),more:e.more?null:clone(b.more||[]),
-        out:bo.pair?Object.assign({},bo,{pair:clone(bo.pair)}):Object.assign({},bo)};
-      if(t.c._body&&BODY_PRESETS[t.c._body]){const k=t.c._body;delete t.c._body;Object.assign(t.c,BODY_PRESETS[k].v)}
-    }else t={pal:{},c:{},outfit:{oname:"Outfit 1",look:"",items:{},details:{},dcol:{}},more:[],out:{}};
-    (e.drop||[]).forEach(f=>{delete t.c[f]});
-    Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE[k]&&PRE[k](),p=P&&P[key];if(!p){warn(e.id+": no "+k+" preset “"+key+"”");return}Object.assign(t.c,clone(p.v||p))});
-    Object.assign(t.pal,e.pal||{});Object.assign(t.c,e.c||{});
-    if(e.outfit)t.outfit=clone(e.outfit);
-    if(e.more)t.more=clone(e.more);
-    if(e.out)t.out={...t.out,...e.out};
-    /* v273: the pre-made Nude outfit is back (removed in v252) */
-    if(e.nude&&!t.more.some(m=>m.oname==="Nude"))t.more.push(clone(NUDE));
-    const T={id:e.id,name:e.name||e.id,blurb:"",pal:t.pal,c:t.c,outfit:t.outfit,more:t.more,out:t.out};
+    if(e.base&&!tplById(e.base)){warn(e.id+": base “"+e.base+"” not found");return null}
+    Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE[k]&&PRE[k]();if(!(P&&P[key]))warn(e.id+": no "+k+" preset “"+key+"”")});
+    const T={id:e.id,name:e.name||e.id};
+    ["blurb","pal","c","outfit","more","out"].forEach(f=>Object.defineProperty(T,f,ACC[f]));
     if(e.tags)T.tags=e.tags.slice();if(e.adultOnly)T.adultOnly=true;
-    T.blurb=typeof e.blurb==="function"?e.blurb(T):(e.blurb||"");
+    Object.defineProperty(T,REC,{value:e});Object.defineProperty(T,SEQ,{value:++seq});
     return T;
   }
-  function check(T){
-    Object.entries(T.c).forEach(([f,v])=>{if(f==="_body"){if(!BODY_PRESETS[v])warn(T.id+": no body preset “"+v+"”");return}
-      if(typeof v==="string"&&v[0]!=="@"&&CHAR[f]&&CHAR[f].length&&!has(CHAR,"c",f,v))warn(T.id+": "+f+" “"+v+"” is not an option (it loads as a custom value)")});
-    [T.outfit].concat(T.more||[]).forEach(o=>{
-      Object.entries(o.items||{}).forEach(([f,a])=>{const v=Array.isArray(a)?a[0]:a&&a.v;if(!has(OUTFIT,"o",f,v))warn(T.id+": "+f+" “"+v+"” is not in the outfit catalog")});
-      Object.entries(o.details||{}).forEach(([f,v])=>{if(!has(OUTFIT,"o",f,v))warn(T.id+": "+f+" “"+v+"” is not in the outfit catalog")});
+  /* Only what the entry itself sets is checked: its base was checked when the base was added. One report per value. */
+  const told=new Set(),once=(k,m)=>{if(!told.has(k)){told.add(k);warn(m)}};
+  function check(e){
+    Object.entries(e.c||{}).forEach(([f,v])=>{if(f==="_body"){if(!BODY_PRESETS[v])warn(e.id+": no body preset “"+v+"”");return}
+      if(typeof v==="string"&&v[0]!=="@"&&CHAR[f]&&CHAR[f].length&&!has(CHAR,"c",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not an option (it loads as a custom value)")});
+    [e.outfit].concat(e.more||[]).forEach(o=>{if(!o)return;
+      Object.entries(o.items||{}).forEach(([f,a])=>{const v=Array.isArray(a)?a[0]:a&&a.v;if(!has(OUTFIT,"o",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not in the outfit catalog")});
+      Object.entries(o.details||{}).forEach(([f,v])=>{if(!has(OUTFIT,"o",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not in the outfit catalog")});
     });
   }
   /* v172: indexed; a brand-new id cannot be in another group yet, so the group sweep only runs for a replacement */
@@ -1987,10 +2029,10 @@ const START=(()=>{
       /* v273: explicit LOOKS are built again; only explicit pre-made scenes (with a partner) stay unbuilt, the archive has them */
       {const o=e.out;if(o&&o.pair&&(o.explicit||o.pair.explicit))return}
       RAW[e.id]=e;const T=resolve(e);if(!T)return;
-      check(T);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
+      check(e);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
     });
   }
-  return{add,item,option,group,resolve,problems,RAW};
+  return{add,item,option,group,resolve,problems,RAW,peek,view,trait,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
 })();
 
 /* ---- v108: Fox, Peacock and Flamingo houses (students; their headmistresses are added in the next block) ---- */
@@ -2615,7 +2657,7 @@ const ACAD=(()=>{
         nude:cfg.nude!==false,tags:cfg.tags,
         outfit:{oname:cfg.oname||cap(nameSuf),look:cfg.look,items:fixItems(it),details:Object.assign({},cfg.details||{},x.d||{}),dcol:{}},
         blurb:T=>{const o=T.outfit.items;const bits=ORDER.filter(f=>o[f]).slice(0,4).map(f=>strip(o[f][0]));
-          return`${cap(th)} for ${cap(h)}: ${bits.join(", ")}. Face and build come from the ${cap(h)} ${cfg.base==="head"?"headmistress":"robes"}.`}};
+          return`${cap(th)} for ${cap(h)}: ${bits.join(", ")}. Face and build come from the ${cap(h)} ${cfg.base==="head"?"headmistress":"robes"}.`.replace(/: \. /,". ")}};
       const use=Object.assign({},cfg.use||{},x.use||{});if(Object.keys(use).length)e.use=use;
       return e;
     }),{after});

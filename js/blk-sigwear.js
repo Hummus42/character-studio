@@ -26,9 +26,10 @@
       if(has&&(p.keep==="except"||p.keep==="sun")){const words=String(p.keep==="sun"?"sunglasses":p.x||"").split(",").map(w=>w.trim().toLowerCase()).filter(Boolean);
         if(words.some(w=>String(cur[0]).toLowerCase().includes(w)))return}
       c.items[slot]=[String(p.v).trim(),p.c||"-"]});return c};
-  const patch=t=>{if(!t||t._sigwear||typeof t!=="object")return t;const g=girlOf(t.id);if(!g)return t;const W=SIG[g];
-    try{if(t.outfit)t.outfit=wear(t.outfit,W);if(Array.isArray(t.more))t.more=t.more.map(o=>wear(o,W));t._sigwear=true}catch(e){}return t};
-  if(girls.length){if(typeof TEMPLATES!=="undefined")TEMPLATES.forEach(patch);const tb=tplById;tplById=function(id){return patch(tb.apply(this,arguments))}}
+  /* a look still to be worked out gets them when it is (the hook below) */
+  const patch=t=>{if(!t||t._sigwear||typeof t!=="object"||START.managed(t))return t;const g=girlOf(t.id);if(!g)return t;const W=SIG[g];
+    try{if(t.outfit)t.outfit=wear(t.outfit,W);if(Array.isArray(t.more))t.more=t.more.map(o=>wear(o,W));Object.defineProperty(t,"_sigwear",{value:true})}catch(e){}return t};
+  if(girls.length){START.hook(["outfit","more"],(v,t)=>{const g=girlOf(t.id);if(!g||t._sigwear)return v;return Array.isArray(v)?v.map(o=>wear(o,SIG[g])):v?wear(v,SIG[g]):v},{future:true});TEMPLATES.forEach(t=>{if(!START.managed(t)&&girlOf(t.id))Object.defineProperty(t,"_sigwear",{value:true})});const tb=tplById;tplById=function(id){return patch(tb.apply(this,arguments))}}
 
   /* ---------- the editor: her signature pieces ---------- */
   const SKIP=new Set(["bra","panties","corset","top","bottom","legwear","outerwear","detailOne","detailTwo","detailThree"]);

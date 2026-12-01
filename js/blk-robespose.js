@@ -18,6 +18,10 @@ function fix(t){
     Object.defineProperty(t,"__rp",{value:1,enumerable:false});
   }catch(e){}
   return t}
+/* every robes look there is, worked out or not; the older look sets built on them keep the pose they were built with */
+if(typeof START!=="undefined")START.hook(["c","out"],(v,t,f)=>{if(!t||typeof t.id!=="string"||!girlRobes(t.id))return v;
+  if(f==="out")return !v||!v.framing||v.framing==="cowboy shot"?Object.assign({},v,{framing:STAND}):v;
+  if(!v||!DEF.test(String(v.posture||"")))return v;const c=Object.assign({},v);delete c.posture;return c});
 const all=()=>{try{(typeof TEMPLATES!=="undefined"?TEMPLATES:[]).forEach(fix)}catch(e){}};
 all();
 /* templates made after this script runs are fixed the moment they are asked for */

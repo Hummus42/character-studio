@@ -2335,11 +2335,12 @@ function spCatalog(){
   return{list,groups,byKey:Object.fromEntries(list.map(e=>[e.key,e]))};
 }
 function spHay(e){
-  const out=[e.name,e.group,e.blurb,...Object.values(e.pal)];
-  const res=v=>typeof v==="string"&&v[0]==="@"?litColor(v,e.pal):v;
-  const c={...e.c};if(c._body&&BODY_PRESETS[c._body])Object.assign(c,BODY_PRESETS[c._body].v);
-  ["age","subjectType","hairStyle","hairLength","hairTexture","hairBase","hairUnderlayer","hairHighlights","eyeOne","eyeTwo","skinTone","bodySoftness","heightStature","bustSize","expression","impression","makeupStyle"].forEach(f=>{if(c[f])out.push(String(res(c[f])))});
-  if(e.t){[e.t.outfit].concat(e.t.more||[]).forEach(o=>{if(!o)return;out.push(o.oname||"");Object.values(o.items||{}).forEach(a=>out.push(Array.isArray(a)?a[0]:a&&a.v))});(e.t.tags||[]).forEach(x=>out.push(x))}
+  const pal=e.pal,out=[e.name,e.group,e.blurb,...Object.values(pal)];
+  const res=v=>typeof v==="string"&&v[0]==="@"?litColor(v,pal):v;
+  const c={},F=["age","subjectType","hairStyle","hairLength","hairTexture","hairBase","hairUnderlayer","hairHighlights","eyeOne","eyeTwo","skinTone","bodySoftness","heightStature","bustSize","expression","impression","makeupStyle"];
+  if(e.t&&START.direct(e.t)){const B=START.trait(e.t,"_body"),P=B&&BODY_PRESETS[B]&&BODY_PRESETS[B].v;F.forEach(f=>{c[f]=P&&P[f]!==undefined?P[f]:START.trait(e.t,f)})}else{Object.assign(c,e.c);if(c._body&&BODY_PRESETS[c._body])Object.assign(c,BODY_PRESETS[c._body].v)}
+  F.forEach(f=>{if(c[f])out.push(String(res(c[f])))});
+  if(e.t){[START.view(e.t,"outfit")].concat(START.view(e.t,"more")||[]).forEach(o=>{if(!o)return;out.push(o.oname||"");Object.values(o.items||{}).forEach(a=>out.push(Array.isArray(a)?a[0]:a&&a.v))});(e.t.tags||[]).forEach(x=>out.push(x))}
   return out.filter(Boolean).join("\n").toLowerCase();
 }
 function spScore(e,terms){

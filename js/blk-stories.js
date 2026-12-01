@@ -30,9 +30,9 @@ const EVERSPIRE_WARD={"kinds":[{"t":[["top","adventurer's tunic torn to shreds",
       T.name=r[0];T.blurb=r[3]+" Solo by default; pick a partner in the Scene tab to add one.";
       T.tags=BASE[k].concat([h]);
       const mkC=T._mk_c,oc=Object.getOwnPropertyDescriptor(T,"c"),mkO=T._mk_out,oo=Object.getOwnPropertyDescriptor(T,"out");
-      lazy(T,"c",()=>Object.assign({},mkC&&oc&&oc.get?mkC():(oc&&oc.value),{posture:r[2]}));
+      lazy(T,"c",()=>Object.assign({},oc&&oc.get?(mkC?mkC():oc.get.call(T)):(oc&&oc.value),{posture:r[2]}));
       lazy(T,"out",()=>{
-        const o0=mkO&&oo&&oo.get?mkO():(oo&&oo.value);
+        const o0=oo&&oo.get?(mkO?mkO():oo.get.call(T)):(oo&&oo.value);
         const out=JSON.parse(JSON.stringify(o0)),p=out.pair;
         out.must=out.must.replace(/(high detail, ).*?(, and particular emphasis)/,(m,a,b)=>a+r[1]+b);
         p.c1=Object.assign({},p.c1,{posture:r[2]});

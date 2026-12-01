@@ -107,7 +107,7 @@
     ACAD.set(label,after,suf,theme.replace(/^an? /,""),"casual",{tags:["everyday","revealing"].concat(tags.split(",").slice(0,4).map(s=>s.trim())),oname,c:Object.assign({age:"woman"},c||{})},
       H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
     after=label;labels.push(label);
-    H.forEach(h=>{const t=tplById(h+suf);if(!t)return;t.out=Object.assign({},t.out,{must:must(set),notes:tags});if(typeof t.blurb==="string")t.blurb=t.blurb.replace(/: \. /,". ")});
+    H.forEach(h=>START.patchOut(h+suf,{must:must(set),notes:tags}));
   });
   /* the shelf, right after Everyday life */
   if(Array.isArray(ACAD.CATS)){const at=ACAD.CATS.findIndex(c=>c[0]==="Everyday life");ACAD.CATS.splice(at<0?ACAD.CATS.length:at+1,0,["Everyday, revealing",labels])}

@@ -795,7 +795,7 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
     const ts=tpls(label);if(!ts.length)return;
     const seen=new Set(),names={},keys=[],firsts={},used=new Set();let n=0;
     /* v210: a house copy (ACAD.CLONEOF) wears its sister's outfits, so only the originals are read */
-    ts.forEach(t=>!t._clone&&[t.outfit].concat(t.more||[]).forEach(o=>{
+    ts.forEach(t=>!t._clone&&[START.view(t,"outfit")].concat(START.view(t,"more")||[]).forEach(o=>{
       if(!o||!o.items)return;
       /* heldItem is each girl's own prop; a house crest or a house word only fits that house */
       const items={};Object.entries(o.items).forEach(([f,a])=>{const arr=Array.isArray(a)?a.slice():[a.v,a.c,a.w,a.c2];
@@ -815,7 +815,7 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
       if(used.has(lab)){let i=2;while(used.has(lab+" ("+i+")"))i++;lab+=" ("+i+")"}used.add(lab);
       const adult=!!ADULTCAT.test(cat)||o.look==="boudoir"||Object.entries(items).some(([f,a])=>adultItem(f,a[0]))||Object.values(det).some(v=>adultItem("detailOne",v)||adultItem("detailTwo",v));
       const id="acad_o_"+(++n)+"_"+label.replace(/\W+/g,"").toLowerCase();
-      const p={id,name:base,label:lab,blurb:blurbOf(items),look:o.look||"",season:"",items,details:det,dcol:JSON.parse(JSON.stringify(o.dcol||{})),pal:JSON.parse(JSON.stringify(t.pal||{}))};
+      const p={id,name:base,label:lab,blurb:blurbOf(items),look:o.look||"",season:"",items,details:det,dcol:JSON.parse(JSON.stringify(o.dcol||{})),pal:JSON.parse(JSON.stringify(START.peek(t,"pal")||{}))};
       if(adult)p.adultOnly=true;if(sex)p.sex=sex;else p.sex="f";
       if(o.showUnder)p.showUnder=true;
       NEW.push(p);keys.push(id);
@@ -830,7 +830,7 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
     const TONE={"@c1":"@third","@c2":"@secondary","@c3":"@accent","@dark":"black","@light":"white","@metal":"gold","@hair":"@primary"};
     const tone=c=>TONE[c]||c;
     const seen={f:new Set(),m:new Set()},keys={f:[],m:[]};let n=0;
-    TEMPLATES.forEach(t=>{if(t._clone)return;const p=t.out&&t.out.pair;if(!p)return;[p.w1,p.w2].forEach(w=>{if(!w)return;["f","m"].forEach(s=>{
+    TEMPLATES.forEach(t=>{if(t._clone)return;const o_=START.peek(t,"out"),p=o_&&o_.pair;if(!p)return;[p.w1,p.w2].forEach(w=>{if(!w)return;["f","m"].forEach(s=>{
       const src=w[s];if(!src||Object.keys(src).length<1)return;
       const items={};Object.entries(src).forEach(([f,a])=>{if(!a||!a[0]||f==="heldItem")return;items[f]=[a[0],tone(a[1]),a[2],tone(a[3])].slice(0,a[3]?4:2)});
       if(!Object.keys(items).length)return;
@@ -902,7 +902,7 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
   let MUST_SECTIONS=null;
   function buildMusts(){
     const emph=new Map(),lines=new Map();
-    TEMPLATES.forEach(t=>{if(t._clone)return;const m=String(t.out&&t.out.must||"").trim();if(!m)return;
+    TEMPLATES.forEach(t=>{if(t._clone)return;const o_=START.peek(t,"out"),m=String(o_&&o_.must||"").trim();if(!m)return;
       const a=m.match(HEAD)||m.match(BARE);
       if(a){const e=a[a.length-1];emph.set(e,(emph.get(e)||0)+1)}else lines.set(m,(lines.get(m)||0)+1)});
     const by=mp=>[...mp].sort((x,y)=>y[1]-x[1]).map(([v])=>v);
