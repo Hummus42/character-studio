@@ -1166,7 +1166,7 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     g.keys.forEach(k=>{if(ownerOf.has(k))return;const r=rootOf(k);if(!r||!BIJ[ROOTOF[r][1]])return;ownerOf.set(k,ROOTOF[r][1]);jobs.push([g,k,r])});
   });
   const PREF=SIS.slice().sort((a,b)=>b.length-a.length);
-  const takenIds=new Set(TEMPLATES.map(t=>t.id));
+  const takenIds={s:new Set(),has(x){return this.s.has(x)||!!tplById(x)},add(x){this.s.add(x)}};
   const cidMemo=new Map();
   function cloneId(id){
     let v=cidMemo.get(id);if(v)return v;
@@ -1243,7 +1243,7 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     const t=tpl(k);if(!t)return;
     const o=ROOTOF[r][1],kind=ROOTOF[r][0],n=BIJ[o];
     const sr=tpl(r),nr=tpl(n+kind);if(!sr||!nr){problems.push(k+": no root for "+n+kind);return}
-    const pid=t.out&&t.out.pair&&t.out.pair.id,ph=partnerHouse(pid);
+    const pr=START.outTrait(t,"pair"),pid=pr&&pr.id,ph=partnerHouse(pid);
     const tr=translator(o,ph);
     const male=kind==="man";
     const T={id:cloneId(k),name:tr(t.name||k)};

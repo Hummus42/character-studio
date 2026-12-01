@@ -18,7 +18,8 @@
   const WORN=/\b(choker|collar|collars|ribbon|ribbons|bow|pendant|necklace|chain|chains|earrings?|ear cuffs|cuffs|bracelets?|bangles|anklets?|armlets?|arm ring|torc|brooch|scarf|bandana|glasses|spectacles|mask|half-mask|tassel|tassels|boa|wristbands|cord|bells|flower|plumeria|leaf|crest|gem|orb|body chain|jewelry|ring|rings|gauntlet|tie|clips?|hairpin|hair ornament)\b/i;
   const cue=s=>String(s||"").split(/,\s+/).filter(p=>!WORN.test(p)).join(", ").replace(/^and\s+/,"");
   const touch=h=>{let t="";try{t=(typeof SISLORE!=="undefined"&&SISLORE[h]&&SISLORE[h].touch)||""}catch(e){}return [t,cue(ADX[h])].filter(Boolean).join(", ")};
-  const must=(set,h)=>`an anime style with high detail, ${set}${touch(h)?", "+touch(h):""}, and particular emphasis on highly detailed skin, hair and eyes`;
+  const TCH={};
+  const must=(set,h)=>`an anime style with high detail, ${set}${(TCH[h]=TCH[h]===undefined?touch(h):TCH[h])?", "+TCH[h]:""}, and particular emphasis on highly detailed skin, hair and eyes`;
   const AROUSED={blushStyle:"heavy aroused blush",skinFinish:"flushed, dewy skin",nippleType:"hard and flushed with arousal",vaginaType:"flushed, swollen, and glistening wet"};
   /* [key, set label, shelf, outfit name, items, expressions, poses, setting, Danbooru tags, blurb theme, extra c] */
   const L=[

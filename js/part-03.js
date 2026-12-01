@@ -1742,8 +1742,10 @@ function tplById(id){
   return undefined;
 }
 /* the longest name in a list that a look's id starts with (or, with ends, finishes with); one lookup per length instead of a scan */
-function nameIndex(list){const set=new Set(list),lens=[...new Set(list.map(x=>x.length))].sort((a,b)=>b-a);
-  return(k,ends)=>{for(const n of lens){if(n>k.length)continue;const a=k.slice(0,n);if(set.has(a))return a;if(ends){const b=k.slice(-n);if(set.has(b))return b}}return undefined}}
+function nameIndex(list){const pre={},suf={};[...new Set(list)].sort((a,b)=>b.length-a.length).forEach(x=>{(pre[x.slice(0,2)]=pre[x.slice(0,2)]||[]).push(x);(suf[x.slice(-2)]=suf[x.slice(-2)]||[]).push(x)});
+  return(k,ends)=>{const L=pre[k.slice(0,2)];let a,b;if(L)for(const x of L)if(k.startsWith(x)){a=x;break}
+    if(ends){const M=suf[k.slice(-2)];if(M)for(const x of M)if(k.endsWith(x)){b=x;break}}
+    return a===undefined?b:b===undefined||a.length>=b.length?a:b}}
 const START=(()=>{
   const problems=[],RAW={},clone=o=>JSON.parse(JSON.stringify(o));
   const NUDE={oname:"Nude",look:"",items:{},details:{},dcol:{}};
@@ -1791,6 +1793,7 @@ const START=(()=>{
   /* a field to read only (never to change): shares the recipe's own objects instead of copying them, for long scans */
   const bareView=(t,f)=>{if(!t)return undefined;if(!pending(t,f))return before(t,f);const e=t[REC];if(!e||(t[MK]&&t[MK][f]))return make(t,f,true);
     if(f==="outfit"&&e.outfit)return e.outfit;if(f==="more"&&e.more&&!e.nude)return e.more;
+    if(f==="more"&&e.nude){const m=e.more||(e.base?bareView(tplById(e.base),f)||[]:[]);return m.some(x=>x.oname==="Nude")?m:m.concat(NUDE)}
     if(e.base&&((f==="outfit"&&!e.outfit)||(f==="more"&&!e.more&&!e.nude)||(f==="pal"&&!e.pal)))return bareView(tplById(e.base),f);
     return make(t,f,true)};
   const view=(t,f)=>{if(!pending(t,f))return t&&t[f];let v=bareView(t,f);(HOOKS[f]||[]).forEach(h=>{if(t[SEQ]<=h.upto)v=h.fn(v,t,f)});return v};
@@ -1835,13 +1838,16 @@ const START=(()=>{
     return T;
   }
   /* Only what the entry itself sets is checked: its base was checked when the base was added. One report per value. */
-  const told=new Set(),once=(k,m)=>{if(!told.has(k)){told.add(k);warn(m)}};
+  const seenItems=new WeakSet(),told=new Set(),once=(k,m)=>{if(!told.has(k)){told.add(k);warn(m)}};
+  const checkDet=(e,o)=>Object.entries(o.details||{}).forEach(([f,v])=>{if(!has(OUTFIT,"o",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not in the outfit catalog")});
   function check(e){
     Object.entries(e.c||{}).forEach(([f,v])=>{if(f==="_body"){if(!BODY_PRESETS[v])warn(e.id+": no body preset “"+v+"”");return}
       if(typeof v==="string"&&v[0]!=="@"&&CHAR[f]&&CHAR[f].length&&!has(CHAR,"c",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not an option (it loads as a custom value)")});
     [e.outfit].concat(e.more||[]).forEach(o=>{if(!o)return;
+      /* a whole row shares one items object: read once */
+      if(o.items&&seenItems.has(o.items))return void(o.details&&Object.keys(o.details).length&&checkDet(e,o));if(o.items)seenItems.add(o.items);
       Object.entries(o.items||{}).forEach(([f,a])=>{const v=Array.isArray(a)?a[0]:a&&a.v;if(!has(OUTFIT,"o",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not in the outfit catalog")});
-      Object.entries(o.details||{}).forEach(([f,v])=>{if(!has(OUTFIT,"o",f,v))once(f+"|"+v,e.id+": "+f+" “"+v+"” is not in the outfit catalog")});
+      checkDet(e,o);
     });
   }
   /* v172: indexed; a brand-new id cannot be in another group yet, so the group sweep only runs for a replacement */

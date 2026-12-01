@@ -2972,13 +2972,16 @@ function sexFits(field,v,male){
   return !FEM_RX_ALL.test(v);
 }
 const sexOk=(field,v,male)=>SEXPREF.both||sexFits(field,v,male);
+/* the values already in a list; only what was added since the last call is read */
+const addM_have=(a,f)=>{const M=addM_have.m||(addM_have.m={});let e=M[f];if(!e||e.a!==a||e.n>a.length)e=M[f]={a,n:0,s:new Set()};for(;e.n<a.length;e.n++)e.s.add(a[e.n][0]);return e.s};
 function addM(field,vals,group,front){
   CHAR[field]=CHAR[field]||[];SEXTAG[field]=SEXTAG[field]||{};
-  const have=new Set(CHAR[field].map(x=>x[0]));
+  const have=addM_have(CHAR[field],field);
   const fresh=vals.filter((v,i)=>!have.has(v)&&vals.indexOf(v)===i);
   fresh.forEach(v=>{SEXTAG[field][v]="m"});
   const add=fresh.map(v=>[v,group||""]);
-  CHAR[field]=front?add.concat(CHAR[field]):CHAR[field].concat(add);
+  /* added to the list itself (a fresh copy per option made every index over the list start again) */
+  if(front)CHAR[field]=add.concat(CHAR[field]);else add.forEach(x=>CHAR[field].push(x));
   return fresh.length;
 }
 function tagSex(field,vals,t){SEXTAG[field]=SEXTAG[field]||{};vals.forEach(v=>{SEXTAG[field][v]=t})}

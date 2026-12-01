@@ -1078,7 +1078,9 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
   ACAD.RESTORED_LOOKS=RESTORED;
   /* the archive's own scenes: a scene whose general scene was left out of the archive goes too */
   if(ACAD.RX&&ACAD.RX.SETS&&ACAD.RX.variant){const inArch=new Set(),labs=new Set();
-    ACAD.RX.SETS.forEach(s=>{labs.add(s.label);for(let vi=0;vi<s.n;vi++)(ACAD.RX.variant(s.si,vi).m||[]).forEach(id=>inArch.add(id))});
+    ACAD.RX.SETS.forEach(s=>labs.add(s.label));
+    /* the archive's scenes are read only if one of its sets is still here */
+    if(S.some(g=>labs.has(g.label)&&g.keys.some(k=>!gone.has(k))))ACAD.RX.SETS.forEach(s=>{for(let vi=0;vi<s.n;vi++)(ACAD.RX.variant(s.si,vi).m||[]).forEach(id=>inArch.add(id))});
     S.forEach(g=>{if(labs.has(g.label))g.keys.forEach(k=>{if(!inArch.has(k))gone.add(k)})})}
   /* a scene whose partner is gone goes too */
   for(let pass=0;pass<4;pass++){let more=0;TEMPLATES.forEach(t=>{if(gone.has(t.id))return;const p=ot(t,"pair");const pid=p&&typeof p.id==="string"?p.id:null;

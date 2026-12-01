@@ -82,7 +82,7 @@
     const roleOf=new Map();Object.entries(ROLESETS).forEach(([r,ls])=>{if(!roles[r])return;ls.forEach(l=>{const g=(PRESET_GROUPS.start||[]).find(x=>x.label===l);if(g)g.keys.forEach(k=>roleOf.set(k,r))})});
     const deep=(v,f)=>typeof v==="string"?f(v):Array.isArray(v)?v.map(x=>deep(x,f)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,deep(x,f)])):v;
     TEMPLATES.slice(n0).forEach(t=>{if(!t||t._house!==h||!t._clone||!roleOf.has(t.id))return;const q=roles[roleOf.get(t.id)];
-      const src=T(t._clone);const pid=src&&src.out&&src.out.pair&&src.out.pair.id;const p=houseOf(pid);if(!p||p===q)return;
+      const src=T(t._clone);const spr=src&&START.outTrait(src,"pair"),pid=spr&&spr.id;const p=houseOf(pid);if(!p||p===q)return;
       const rx=new RegExp("\\b"+esc(DISP(p))+"\\b","g"),sw=x=>x.replace(rx,DISP(q));
       const fix=o=>{if(!o||!o.pair)return o;const pr=o.pair;const o2=deep(Object.assign({},o,{pair:null}),sw);const p2=deep(Object.assign({},pr,{id:null,c1:null,c2:null}),sw);
         p2.id=q+"robes";if(!/robes$/.test(pid)&&typeof p2.outfit==="number")p2.outfit=0;if(pr.c1)p2.c1=pr.c1;else delete p2.c1;if(pr.c2)p2.c2=pr.c2;else delete p2.c2;o2.pair=p2;return o2};
@@ -783,7 +783,8 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
 
   /* ---------- 2. outfit presets ---------- */
   const NEW=[],GROUPS=[];
-  const itemOf=(f,v)=>(OUTFIT[f]||[]).find(i=>i.v===v);
+  const itemIdx={},itemOf=(f,v)=>{const a=OUTFIT[f]||[];let e=itemIdx[f];if(!e||e.a!==a||e.n>a.length)e=itemIdx[f]={a,n:0,m:new Map()};
+    for(;e.n<a.length;e.n++)if(!e.m.has(a[e.n].v))e.m.set(a[e.n].v,a[e.n]);return e.m.get(v)};
   const adultItem=(f,v)=>{const it=itemOf(f,v);return!!it&&!/[CU]/.test(it.t||"CUSL")};
   const sigOf=(items,det)=>Object.keys(items).sort().map(f=>f+"="+items[f][0]).join("|")+"#"+Object.keys(det||{}).sort().map(f=>f+"="+det[f]).join("|");
   const blurbOf=items=>cap(Object.values(items).map(a=>String(a[0]).replace(/\{c2?\}(-and-\{c2?\})?\s*/g,"").replace(/\s+/g," ").trim()).join(", ")+".");
@@ -1089,7 +1090,8 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
   opt("hornStyle","Horns / Antlers / Antennae",["one broken horn","long straight gazelle horns","curling demon horns hung with gold rings","short stubby horns"]);
 
   /* ---------- 4. men's looks ---------- */
-  const itemOf=(f,v)=>(OUTFIT[f]||[]).find(i=>i.v===v);
+  const itemIdx={},itemOf=(f,v)=>{const a=OUTFIT[f]||[];let e=itemIdx[f];if(!e||e.a!==a||e.n>a.length)e=itemIdx[f]={a,n:0,m:new Map()};
+    for(;e.n<a.length;e.n++)if(!e.m.has(a[e.n].v))e.m.set(a[e.n].v,a[e.n]);return e.m.get(v)};
   const adultItem=(f,v)=>{const it=itemOf(f,v);return !!it&&!/[CU]/.test(it.t||"CUSL")};
   const blurbOf=items=>cap(Object.values(items).map(a=>String(a[0]).replace(/\{c2?\}\s*/g,"").replace(/\s+/g," ").trim()).join(", ")+".");
   const NEW=[],GROUPS=[];
@@ -1359,13 +1361,28 @@ ACAD.ARCH233={"P":["an anime style with high detail, a harbor promenade at golde
    They go after Romance, so the sets already here keep their numbers (rx:si:vi in saved designs). Their pool is appended
    to the archive's and their pool refs are moved along by the same amount. ---- */
 (function(){
-  if(typeof ACAD==="undefined"||!ACAD.ARCH233||!window.ARCH_RESTORED)return;
-  const A=ACAD.ARCH233,R=window.ARCH_RESTORED,off=A.P.length;
-  R.P.forEach(x=>A.P.push(x));
-  const re=x=>typeof x==="string"?(x.charCodeAt(0)===1?"\u0001"+(off+ +x.slice(1)):x):Array.isArray(x)?x.map(re):x&&typeof x==="object"?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,re(v)])):x;
+  if(typeof ACAD==="undefined"||!ACAD.ARCH233||!(window.ARCH_RESTORED||window.ARCH_INDEX))return;
+  const A=ACAD.ARCH233;
+  /* 2026-12: the scenes themselves (3 MB) are their own piece, fetched quietly once the app is open and read only when a
+     scene is. Until then the archive knows each set's name and how many scenes it has (data-arch-index.js). */
+  let text=null,by=null;
+  const tag=document.querySelector("script[data-lazy=arch]"),url=tag&&tag.getAttribute("src");
+  function scenes(label){
+    if(!by){
+      if(!window.ARCH_RESTORED&&url){
+        if(text===null){const x=new XMLHttpRequest();try{x.open("GET",url,false);x.send();if(x.status===200||(x.status===0&&x.responseText))text=x.responseText}catch(e){}}
+        if(text)(0,eval)(text)}
+      const R=window.ARCH_RESTORED;if(!R)return[];
+      text=null;by=new Map();const off=A.P.length;R.P.forEach(x=>A.P.push(x));
+      const re=x=>typeof x==="string"?(x.charCodeAt(0)===1?"\u0001"+(off+ +x.slice(1)):x):Array.isArray(x)?x.map(re):x&&typeof x==="object"?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,re(v)])):x;
+      R.S.forEach(s=>by.set(s.s,{raw:s.v,re}));
+      try{delete window.ARCH_RESTORED}catch(e){window.ARCH_RESTORED=null}}
+    const e=by.get(label);if(!e)return[];if(!e.v){e.v=e.re(e.raw);e.raw=null}return e.v}
   const have=new Set(A.S.map(s=>s.s));
-  R.S.forEach(s=>{if(!have.has(s.s))A.S.push(re(s))});
-  try{delete window.ARCH_RESTORED}catch(e){window.ARCH_RESTORED=null}
+  (window.ARCH_INDEX||window.ARCH_RESTORED.S.map(s=>[s.s,s.v.length])).forEach(([l,n])=>{if(!have.has(l))A.S.push({s:l,n,get v(){return scenes(l)}})});
+  if(url&&!window.ARCH_RESTORED){
+    if(location.protocol==="file:")document.write('<script src="'+url+'"><\/script>');   /* a saved copy of the page cannot fetch */
+    else window.addEventListener("load",()=>setTimeout(()=>{if(!by&&text===null)fetch(url).then(r=>r.ok?r.text():null).then(t=>{if(t&&!by)text=t}).catch(()=>{})},2500))}
 })();
 /* v287: more general scenes written here (data-threesomes.js): plain strings, every girl's shelf when g is "ALL" */
 (function(){
@@ -1399,7 +1416,7 @@ ACAD.ARCH233={"P":["an anime style with high detail, a harbor promenade at golde
   const HOUSES=()=>ACAD.HOUSES||[];
 
   /* ---------- the sets and their scenes ---------- */
-  const SETS=A.S.map((s,si)=>({si,label:s.s,name:disp(s.s),n:s.v.length}));
+  const SETS=A.S.map((s,si)=>({si,label:s.s,name:disp(s.s),n:s.n||s.v.length}));
   const VC={};
   const variant=(si,vi)=>{const k=si+":"+vi;if(VC[k])return VC[k];const raw=A.S[si]&&A.S[si].v[vi];if(!raw)return null;return VC[k]=U(raw)};
 
@@ -1586,7 +1603,7 @@ ACAD.ARCH233={"P":["an anime style with high detail, a harbor promenade at golde
     const ok=apply(si,vi,h?{h1:h}:{});
     try{setTab("pair");goStep("scene")}catch(e){}
     return ok}
-  ACAD.RX={SETS,variant,build,apply,loadWith,hookOf,blurbOf,explicitOf,groupsOf,defaultSv,identOf,girlOfState,count:()=>A.S.reduce((n,s)=>n+s.v.length,0),setIndex:l=>SETS.findIndex(s=>s.label===l||s.name===l)};
+  ACAD.RX={SETS,variant,build,apply,loadWith,hookOf,blurbOf,explicitOf,groupsOf,defaultSv,identOf,girlOfState,count:()=>A.S.reduce((n,s)=>n+(s.n||s.v.length),0),setIndex:l=>SETS.findIndex(s=>s.label===l||s.name===l)};
 
   /* ---------- the Scene library carries the general scenes, by the Scene Archive's categories ---------- */
   if(window.SCENE_LIBRARY){
