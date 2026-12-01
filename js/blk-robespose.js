@@ -8,7 +8,14 @@ const STAND="standing straight, facing the viewer, arms relaxed at her sides";
 const DEF=/^standing straight, facing the viewer, arms relaxed at (her|his) sides$/;
 window.ROBES_STAND_FRAMING=STAND;
 /* the framing as it goes into the prompt (his sides for a man) */
-window.framingText=function(v){return v===STAND&&typeof isMale==="function"&&isMale()?STAND.replace("her sides","his sides"):v};
+/* A portrait's own pose and its white background belong to House robes alone: with a scene or another outfit on, the pose
+   becomes a plain thigh-up shot and the background ending is left out of the prompt. */
+const SPECS=()=>Object.values(window.PORTRAIT_SPEC||{});
+let POSES=null,TAILS=null;
+const robesOnly=()=>{try{return !S.out.pair&&!(S.cur||0)}catch(e){return true}};
+window.robesNotes=v=>{v=String(v||"");if(!v||robesOnly())return v;TAILS=TAILS||new Set(SPECS().map(x=>x.tail).filter(Boolean));return TAILS.has(v)?"":v};
+window.framingText=function(v){POSES=POSES||new Set(SPECS().map(x=>x.framing).filter(x=>x&&x!=="cowboy shot"));
+  if(POSES.has(v)&&!robesOnly())return "cowboy shot";return v===STAND&&typeof isMale==="function"&&isMale()?STAND.replace("her sides","his sides"):v};
 /* a girl whose portrait has its own framing keeps it (content/girls/<key>.json, portrait.framing) */
 const ownFraming=id=>!!((window.PORTRAIT_SPEC||{})[String(id).replace(/robes$/,"")]||{}).framing;
 const keepsPose=id=>((window.PORTRAIT_SPEC||{})[String(id).replace(/robes$/,"")]||{}).framing==="cowboy shot";

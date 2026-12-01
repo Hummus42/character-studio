@@ -1179,7 +1179,7 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
   ACAD.HOUSES.forEach(h=>{const id=(ACAD.robes&&ACAD.robes(h))||h+"robes";const t=tplById(id);if(!t)return;
     SHEET.set(id,h);SHEET.set(h+"robes",h);done.push(h)});
   /* as a hook, so a look built on her robes starts from her own design and not from this sheet */
-  START.hook(["c","out"],(v,t,f)=>{const h=SHEET.get(t.id);if(!h)return v;return f==="c"?sheetC(v,h):Object.assign({},v||{},{framing:((window.PORTRAIT_SPEC||{})[h]||{}).framing||"cowboy shot",must:STYLE},((window.PORTRAIT_SPEC||{})[h]||{}).tail?{notes:window.PORTRAIT_SPEC[h].tail}:{})});
+  START.hook(["c","out"],(v,t,f)=>{const h=SHEET.get(t.id);if(!h)return v;if(f==="c")return sheetC(v,h);const sp=t.id===h+"robes"&&(window.PORTRAIT_SPEC||{})[h]||{};return Object.assign({},v||{},{framing:sp.framing||"cowboy shot",must:STYLE},sp.tail?{notes:sp.tail}:{})});
   /* v246: the same sheet for a look that isn't a House's robes yet (a new girl in the canon wizard) */
   ACAD.robesSheet=(lk,name)=>({id:"__sheet",name:name||"Her robes",pal:Object.assign({},lk.pal||{}),c:sheetC(lk.c),outfit:JSON.parse(JSON.stringify(lk.outfit||{items:{}})),more:[],
     out:{framing:"cowboy shot",must:STYLE}});
