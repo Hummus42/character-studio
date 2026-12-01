@@ -178,7 +178,7 @@
         SW.map(([x,v])=>E("div",{class:"enc-person"},ENC.pixel(x,36),E("div",null,E("b",null,lnk("house:"+x,HN(x))),E("div",{class:"enc-note"},v[1]))))),side.children[C?2:1]||null);
       const mainCol=el.querySelector(".enc-cols>div");
       const n=g.houses.filter(h=>ALSO_ID[h.id]).length;
-      if(mainCol)mainCol.append(E("h3",{class:"enc-h"},"Second banners"),
+      if(mainCol&&!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id)))mainCol.append(E("h3",{class:"enc-h"},"Second banners"),
         E("p",{class:"enc-p enc-n"},"A girl who wakes one of these Houses carries ",low(g.name),"'s banner first. ",String(n)," of its Houses would fly a second banner as well, marked above"+(C?"; and ":"."),C?[lnk("house:"+C[0],HN(C[0]))," would carry ",low(g.name),"'s banner beside her own."]:"",tag("n")))}});
 
   /* ---------- living group pages: who carries a second banner, and who would fly theirs ---------- */
@@ -200,7 +200,7 @@
     const nodes=[E("h3",{class:"enc-h",id:"banners"},"First and second banners"),
       E("p",{class:"enc-p enc-n"},ACAD.lore("groups.banners","Every girl has one House and flies one group's banner: her first banner. She may carry a second, for one other group, when that group's leader offers it and her own leader allows it. She may sit at either table, wears the second group's colors as a sash on feast days, and may compete for either group in the Spire Cup, though never for both in the same contest. Her points count for her first banner."),tag("n")),
       E("ul",{class:"enc-list enc-n"},
-        E("li",null,ACAD.lore("groups.banner.sleeping","A second banner may be a sleeping group's. When a lost group wakes, girls of its kin carry its banner until it has ten Houses of its own; every lost group already has a sworn "),E("b",null,"champion"),", such as Kraken for the Abyss."),
+        E("li",null,ACAD.lore("groups.banner.sleeping","A second banner may be a sleeping group's. When a lost group wakes, girls of its kin carry its banner until it has Houses enough of its own; every lost group already has a sworn "),E("b",null,"champion"),", such as Kraken for the Abyss."),
         E("li",null,ACAD.lore("groups.banner.waking","A girl who wakes a sleeping House flies her lost group's banner first, and often a living group's second: a waking Barracuda or Lionfish would swim with the Deep as much as with the Abyss.")),
         E("li",null,ACAD.lore("groups.banner.line","A second banner across the line between Dawn and Dusk is allowed by the Accord, rare, and always a story.")),
         E("li",{class:"enc-list-tag"},tag("n"))),
@@ -599,12 +599,12 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     ["Everhythe","The town below the crag, where candidates lodge and families come up from on visiting days.","place:town"],
     ["Everlake","The cold, clear lake below the castle; it freezes for First Ice.","place:everlake"],
     ["Founders' Night","Late autumn's candlelit feast, at which the sleeping Houses' headmistresses are named.","culture"],
-    ["Great Waking, the","The five years in which fifty-six sleeping Houses woke, ending in the Year of the Hundred.","history"],
+    ["Great Waking, the","The five years in which fifty-six sleeping Houses woke, ending in the Year of the Hundred; and the autumn night of 2026 when ten lost groups woke whole.","history"],
     ["Guest","A girl no House has chosen yet, or a visiting scholar, lodging in the Sunward or Duskward Wing.","oc"],
     ["Headmistress","The woman who keeps a House, chooses its Keeper and may set a second chair.","academy"],
     ["Keeper","The first student a House's headmistress chose, called by the House's name.","world"],
     ["Long Quarrel, the","The fifty years in which Dawn and Dusk built against each other, ended by the Accord.","history"],
-    ["Lost group","One of the twenty groups on the Roll whose Houses are all asleep.","roll"],
+    ["Lost group","A group on the Roll of Sleeping Houses, asleep with all its Houses until a girl wakes it.","roll"],
     ["Night Walk, the","The night the Pack walked out on Dawn's curfew and the Academy split in two.","history"],
     ["Nine Grounds","The places where rivals settle things: the great hall, the race, the forest, the bake-off, the chess match, the rooftops, the ice, the catwalk and the storm.","culture"],
     ["Order of Dawn","The eastern faction: the Legends, the Pride, the Frost, the Grove and the Plumes.","faction:dawn"],
@@ -662,7 +662,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
       let looks=0;try{const I=ENC.index?ENC.index():null;if(I&&I.griffin)looks=I.griffin.looks.length}catch(e){}
       const RO=ACAD.ROSTER,apG=(ACAD.GROUPS||[]).filter(g=>g.apart),Tp=x=>typeof tplById==="function"&&tplById(x);
       const nums=[["Houses on the rolls",String(RO.academy().length)],["Groups",ACAD.CT.d("groups")+", "+ACAD.CT.n("faction")+" in each faction"],["Factions",String((ENC.FACTIONS||[]).filter(f=>!f.apart).length)],
-        apG.length?["Apart from the factions",ACAD.apartWords().replace(/^the /,"The ")+", "+RO.apart().length+" girls"]:null,["Sleeping Houses on the Roll",String(L.reduce((n,g)=>n+g.houses.length,0))],["Lost groups",`${L.length}: ${L.filter(g=>g.faction==="dawn").length} sworn to Dawn, ${L.filter(g=>g.faction==="dusk").length} to Dusk, ${L.filter(g=>g.faction!=="dawn"&&g.faction!=="dusk").length} Unsworn`],
+        apG.length?["Apart from the factions",ACAD.apartWords().replace(/^the /,"The ")+", "+RO.apart().length+" girls"]:null,["Sleeping Houses on the Roll",String(L.filter(g=>!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id))).reduce((n,g)=>n+g.houses.filter(h=>!(ACAD.HOUSES||[]).includes(h.id)).length,0))],["Lost groups",`${L.length}: ${L.filter(g=>g.faction==="dawn").length} sworn to Dawn, ${L.filter(g=>g.faction==="dusk").length} to Dusk, ${L.filter(g=>g.faction!=="dawn"&&g.faction!=="dusk").length} Unsworn`],
         ["Best friendships",String(new Set(Object.entries(R2.BF).flatMap(([a,l])=>(l||[]).map(b=>[a,b].sort().join("|")))).size)],["Couples",R2.SG.length+" ("+R2.SG.filter(p=>ACAD.ROM&&ACAD.ROM.isSecret(p[4])).length+" secret)"],["Rivalries",String(R2.RV.length)],
         ["Champions of sleeping groups",String(Object.keys(ENC.CHAMP||{}).length)],["Sleeping Houses with a second banner",String(Object.keys(ENC.ALSO_ID||{}).length)],["Headmistresses",RO.girls().filter(h=>Tp(h+"head")).length+", one for each House"],["Principals",String(Object.keys(ACAD.PRINCIPALS||{}).length)],["Boys of the Houses",String(RO.girls().filter(h=>Tp(h+"man")).length)],
         looks?["Looks in each girl's wardrobe",String(looks)]:null,["Sleeping Houses you have woken",awake?String(awake):"None yet"]].filter(Boolean);

@@ -2199,7 +2199,9 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
   const ROLL=ENC.ROLL,LOST=Object.fromEntries(ROLL.map(g=>[g.id,g]));
   const FX=id=>ENC.FACTIONS.find(f=>f.id===id);
   const ALLEG=new Proxy({dawn:"Sworn to Dawn",dusk:"Sworn to Dusk",none:"Unsworn"},{get:(o,k)=>o[k]||(FX(k)?"Sworn to "+FX(k).short:"Unsworn")});
-  const nH=()=>ROLL.reduce((n,g)=>n+g.houses.length,0);
+  /* a group that woke whole keeps its page on the Roll, but none of its Houses is counted as asleep */
+  const woke=g=>!!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id)),sleepers=g=>woke(g)?[]:g.houses.filter(h=>!(ACAD.HOUSES||[]).includes(h.id)),SLEEP=()=>ROLL.filter(g=>!woke(g));
+  const nH=()=>ROLL.reduce((n,g)=>n+sleepers(g).length,0);
 
   /* ---------- crests for the lost groups, sigils for their Houses ---------- */
   const SHIELD=["oooooooooooooooo","obbbbbbbbbbbbbbo","obbbbbbbbbbbbbbo","oaaaaaaaaaaaaaao","oaaaaaaaaaaaaaao","oaaaaaaaaaaaaaao","oaaaaaaaaaaaaaao","oaaaaaaaaaaaaaao",
@@ -2255,9 +2257,10 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
       const filt=E("div",{class:"enc-filter",role:"group","aria-label":"Show"});
       const body=E("div");
       const show=k=>{filt.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k?"true":"false"));
-        body.textContent="";ALLS().forEach(([a,t])=>{if(k!=="all"&&k!==a)return;const gs=ROLL.filter(g=>g.faction===a);if(!gs.length)return;
-          body.append(E("h3",{class:"enc-h"},t,E("small",null,gs.length+(gs.length===1?" group, ":" groups, ")+gs.reduce((n,g)=>n+g.houses.length,0)+" Houses")),E("div",{class:"enc-lostcards"},gs.map(g=>lostCard(g))))})};
-      [["all","All "+ACAD.numWords(ROLL.length)]].concat(ALLS().filter(([a])=>ROLL.some(g=>g.faction===a)).map(([a,t])=>[a,a==="none"?"Unsworn":(FX(a)||{short:a}).short])).forEach(([k,t])=>filt.append(E("button",{type:"button",class:"enc-chip","data-k":k,onclick:()=>show(k)},t)));
+        body.textContent="";ALLS().forEach(([a,t])=>{if(k!=="all"&&k!==a)return;const gs=SLEEP().filter(g=>g.faction===a);if(!gs.length)return;
+          body.append(E("h3",{class:"enc-h"},t,E("small",null,gs.length+(gs.length===1?" group, ":" groups, ")+gs.reduce((n,g)=>n+sleepers(g).length,0)+" Houses")),E("div",{class:"enc-lostcards"},gs.map(g=>lostCard(g))))});
+        {const gs=ROLL.filter(g=>woke(g)&&(k==="all"||k==="woke"||g.faction===k));if(gs.length)body.append(E("h3",{class:"enc-h"},"Awake again",E("small",null,gs.length+(gs.length===1?" group":" groups")+" woken whole")),E("div",{class:"enc-lostcards"},gs.map(g=>lostCard(g))))}};
+      [["all","All "+ACAD.numWords(ROLL.length)]].concat(ALLS().filter(([a])=>ROLL.some(g=>g.faction===a)).map(([a,t])=>[a,a==="none"?"Unsworn":(FX(a)||{short:a}).short])).concat(ROLL.some(woke)?[["woke","Awake again"]]:[]).forEach(([k,t])=>filt.append(E("button",{type:"button",class:"enc-chip","data-k":k,onclick:()=>show(k)},t)));
       art.append(filt,body);show("all");el.append(art)}});
   function lostCard(g){
     return E("a",{href:"#",class:"enc-lostcard",style:{"--gc":g.cols.a,"--gb":g.cols.b},onclick:ev=>{ev.preventDefault();ENC.go("lost:"+g.id)}},
@@ -2272,18 +2275,18 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
     el.append(E("div",{class:"enc-banner",style:{background:`linear-gradient(135deg,${g.cols.a} 0%,${g.cols.a} 55%,${g.cols.b} 170%)`,color:ink}},
       E("div",{class:"pat",style:{backgroundImage:`url(${ENC.lostCrestURL(g.id)})`}}),
       E("div",{class:"enc-row"},Object.assign(ENC.lostCrest(g.id,120),{className:"crestbig enc-px"}),
-        E("div",null,E("h1",null,g.name),E("p",{class:"kind"},g.kind+". Ten Houses, all asleep."),E("p",{class:"motto"},"“"+g.motto+"”"),
+        E("div",null,E("h1",null,g.name),E("p",{class:"kind"},g.kind+(woke(g)?". Awake again.":". "+ACAD.numWords(sleepers(g).length).replace(/^./,c=>c.toUpperCase())+" Houses, all asleep.")),E("p",{class:"motto"},"“"+g.motto+"”"),
           f?E("a",{href:"#",class:"pill",onclick:ev=>{ev.preventDefault();ENC.go("faction:"+f.id)}},ALLEG[g.faction]):E("span",{class:"pill"},"Unsworn"))),
       E("div",{class:"band",style:{background:g.cols.b}})));
     const mainCol=E("div");
     mainCol.append(E("p",{class:"enc-lead enc-n"},g.story,tag("n")),
-      E("h3",{class:"enc-h"},"The ten sleeping Houses"),
-      E("p",{class:"enc-note"},"Each is waiting for a Keeper. Wake one and Add to Everspire opens with her place chosen, in ",low(g.name),"'s colors: ",g.words.join(", "),". ",tag("n")),
-      E("div",{class:"enc-sleepers"},g.houses.map(h=>E("div",{class:"sl",id:"sl-"+h.id,style:{"--gc":g.cols.a}},
+      E("h3",{class:"enc-h"},woke(g)?"The Houses that slept":"The "+ACAD.numWords(sleepers(g).length)+" sleeping Houses"),
+      woke(g)?E("p",{class:"enc-note"},"Every one of these slept until the group woke; what the Roll remembered of each is kept here."):E("p",{class:"enc-note"},"Each is waiting for a Keeper. Wake one and Add to Everspire opens with her place chosen, in ",low(g.name),"'s colors: ",g.words.join(", "),". ",tag("n")),
+      E("div",{class:"enc-sleepers"},(woke(g)?g.houses:sleepers(g)).map(h=>E("div",{class:"sl",id:"sl-"+h.id,style:{"--gc":g.cols.a}},
         ENC.sigil(g.id,h.name,56),
-        E("div",{class:"tx"},E("b",null,h.name+" House"),E("small",null,"Asleep since "+h.since),E("p",null,h.lore)),
-        E("button",{type:"button",class:"enc-load",title:`Add a girl who wakes ${h.name} House`,onclick:()=>beginLost(g,h)},"Wake "+h.name+" House")))));
-    mainCol.append(E("h3",{class:"enc-h"},"If she wakes it"),
+        E("div",{class:"tx"},E("b",null,h.name+" House"),E("small",null,(woke(g)?"Fell asleep in ":"Asleep since ")+h.since),E("p",null,h.lore)),
+        (ACAD.HOUSES||[]).includes(h.id)?lnk("house:"+h.id,h.name+" House"):E("button",{type:"button",class:"enc-load",title:`Add a girl who wakes ${h.name} House`,onclick:()=>beginLost(g,h)},"Wake "+h.name+" House")))));
+    if(!woke(g))mainCol.append(E("h3",{class:"enc-h"},"If she wakes it"),
       E("p",{class:"enc-p enc-n"},"A girl who wakes one of these Houses becomes its Keeper and is called by its name. She may revive ",low(g.name)," itself, the first of its Houses awake in a lifetime, or ask to sit with a living group",kin?[" (",low(g.name)," has always been close to ",lnk("group:"+kin.id,low(kin.name)),")"]:"",", which may take her as an eleventh. ",
         f?["Her allegiance is ",lnk("faction:"+f.id,f.name),"'s unless she chooses otherwise, and she answers to ",lnk("staff:"+f.dean,ENC.STAFF[f.dean].name),"."]:["The Unsworn answer only to ",lnk("staff:vael","the Headmaster")," until they choose."],tag("n")));
     const side=E("aside",{class:"enc-side"},
@@ -2300,7 +2303,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
   {const p=ENC.pages["groups"];if(p&&p.build){const ob=p.build;p.build=el=>{ob(el);const art=el.querySelector(".enc-article")||el;
     art.append(E("h3",{class:"enc-h"},"The sleeping Houses"),
       E("p",{class:"enc-p enc-n"},"The "+ACAD.numWords((ACAD.HOUSES||[]).filter(h=>!(ACAD.GROUP_OF&&ACAD.GROUP_OF(h)&&ACAD.GROUP_OF(h).apart)).length||100)+" Houses on the rolls are not all there have ever been. "+ACAD.numWords(ROLL.filter(g=>!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id))).reduce((n,g)=>n+g.houses.length,0)).replace(/^./,c=>c.toUpperCase())+" more sleep on the ",lnk("roll","Roll of Sleeping Houses"),", in "+ACAD.numWords(ROLL.filter(g=>!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id))).length)+" lost groups, waiting to wake.",tag("n")),
-      E("div",{class:"enc-lostcards"},ROLL.slice(0,4).map(lostCard)),E("p",{class:"enc-note"},lnk("roll","The whole Roll")))}}}
+      E("div",{class:"enc-lostcards"},SLEEP().slice(0,4).map(lostCard)),E("p",{class:"enc-note"},lnk("roll","The whole Roll")))}}}
 
   /* living House pages: the second chair (v230: shown under the banner, see enc230.js) */
   /* =====================================================================================================
@@ -2323,7 +2326,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
       art.append(E("h3",{class:"enc-h"},"Find her a House"),E("p",{class:"enc-note"},"Choose an allegiance and a kind; every sleeping House that fits is shown. Choose one to read about it, or let the Roll choose."));
       const state={al:"any",k:"any"},res=E("div",{class:"enc-finder-res"}),count=E("p",{class:"enc-note"});
       const row=(opts,key)=>E("div",{class:"enc-filter",role:"group"},opts.map(([v,t])=>E("button",{type:"button",class:"enc-chip","data-v":v,"aria-pressed":state[key]===v?"true":"false",onclick:ev=>{state[key]=v;ev.target.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false"));run()}},t)));
-      const pool=()=>ROLL.filter(g=>(state.al==="any"||g.faction===state.al||(state.al==="none"&&!ENC.FACTIONS.some(f=>f.id===g.faction)))&&(state.k==="any"||KIND_OF[g.id]===state.k)).flatMap(g=>g.houses.map(h=>[g,h]));
+      const pool=()=>ROLL.filter(g=>(state.al==="any"||g.faction===state.al||(state.al==="none"&&!ENC.FACTIONS.some(f=>f.id===g.faction)))&&(state.k==="any"||KIND_OF[g.id]===state.k)).flatMap(g=>(ACAD.wokenGroup&&ACAD.wokenGroup(g.id)?[]:g.houses.filter(h=>!(ACAD.HOUSES||[]).includes(h.id))).map(h=>[g,h]));
       const run=()=>{const p=pool();res.textContent="";count.textContent=p.length+" sleeping Houses fit.";
         p.forEach(([g,h])=>res.append(E("a",{href:"#",title:h.name+" House, "+g.name+": "+h.lore,onclick:ev=>{ev.preventDefault();openHouse(g,h)}},ENC.sigil(g.id,h.name,32),E("span",null,h.name))))};
       const openHouse=(g,h)=>{ENC.go("lost:"+g.id);setTimeout(()=>{const x=document.getElementById("sl-"+h.id);if(x){x.scrollIntoView({block:"center"});x.classList.add("hot");setTimeout(()=>x.classList.remove("hot"),1600)}},30)};
