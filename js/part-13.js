@@ -116,7 +116,8 @@
     const fig=[res(c.bodySoftness),res(c.bustSize)].filter(Boolean).join(", ");
     /* the model's multi-word palette colors written out in her sets become hers */
     const colors=[];["primary","secondary","third"].forEach(k=>{const a0=s((T(sis+"robes").pal||{})[k]),b0=s(pal[k]);if(a0&&b0&&a0!==b0&&/[\s-]/.test(a0))colors.push([a0,b0])});
-    const WM=new Map(WD?(WD.L.words||[]).map(w=>[w[0],w[1]]):[]);(a.words||[]).forEach(w=>{if(Array.isArray(w)&&s(w[0])&&s(w[1])&&s(w[0])!==s(w[1]))WM.set(s(w[0]),s(w[1]))});
+    const own=v=>typeof v==="string"&&m!==sis?v.replace(new RegExp("(?<![a-z])"+esc(String((ACAD.HNAME&&ACAD.HNAME[m])||m).toLowerCase())+"(?= (mask|headpiece|crest|charm|tail|ears|costume)(?![a-z]))","g"),nm.toLowerCase()):v;
+    const WM=new Map(WD?(WD.L.words||[]).map(w=>[w[0],own(w[1])]):[]);(a.words||[]).forEach(w=>{if(Array.isArray(w)&&s(w[0])&&s(w[1])&&s(w[0])!==s(w[1]))WM.set(s(w[0]),s(w[1]))});
     const words=[...WM].map(([x,y])=>[x,y]);
     const lore={touch:s(d.acc)?"in "+s(d.acc):S.touch,room,roomL:room,out,
       g:{id:id||(S.g&&S.g.id)||"",fig:fig||(S.g&&S.g.fig)||"",col:s(pal.primary)||(S.g&&S.g.col)||"",out,light:s(d.acc)||(S.g&&S.g.light)||"",room,bath},

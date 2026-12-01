@@ -1170,15 +1170,16 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
     pupilStyle:"round pupils",irisDetail:"bright, intricately detailed irises",lashStyle:"natural lashes",blushStyle:"soft cheek blush"};
   const OWN={salmon:{expression:"calm, composed smile",impression:"a composed, polished elegance"},crow:{expression:"sly, mischievous grin"},badger:{expression:"warm, sweet smile"}};
   const curvy=c=>/curv|hourglass|voluptuous|top-heavy|plush|soft/i.test(c.bodySoftness||"");
-  const done=[];
+  const done=[],SHEET=new Map();
   const sheetC=(c0,h)=>{const c=Object.assign({},c0||{});
     c.age="young woman";c.posture=POSE;
     Object.entries(FILL).forEach(([k,v])=>{if(!c[k])c[k]=v});
     if(!c.torsoShape)c.torsoShape=curvy(c)?"soft, curvy torso":"long, slender torso";
     Object.entries(OWN[h]||{}).forEach(([k,v])=>{if(!c[k])c[k]=v});return c};
   ACAD.HOUSES.forEach(h=>{const id=(ACAD.robes&&ACAD.robes(h))||h+"robes";const t=tplById(id);if(!t)return;
-    t.c=sheetC(t.c,h);t.out=Object.assign({},t.out||{},{framing:"cowboy shot",must:STYLE});
-    done.push(h)});
+    SHEET.set(id,h);done.push(h)});
+  /* as a hook, so a look built on her robes starts from her own design and not from this sheet */
+  START.hook(["c","out"],(v,t,f)=>{const h=SHEET.get(t.id);if(!h)return v;return f==="c"?sheetC(v,h):Object.assign({},v||{},{framing:"cowboy shot",must:STYLE})});
   /* v246: the same sheet for a look that isn't a House's robes yet (a new girl in the canon wizard) */
   ACAD.robesSheet=(lk,name)=>({id:"__sheet",name:name||"Her robes",pal:Object.assign({},lk.pal||{}),c:sheetC(lk.c),outfit:JSON.parse(JSON.stringify(lk.outfit||{items:{}})),more:[],
     out:{framing:"cowboy shot",must:STYLE}});
@@ -1202,7 +1203,7 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
     const d=/^(\d{4})-(\d{2})-(\d{2})$/.exec(b.dob||"");if(!d)return null;const now=new Date(),bd=new Date(+d[1],+d[2]-1,+d[3]);let a=now.getFullYear()-bd.getFullYear();
     if(now.getMonth()<bd.getMonth()||(now.getMonth()===bd.getMonth()&&now.getDate()<bd.getDate()))a--;return a};
   ACAD.ageOf=ageFrom;
-  ACAD.isMinor=h=>{if(!h||typeof BIOS!=="object"||!BIOS[h])return false;const a=ageFrom(BIOS[h]);return a!=null&&a<18};
+  ACAD.isMinor=h=>{if(!h||typeof BIOS!=="object"||!BIOS[h])return false;const a=ageFrom(BIOS[h]);return a==null||a<18};
   const girlOfTpl=t=>{try{return t&&window.BIO_GIRL?BIO_GIRL(t):null}catch(e){return null}};
   const tplOf=id=>id&&typeof tplById==="function"?tplById(id):null;
   /* is anyone in this state under 18: character 1 by her biography (her House, or an age she was given), character 2 by hers */
