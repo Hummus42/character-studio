@@ -1423,14 +1423,7 @@ const SKIN_TOK_F={"natural skin texture with a smooth, golden glow": ["natural s
   HERITAGE_CLEAR.push("finishColor","markingColor");
 })();
 /* fill {c} with a color, or drop it cleanly when no color is set */
-skinSentence=function(){
-  const p=[],fc=g("finishColor"),mc=g("markingColor"),fin=g("skinFinish"),mk=g("markings");
-  if(g("skinTone"))p.push(`${g("skinTone")} skin`);if(g("undertone"))p.push(`${g("undertone")} undertones`);
-  if(fin){const hasTok=/\{c\}/.test(fin);p.push(skinTok(fin,fc)+(fc&&!hasTok?`, with ${anA(fc)} ${fc} tint`:""))}
-  if(mk&&!/^no markings$/i.test(mk)){const hasTok=/\{c\}/.test(mk);p.push(skinTok(mk,mc)+(mc&&!hasTok?`, in ${mc}`:""))}
-  if(CK.compact)return p.length?p.join(", ")+".":"";
-  return p.length?`${cap(subjectPhrase())} has ${joinNatural(p)}.`:"";
-};
+/* (skinSentence is in engine-girl.js) */
 
 /* ---- v54: options and starting point for "Creamsicle" ---- */
 (function(){

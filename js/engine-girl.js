@@ -12,7 +12,8 @@ function speciesSentence(){
   const color=g("fantasyAccentColor");
   return `${cap(subjectPhrase())} has ${joinNatural(vals)}${color?`, with ${color} accents`:""}.`;
 }
-function animalSentence(){
+function animalSentence(){return animalSentence0().replace(/\{k:(\w+):([^}]+)\}/g,(m,k,d)=>g(k)||d)}
+function animalSentence0(){
   const m=animalLevel();if(!m)return"";
   const key=subjectKey(),sp=ANIMALS.species[key];
   if(!sp){note("info","Animal transformation is skipped because this subject isn’t an animal type.",{label:"Clear it",fn:()=>mut(()=>{delete S.c.animalForm;delete S.c.animalPattern})});return""}
@@ -124,8 +125,10 @@ function bodySentence(){
   return s.join(" ");
 }
 function skinSentence(){
-  const p=[];if(g("skinTone"))p.push(`${g("skinTone")} skin`);if(g("undertone"))p.push(`${g("undertone")} undertones`);
-  if(g("skinFinish"))p.push(g("skinFinish"));if(g("markings")&&!/^no markings$/i.test(g("markings")))p.push(g("markings"));
+  const p=[],fc=g("finishColor"),mc=g("markingColor"),fin=g("skinFinish"),mk=g("markings");
+  if(g("skinTone"))p.push(`${g("skinTone")} skin`);if(g("undertone"))p.push(`${g("undertone")} undertones`);
+  if(fin){const hasTok=/\{c\}/.test(fin);p.push(skinTok(fin,fc)+(fc&&!hasTok?`, with ${anA(fc)} ${fc} tint`:""))}
+  if(mk&&!/^no markings$/i.test(mk)){const hasTok=/\{c\}/.test(mk);p.push(skinTok(mk,mc)+(mc&&!hasTok?`, in ${mc}`:""))}
   if(CK.compact)return p.length?p.join(", ")+".":"";
   return p.length?`${cap(subjectPhrase())} has ${joinNatural(p)}.`:"";
 }

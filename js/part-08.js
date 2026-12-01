@@ -1719,7 +1719,7 @@
    with a woolly mammoth behind her, an ice-moon alien under a ringed planet, and a late-night corner office in falling snow. */
 /* v161: postures that start with a participle or a place ("perched on…", "bent over…", "on all fours…", "slow dancing…")
    read as their own sentence ("She is …") instead of being folded into the body list */
-poseAction=function(p){return !!p&&/^(\w+ing|curled|propped|perched|crouched|seated|sprawled|slumped|slouched|collapsed|bent|pressed|pinned|stuck|caught|buried|wrapped|folded|held|strapped|suspended|tied|cuffed|draped|bound|lifted|scissored|on|in|inside|slow)\b/i.test(p)&&!/(posture|stance|glance|pose)$/i.test(p)};
+/* (poseAction is in engine-words.js) */
 (function(){
   const{set}=ACAD;
   const it=(f,list,t,fam)=>list.forEach(v=>START.item(f,v,t||"US",fam||"costume"));

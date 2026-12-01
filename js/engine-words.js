@@ -43,7 +43,7 @@ function styleProfile(st){
   p.tied=/\b(bun|buns|updo|chignon|top knot|odango)\b/.test(t)&&!/half-up|half-down/.test(t);
   p.tex=/straight/.test(t)?"straight":/\bcurl(y|s)?\b/.test(t)?"curly":/\bwav(y|es)\b/.test(t)?"wavy":null;return p;
 }
-function poseAction(p){return !!p&&/^(\w+ing|curled|propped)\b/i.test(p)&&!/(posture|stance|glance|pose)$/i.test(p)}
+function poseAction(p){return !!p&&/^(\w+ing|curled|propped|perched|crouched|seated|sprawled|slumped|slouched|collapsed|bent|pressed|pinned|stuck|caught|buried|wrapped|folded|held|strapped|suspended|tied|cuffed|draped|bound|lifted|scissored|on|in|inside|slow)\b/i.test(p)&&!/(posture|stance|glance|pose)$/i.test(p)}
 function facialHairText(){
   const v=g("facialHair");if(!v)return"";
   if(/^clean-shaven$/i.test(v))return"a clean-shaven face";

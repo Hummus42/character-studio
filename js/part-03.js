@@ -15,7 +15,7 @@ function detailColorButton(field){
       onPick:x=>mut(()=>{cur().dcol=cur().dcol||{};cur().dcol[field]=x})})},
     h("i",{class:"sw"+(hex?"":" empty"),style:hex?`background:${hex}`:null}),h("span",{text:c||"color"}),link?h("small",{class:"link",text:"follows "+link}):null);
 }
-{const _as=animalSentence;animalSentence=function(){return _as().replace(/\{k:(\w+):([^}]+)\}/g,(m,k,d)=>g(k)||d)}}
+/* (animalSentence fills its colour tokens itself, in engine-girl.js) */
 LABELS.noseColor="Nose and pad color";
 if(STEP_FIELDS.concept&&!STEP_FIELDS.concept.includes("noseColor"))STEP_FIELDS.concept.push("noseColor");
 

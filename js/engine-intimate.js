@@ -5,7 +5,7 @@
    A piece nobody has described counts as covering, so a gap can only leave details out. The safeguards decide first.
    The Finish tab can set either zone to Always or Never (S.out.zoneB, S.out.zoneV). ZONES.on=false brings back the old
    all-or-nothing rule (used by the tests). ---- */
-const ZONES={on:true};
+const ZONES={on:true,scene:""};   /* scene: the acts of the scene character 2 (and 3 to 6) is being written for */
 
 /* her pubic hair in plain words: every value reads as a full phrase that names the hair (or says there is none) */
 function pubicPhrase(v){v=String(v||"").trim();if(!v)return"";
@@ -59,7 +59,7 @@ const ZONE_WORDS={
   coverB:/\b(covering (?:her )?(?:own )?(?:bare )?(?:breasts|chest)|hand bra|arm bra|hair over (?:her )?breasts)\b/i,
   coverV:/\b(covering (?:her )?(?:own )?crotch|covering (?:her )?(?:own )?privates|hands between her thighs)\b/i,
   not:/\b(no|without|covered|convenient censoring|censored)\s+(?:the\s+)?(nipples?|pussy)\b/i};
-function zoneText(){const p=S.out.pair,a=[window.robesNotes?window.robesNotes(S.out.notes):S.out.notes,S.c.posture];if(p)a.push(p.scene&&p.id?p.scene:p.solo||p.scene,p.act);return a.filter(Boolean).join(". ")}
+function zoneText(){const p=S.out.pair,a=[window.robesNotes?window.robesNotes(S.out.notes):S.out.notes,S.c.posture];if(p)a.push(p.scene&&p.id?p.scene:p.solo||p.scene,p.act);else if(ZONES.scene)a.push(ZONES.scene);return a.filter(Boolean).join(". ")}
 /* {b:{state,why},v:{state,why}} for the outfit being written */
 function intimateZones(){
   const o=cur(),R={b:{state:"bare",why:"nothing covers her"},v:{state:"bare",why:"nothing covers her"}};
@@ -102,7 +102,8 @@ function intimateGate(){
   /* the existing safeguard decides, the same way it does for adult body presets and the explicit tag */
   if(!Policy.presetAllowed({adultOnly:true}))return{open:false,why:"policy",msg:Policy.presetNote({adultOnly:true})||"Not available for this subject."};
   if(!Policy.explicitAllowed())return{open:false,why:"policy",msg:Policy.reason()||Policy.banner()||"Not available for this design."};
-  if(ZONES.on){const z=intimateZones(),b=zoneShows(z.b),v=zoneShows(z.v);
+  /* a man keeps the all-or-nothing rule: the zones are hers */
+  if(ZONES.on&&!isMale()){const z=intimateZones(),b=zoneShows(z.b),v=zoneShows(z.v);
     if(b||v)return{open:true,zones:z,b,v};
     return{open:false,why:"clothed",zones:z,msg:"Nothing intimate shows in this outfit. Breasts: "+z.b.why+". Below: "+z.v.why+"."}}
   if(S.out.mode!=="char"){

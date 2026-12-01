@@ -1801,6 +1801,8 @@
   function composeState(st,o,pc){
     const keepS=S,keepCK=CK,keepLAST=LAST;
     try{
+      /* a partner is uncovered by what the scene has her do: its action tags, and its tag list */
+      {const pr=keepS&&keepS.out&&keepS.out.pair;ZONES.scene=pr&&st!==keepS&&!(st&&st.out&&st.out.pair)?[pr.act,pr.tags2,pr.explicit?splitSceneTags(pr):""].filter(Boolean).join(", "):""}
       const bare=!!(st&&st._noOutfit);S=normalize(st);S.out.compact=!!o.compact;S.out.mode=bare?"char":"full";
       if(pc)Object.entries(pc).forEach(([k,v])=>{if(v==null)delete S.c[k];else S.c[k]=v});
       if(o.slim){SLIM_OFF.forEach(id=>{S.layers[id]={...(S.layers[id]||{}),on:false}});SLIM_C.forEach(f=>{delete S.c[f]})}
@@ -1809,8 +1811,9 @@
       Policy.enforce();
       const r=compose();const blocked=!!r.blocked;
       return{age:S.c.age||"",prompt:r.prompt.trim().replace(/[,\s]+$/,""),blocked,reason:blocked?(Policy.reason()||Policy.banner()||""):"",male:isMale(),must:(S.out.must||"").trim(),name:S.name||""};
-    }finally{S=keepS;CK=keepCK;LAST=keepLAST}
+    }finally{S=keepS;CK=keepCK;LAST=keepLAST;ZONES.scene=""}
   }
+  function splitSceneTags(p){const m=/(?:[.!?"”♡])\s+([^.!?"”]*,[^.!?"”]*)$/.exec(String(p.scene||""));return m?m[1]:""}
   const clean=s=>String(s||"").trim().replace(/[.,\s]+$/,"");
   /* one character, no partner: pair.solo */
   /* v201: scene emphasis. Character prompts are long and detailed, so a short scene or a single action could lose out
