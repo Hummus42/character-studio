@@ -796,8 +796,11 @@ if(typeof tplById==="function"){const cr=tplById("crowrobes"),cb=tplById("crowbo
     const ts=tpls(label);if(!ts.length)return;
     const seen=new Set(),names={},keys=[],firsts={},used=new Set();let n=0;
     /* v210: a house copy (ACAD.CLONEOF) wears its sister's outfits, so only the originals are read */
+    const read=new Set();
     ts.forEach(t=>!t._clone&&[START.view(t,"outfit")].concat(START.view(t,"more")||[]).forEach(o=>{
       if(!o||!o.items)return;
+      /* an outfit the whole row shares is read once */
+      if(!o.details||!Object.keys(o.details).length){if(read.has(o.items))return;read.add(o.items)}
       /* heldItem is each girl's own prop; a house crest or a house word only fits that house */
       const items={};Object.entries(o.items).forEach(([f,a])=>{const arr=Array.isArray(a)?a.slice():[a.v,a.c,a.w,a.c2];
         if(!arr[0]||f==="heldItem"||(!KEEPH&&HRX.test(arr[0]))||(f==="tagCharm"&&/crest/i.test(arr[0])))return;items[f]=arr});

@@ -1990,6 +1990,12 @@ const START=(()=>{
   function hook(fields,fn,opts){const h={fn,upto:opts&&opts.future?Infinity:seq};fields.forEach(f=>{(HOOKS[f]=HOOKS[f]||[]).push(h);
     TEMPLATES.forEach(t=>{if(t&&!pending(t,f)&&!(opts&&opts.lazyOnly)){const v=t[f],w=fn(v,t,f);if(w!==v){const r=before(t,f);t[f]=w;stash(t,f,w,r)}}})})}
   /* adds to a look's finish settings without working the look out */
+  /* one finish setting (pair, explicit, must...) without putting the whole set together; hooks on finish settings never touch these */
+  const outTrait=(t,k)=>{let n=0;while(t&&n++<40){if(!pending(t,"out")){const o=n===1?t.out:before(t,"out");return o?o[k]:undefined}
+      const e=t[REC];if(!e||(t[MK]&&t[MK].out)){const o=make(t,"out",true);return o?o[k]:undefined}
+      if(e.out&&k in e.out)return e.out[k];t=e.base?tplById(e.base):null}return undefined};
+  /* the House a set's row was written for, when the set says so */
+  const rowHouse=t=>{const h=t&&t[REC]?t[REC].h:undefined;return h&&t.id.startsWith(h)?h:undefined};   /* a row copied for another girl keeps the old key */
   function patchOut(id,o){const t=tplById(id);if(!t)return null;if(pending(t,"out")&&t[REC]&&RAW[id]===t[REC]){t[REC].out=Object.assign({},t[REC].out,o)}else t.out=Object.assign({},t.out,o);return t}
   function resolve(e){
     if(e.base&&!tplById(e.base)){warn(e.id+": base “"+e.base+"” not found");return null}
@@ -2035,7 +2041,7 @@ const START=(()=>{
       check(e);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
     });
   }
-  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
+  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,outTrait,rowHouse,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
 })();
 
 /* ---- v108: Fox, Peacock and Flamingo houses (students; their headmistresses are added in the next block) ---- */
@@ -2647,12 +2653,14 @@ const ACAD=(()=>{
   const opts=(f,list,g)=>list.forEach(v=>START.option(f,v,g));
   /* held items and the pencil-in-bun default to no colour ("-") unless a colour is given */
   const NOCOL=["heldItem"];
-  const fixItems=it=>{const o={};Object.entries(it||{}).forEach(([f,a])=>{if(a==null)return;o[f]=(NOCOL.includes(f)&&a.length===1)?[a[0],"-"]:a});return o};
+  /* girls who share a row's outfit share the one object (a look copies it when it is worked out) */
+  const FIXED=new WeakMap();
+  const fixItems=it=>{if(it&&FIXED.has(it))return FIXED.get(it);const o={};Object.entries(it||{}).forEach(([f,a])=>{if(a==null)return;o[f]=(NOCOL.includes(f)&&a.length===1)?[a[0],"-"]:a});if(it)FIXED.set(it,o);return o};
   function set(label,after,suf,nameSuf,look,cfg,rows){
     cfg=Object.assign({look},cfg||{});
     START.add(label,rows.map(([h,it,ex,po,th,o])=>{
       const x=o||{},id=h+suf;
-      const e={id,base:cfg.base?h+cfg.base:robes(h),name:cap(h)+" "+nameSuf,
+      const e={id,h,base:cfg.base?h+cfg.base:robes(h),name:cap(h)+" "+nameSuf,
         out:{framing:cfg.framing||"full body",must:cfg.must||MUST},
         drop:DROP.concat(cfg.drop||[],(cfg.trim||{})[h]||[],x.drop||[],(x.c&&x.c.hairStyle)||(cfg.c&&cfg.c.hairStyle)?["hairMovement"]:[]),
         c:Object.assign({},cfg.c||{},{expression:ex,posture:po},x.c||{}),

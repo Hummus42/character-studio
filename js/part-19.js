@@ -1035,8 +1035,9 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
      headmistresses) and looks saved to canon. ---------- */
   const OPT={};
   const addOpt=(k,v)=>{if(typeof v!=="string")return;v=v.trim();if(!v||v[0]==="@")return;(OPT[k]=OPT[k]||[]);if(!OPT[k].includes(v))OPT[k].push(v)};
-  const inChar=(f,v)=>typeof CHAR!=="undefined"&&(CHAR[f]||[]).some(o=>o[0]===v);
-  const inOut=(f,v)=>typeof OUTFIT!=="undefined"&&(OUTFIT[f]||[]).some(o=>o.v===v);
+  const SETC={},SETO={};
+  const inChar=(f,v)=>{if(typeof CHAR==="undefined"||!CHAR[f])return false;return(SETC[f]=SETC[f]||new Set(CHAR[f].map(o=>o[0]))).has(v)};
+  const inOut=(f,v)=>{if(typeof OUTFIT==="undefined"||!OUTFIT[f])return false;return(SETO[f]=SETO[f]||new Set(OUTFIT[f].map(o=>o.v))).has(v)};
   const scanLook=lk=>{if(!lk)return;Object.entries(lk.c||{}).forEach(([f,v])=>{if(typeof CHAR!=="undefined"&&CHAR[f]&&!inChar(f,v))addOpt(f,v)});
     const o=lk.outfit||{};Object.entries(o.items||{}).forEach(([f,t])=>{const v=Array.isArray(t)?t[0]:t&&t.v;if(!inOut(f,v))addOpt("o:"+f,v)});
     Object.entries(o.details||{}).forEach(([f,v])=>{if(!inOut(f,v))addOpt("o:"+f,v)})};

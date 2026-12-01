@@ -201,7 +201,7 @@ if(typeof SV249!=="undefined")SV249.groups.forEach(g=>{if(!ACAD_GROUPS.some(x=>x
 
   /* ---------- the scene list: keep, re-pair, archive ---------- */
   const nameOf=nameIndex(ACAD.HOUSES);
-  const houseOf=t=>{if(!t)return null;if(t._house)return t._house;const k=t.id;const p=nameOf(k,true);
+  const houseOf=t=>{if(!t)return null;if(t._house)return t._house;const k=t.id;const p=START.rowHouse(t)||nameOf(k,true);
     return p||(t.tags||[]).find(x=>ACAD.HOUSES.includes(x))||(k==="crowbody"?"crow":null)};
   const grp=l=>PRESET_GROUPS.start.find(x=>x.label===l);
   const pid=h=>ACAD.robes?ACAD.robes(h):h+"robes";
@@ -1051,10 +1051,12 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
   const SUGGEST=["Headmistress Night","Morning After","Onsen","Boudoir","Lingerie Try-On","Artists' Models","Pregnant","First Time","Afterglow",
     "Ruined","Office Hours","Library After Hours","Strip Club","Latex","Anime: Lingerie","Real: Lingerie","Mortified","Locker Room"].map(x=>"Academy "+x);
   const S=PRESET_GROUPS.start||[];
-  const isEx=k=>{const t=tplById(k),o=t&&peek(t);return !!(o&&o.explicit)};
+  /* a copy answers with the entry it was copied from, as peekOut does */
+  const ot=(t,k)=>{if(!t)return undefined;const s=t._clone&&START.pending(t,"out")?tplById(t._clone):t;return START.outTrait(s,k)};
+  const isEx=k=>!!ot(tplById(k),"explicit");
   /* v273: the looks come back. Every look (outfit) set, look and undressed alternate the purge took is restored; only the
      pre-made SCENE sets stay out, since the Scene Archive now carries all of them as general scenes for any girl. */
-  const isScene=k=>{const t=tplById(k),o=t&&peek(t);return !!(o&&o.pair)};
+  const isScene=k=>!!ot(tplById(k),"pair");
   const sceneSet=g=>{const n=g.keys.filter(isScene).length;return n>0&&n*2>=g.keys.length};
   const RESTORED=new Set();
   const REMOVE=new Set();
@@ -1072,14 +1074,14 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
   const gone=new Set();
   S.forEach(g=>{if(REMOVE.has(g.label))g.keys.forEach(k=>gone.add(k))});
   /* explicit pre-made scenes go (the archive has them); explicit and boudoir looks stay (v273) */
-  TEMPLATES.forEach(t=>{const o=peek(t);if(o&&o.explicit&&o.pair)gone.add(t.id)});
+  TEMPLATES.forEach(t=>{if(ot(t,"explicit")&&ot(t,"pair"))gone.add(t.id)});
   ACAD.RESTORED_LOOKS=RESTORED;
   /* the archive's own scenes: a scene whose general scene was left out of the archive goes too */
   if(ACAD.RX&&ACAD.RX.SETS&&ACAD.RX.variant){const inArch=new Set(),labs=new Set();
     ACAD.RX.SETS.forEach(s=>{labs.add(s.label);for(let vi=0;vi<s.n;vi++)(ACAD.RX.variant(s.si,vi).m||[]).forEach(id=>inArch.add(id))});
     S.forEach(g=>{if(labs.has(g.label))g.keys.forEach(k=>{if(!inArch.has(k))gone.add(k)})})}
   /* a scene whose partner is gone goes too */
-  for(let pass=0;pass<4;pass++){let more=0;TEMPLATES.forEach(t=>{if(gone.has(t.id))return;const o=peek(t),p=o&&o.pair;const pid=p&&typeof p.id==="string"?p.id:null;
+  for(let pass=0;pass<4;pass++){let more=0;TEMPLATES.forEach(t=>{if(gone.has(t.id))return;const p=ot(t,"pair");const pid=p&&typeof p.id==="string"?p.id:null;
     if(pid&&gone.has(pid)){gone.add(t.id);more++}});if(!more)break}
   /* undressed alternates */
   const UNDRESSED=/\b(nude|naked|topless|skyclad|bare|undone|undress|undressed|undressing|no pants|micro bikini|lingerie|negligee|bedsheet|towel|after the bath|fresh from the shower|mid-transformation|robe and panties|borrowed shirt)\b/i;
@@ -1312,7 +1314,7 @@ if(typeof ACAD!=="undefined"&&ACAD.crestURL)ACAD.crestURL16=ACAD.crestURL;
   /* every Academy list follows the same order (a set's own order within each girl is kept) */
   const nameOf=nameIndex(ACAD.HOUSES);
   const houseOf=k=>{const t=tplById(k);if(!t)return null;if(t._house)return t._house;
-    const tg=(t.tags||[]).find(x=>rank.has(x));const p=nameOf(k);return p||tg||(ACAD.BASES&&Object.keys(ACAD.BASES).find(h=>ACAD.BASES[h]===k))||null};
+    const tg=(t.tags||[]).find(x=>rank.has(x));const p=START.rowHouse(t)||nameOf(k);return p||tg||(ACAD.BASES&&Object.keys(ACAD.BASES).find(h=>ACAD.BASES[h]===k))||null};
   PRESET_GROUPS.start.forEach(g=>{if(!/^Academy/.test(g.label))return;
     const ks=g.keys.map((k,i)=>[k,i,rank.has(houseOf(k))?rank.get(houseOf(k)):999]);
     ks.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);g.keys=ks.map(x=>x[0])});
