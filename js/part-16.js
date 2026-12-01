@@ -200,7 +200,8 @@ if(typeof SV249!=="undefined")SV249.groups.forEach(g=>{if(!ACAD_GROUPS.some(x=>x
     const role=(ROLE[h]||"").split(".")[0].replace(/,.*$/,"");t.blurb=t.blurb.replace(/\s*$/,"")+(role==="Leader"?` Leader of ${gname(g)}.`:` ${role} of ${gname(g)}.`)}));
 
   /* ---------- the scene list: keep, re-pair, archive ---------- */
-  const houseOf=t=>{if(!t)return null;if(t._house)return t._house;const k=t.id;const p=ACAD.HOUSES.slice().sort((a,b)=>b.length-a.length).find(x=>k.startsWith(x)||k.endsWith(x));
+  const nameOf=nameIndex(ACAD.HOUSES);
+  const houseOf=t=>{if(!t)return null;if(t._house)return t._house;const k=t.id;const p=nameOf(k,true);
     return p||(t.tags||[]).find(x=>ACAD.HOUSES.includes(x))||(k==="crowbody"?"crow":null)};
   const grp=l=>PRESET_GROUPS.start.find(x=>x.label===l);
   const pid=h=>ACAD.robes?ACAD.robes(h):h+"robes";
@@ -794,7 +795,7 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
    edits.glooks gets its new colors and crest. ---- */
 (function(){
   if(typeof ACAD==="undefined"||!ACAD.canon||!ACAD.CREST||!ACAD.GX)return;
-  const L=ACAD.canon.layer(),ADDG=(L.add&&L.add.groups)||{},GL=(L.edits&&L.edits.glooks)||{};
+  const L=ACAD.canon.view(),ADDG=(L.add&&L.add.groups)||{},GL=(L.edits&&L.edits.glooks)||{};
   const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
   const look=(gid,lk,base)=>{if(!lk)return;const shape=ACAD.CREST[lk.shape]||ACAD.CREST[base]||ACAD.CREST[gid]||Object.values(ACAD.CREST)[0];
     const c=Object.assign({o:"#1d1b22"},(ACAD.CREST[gid]||shape).c||{},lk.c||{});ACAD.CREST[gid]={r:clone(Array.isArray(lk.r)&&lk.r.length===16?lk.r:shape.r),c};   /* v269: lk.r, a woken group's own crest */
@@ -1062,8 +1063,8 @@ hive:{full:"Ambrose Kell",title:"the Keeper",pal:{primary:"steel gray",secondary
   SUGGEST.forEach(l=>{if(!S.some(g=>g.label===l))REMOVE.add(l)});
   /* v306: every girl has the same sets. A set that does not reach every girl goes; a set with no girl of its own (the groups' scenes) stays.
      (v273: the restored looks are exempt.) */
-  {const HS=(ACAD.HOUSES||[]).map(h=>h.id||h),byLen=HS.slice().sort((a,b)=>b.length-a.length);
-   const hOf=k=>{const t=tplById(k);if(t&&t._house)return t._house;return byLen.find(x=>k.startsWith(x)||k.endsWith(x))||null};
+  {const HS=(ACAD.HOUSES||[]).map(h=>h.id||h),nameOf=nameIndex(HS);
+   const hOf=k=>{const t=tplById(k);if(t&&t._house)return t._house;return nameOf(k,true)||null};
    /* v328: coverage is judged against the roster the sets were made for, so a girl added later (who may not have a best
       friend, a rival or a House costume yet) never takes a set away from everyone else */
    const ROSTER=new Set(["griffin","dragon","phoenix","unicorn","kitsune","pegasus","kirin","sphinx","siren","manticore","lioness","tiger","jaguar","cougar","cheetah","leopard","panther","lynx","caracal","serval","wolf","fox","arcticfox","coyote","hyena","jackal","husky","dingo","fennec","shiba","orca","penguin","harpseal","narwhal","polarbear","otter","reindeer","beluga","ermine","puffin","kraken","shark","dolphin","jellyfish","salmon","seahorse","manta","koi","eel","angelfish","raven","crow","owl","eagle","falcon","hawk","vulture","osprey","magpie","snowyowl","peacock","swan","flamingo","crane","lovebird","hummingbird","macaw","cockatoo","birdofparadise","kingfisher","stag","badger","panda","raccoon","rat","rabbit","squirrel","hedgehog","redpanda","koala","serpent","cobra","viper","chameleon","gecko","crocodile","iguana","axolotl","frog","turtle","bee","scorpion","mantis","spider","firefly","butterfly","ladybug","moth","dragonfly","beetle","sovereign","valkyrie","android","automaton","golem","hologram","cipher","archive","medic","companion","seraph","nereid","vector","voyager","glitch","muse","lullaby","bloom","titan","prototype","horizon","eclipse","umbra","penumbra","oblivion","hush","aurora","comet","nova","entropy","pulsar","cradle","quasar","singularity","rapture","maw","stardust","wraith","nebula","hollow","regent","chronicle","pendulum","mainspring","gearwright","sundial","hourglass","metronome","almanac","tourbillon","augur","nightmare","reverie","insomnia","seance","vesper","lantern","grimoire","lethe","portent","hippogriff","roc","thunderbird","simurgh","fenghuang","garuda","lamassu","firebird","baku","haetae","mustang","zebra","gazelle","bison","moose","elk","pronghorn","okapi","impala","kudu","assateague","nightingale","skylark","robin","wren","canary","goldfinch","bluebird","mockingbird","swallow","oriole","hippo","elephant","rhino","giraffe","meerkat","ostrich","wildebeest","buffalo","secretarybird","hornbill","sealion","manatee","walrus","pelican","albatross","gull","starfish","humpback","crab","swordfish","chessie","vampirebat","bat","flyingfox","nightjar","loris","ayeaye","tarsier","kinkajou","civet","genet","anglerfish","giantsquid","oarfish","viperfish","barracuda","moray","lionfish","stingray","hammerhead","nautilus","cerberus","orthrus","barghest","blackshuck","fenrir","warg","garm","cusith","amarok","gytrash","naga","basilisk","hydra","wyvern","cockatrice","lindworm","amphisbaena","salamander","tarasque","jormungandr","kumiho","tanuki","puca","lyrebird","cuckoo","mimicoctopus","shrike","jackdaw","bakeneko","nue"].filter(h=>HS.includes(h)));
@@ -1309,9 +1310,9 @@ if(typeof ACAD!=="undefined"&&ACAD.crestURL)ACAD.crestURL16=ACAD.crestURL;
   ACAD.HOUSES.sort((a,b)=>rank.get(a)-rank.get(b));   /* in place: the picker holds this array */
   ACAD.FAMILY={};ACAD.FAMILIES=FAMILIES;FAMILIES.forEach(([l,hs])=>hs.forEach(h=>{ACAD.FAMILY[h]=l}));
   /* every Academy list follows the same order (a set's own order within each girl is kept) */
-  const byLen=ACAD.HOUSES.slice().sort((a,b)=>b.length-a.length);
+  const nameOf=nameIndex(ACAD.HOUSES);
   const houseOf=k=>{const t=tplById(k);if(!t)return null;if(t._house)return t._house;
-    const tg=(t.tags||[]).find(x=>rank.has(x));const p=byLen.find(h=>k.startsWith(h));return p||tg||(ACAD.BASES&&Object.keys(ACAD.BASES).find(h=>ACAD.BASES[h]===k))||null};
+    const tg=(t.tags||[]).find(x=>rank.has(x));const p=nameOf(k);return p||tg||(ACAD.BASES&&Object.keys(ACAD.BASES).find(h=>ACAD.BASES[h]===k))||null};
   PRESET_GROUPS.start.forEach(g=>{if(!/^Academy/.test(g.label))return;
     const ks=g.keys.map((k,i)=>[k,i,rank.has(houseOf(k))?rank.get(houseOf(k)):999]);
     ks.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);g.keys=ks.map(x=>x[0])});

@@ -34,7 +34,7 @@
    [[the model's phrase, hers]]) replace the model's, and she gets a Signature look cut from her model's. ---- */
 (function(){
   if(typeof ACAD==="undefined"||!ACAD.canon||typeof ACAD_WAVE!=="function"||typeof SISLORE==="undefined")return;
-  const L=ACAD.canon.layer(),ADD=(L.add&&L.add.girls)||{},EB=(L.edits&&L.edits.bios)||{},REL=(L.edits&&L.edits.rel)||{};
+  const L=ACAD.canon.view(),ADD=(L.add&&L.add.girls)||{},EB=(L.edits&&L.edits.bios)||{},REL=(L.edits&&L.edits.rel)||{};
   const T=id=>typeof tplById==="function"?tplById(id):null;
   const OLD=ACAD.OLDHOUSES||(ACAD.OLDHOUSES=ACAD.HOUSES.slice());
   const s=v=>String(v==null?"":v).trim();
@@ -1971,7 +1971,8 @@ ACAD.ARCH233={"P":["an anime style with high detail, a harbor promenade at golde
     status.textContent=p&&p.arch?status.textContent:"";SEC.querySelectorAll(".sbstart .sbbtn")[2].hidden=!(p&&p.arch);
     renderChoices(p);if(!idbox.contains(document.activeElement))renderId(p);
     added.textContent="";((p&&p.sbAdded)||[]).forEach((b,i)=>added.append(h("span",{class:"tchip",title:b.s},b.l,h("button",{type:"button","aria-label":"Remove "+b.l,title:"Remove",text:"×",onclick:()=>removeBlock(i)}))));
-    if(SEC.isConnected&&!feedQ)feedQ=(window.requestIdleCallback||setTimeout)(()=>{feedQ=0;try{feedActs();feedTags()}catch(e){}},window.requestIdleCallback?{timeout:6000}:1500)}
+    /* reading every archived scene takes seconds on a phone, so it waits until someone is in one of the boxes it feeds */
+    if(!feedQ){feedQ=1;document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.getAttribute&&(t.getAttribute("list")==="pairActList"||t.id==="pairSceneTagAdd"))setTimeout(()=>{try{feedActs();feedTags()}catch(x){}},30)})}}
   /* place it in the Scene step, after the characters */
   /* v235: at the bottom of the Scene step, just above Prompt */
   function place(){const ed=document.getElementById("sceneEditor");if(!ed)return;const secs=[...ed.querySelectorAll(":scope>.scsec")].filter(x=>x!==SEC);

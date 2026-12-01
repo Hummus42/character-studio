@@ -455,7 +455,7 @@ hive:{history:"The Hive grew up around the Academy's old apiary and the moth-lit
 
   if(typeof SV249!=="undefined")Object.keys(SV249.glore).forEach(k=>{if(!ENC.GROUPLORE[k])ENC.GROUPLORE[k]=SV249.glore[k]});
   /* a group the admin added carries its own history, culture, traditions and faction paragraph (add.groups[id].glore) */
-  if(ACAD.canon&&ACAD.canon.layer){const AG=(ACAD.canon.layer().add||{}).groups||{};Object.entries(AG).forEach(([g,a])=>{if(a&&a.glore&&!ENC.GROUPLORE[g])ENC.GROUPLORE[g]=JSON.parse(JSON.stringify(a.glore))})}
+  if(ACAD.canon&&ACAD.canon.layer){const AG=(ACAD.canon.view().add||{}).groups||{};Object.entries(AG).forEach(([g,a])=>{if(a&&a.glore&&!ENC.GROUPLORE[g])ENC.GROUPLORE[g]=JSON.parse(JSON.stringify(a.glore))})}
   /* v255: the groups' written lore, read from the data file */
   if(ACAD.canonApply)ACAD.canonApply("t.grouplore",ENC.GROUPLORE);
   /* v251: a group's traditions as the canon changes layer has them (a new group's too) */

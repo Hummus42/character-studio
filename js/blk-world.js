@@ -8,7 +8,7 @@
 (function(){
   if(typeof ACAD==="undefined")return;
   /* the layer is read once (merging drafts over the base is costly; drafts change by reloading or ACAD.WORLD.refresh) */
-  let LY=null;const layer=()=>LY||(LY=(ACAD.canon&&ACAD.canon.layer?ACAD.canon.layer():{})||{});
+  let LY=null;const layer=()=>LY||(LY=(ACAD.canon&&ACAD.canon.view?ACAD.canon.view():{})||{});
   const ADD=()=>((layer().add||{}).girls)||{};
   const ADDH=()=>((layer().add||{}).houses)||{};
   const T=id=>typeof tplById==="function"?tplById(id):null;

@@ -7,7 +7,7 @@
    its sworn girls beside its own. ACAD.extraGroups(h), ACAD.swornMembers(gid), ACAD.bannersOf(h). ---- */
 (function(){
   if(typeof ACAD==="undefined"||!ACAD.canon||!ACAD.GROUPS)return;
-  const L=ACAD.canon.layer(),RAW=(L.edits&&L.edits.groups2)||{};
+  const L=ACAD.canon.view(),RAW=(L.edits&&L.edits.groups2)||{};
   const G=id=>ACAD.GROUPS.find(g=>g.id===id),HOUSES=new Set(ACAD.HOUSES||[]);
   const home=h=>{const g=ACAD.GROUP_OF?ACAD.GROUP_OF(h):null;return g?g.id:""};
   const KIND={sworn:"Sworn",envoy:"Envoy",spy:"Spy",defector:"Defector",double:"Double agent"};

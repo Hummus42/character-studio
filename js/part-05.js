@@ -180,6 +180,8 @@
   ACAD.loreCurrent=key=>LORE[key]!==undefined?cl(LORE[key]):ACAD.canon.canonLore(key);
   ACAD.canon={edition:ED,
     layer:()=>JSON.parse(JSON.stringify(L)),
+    /* the same layer to read only, without copying four megabytes: never change what it returns */
+    view:()=>L,
     base:()=>JSON.parse(JSON.stringify(base)),
     drafts:()=>drafts?JSON.parse(JSON.stringify(drafts)):null,
     /* save drafts (admin edition only); they show after the next load */

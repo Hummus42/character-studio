@@ -936,7 +936,7 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
    ({rev, date, notes, changes}) becomes the Encyclopedia's What's new page. ---- */
 (function(){
   if(typeof ACAD==="undefined"||!ACAD.canon||typeof TEMPLATES==="undefined")return;
-  const L=ACAD.canon.layer(),ADD=(L.add&&L.add.girls)||{},IMG=(L.edits&&L.edits.images)||{};
+  const L=ACAD.canon.view(),ADD=(L.add&&L.add.girls)||{},IMG=(L.edits&&L.edits.images)||{};
   const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
   const T=id=>typeof tplById==="function"?tplById(id):null;
   const grp=label=>((typeof PRESET_GROUPS!=="undefined"&&PRESET_GROUPS.start)||[]).find(g=>g.label===label);
@@ -1751,7 +1751,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
    a link to it. ACAD.wokenGroup(id) gives {id, roll, year} for a group woken from the Roll. ---- */
 (function(){
   if(typeof ACAD==="undefined"||!ACAD.canon||typeof ENC==="undefined"||!ENC.pages||!ENC.ROLL)return;
-  const L=ACAD.canon.layer(),AG=(L.add&&L.add.groups)||{};
+  const L=ACAD.canon.view(),AG=(L.add&&L.add.groups)||{};
   const W={};Object.entries(AG).forEach(([id,a])=>{if(a&&a.woken){const roll=ENC.ROLL.find(g=>g.id===a.woken);if(roll)W[id]={id,roll,year:a.wokeYear||""}}});
   ACAD.wokenGroup=id=>W[id]||null;
   const E=(t,p,...k)=>{const el=document.createElement(t);if(p)Object.entries(p).forEach(([a,v])=>{if(v==null)return;if(a==="class")el.className=v;else if(a.startsWith("on"))el.addEventListener(a.slice(2),v);else el.setAttribute(a,v)});k.flat().forEach(c=>{if(c!=null)el.append(c.nodeType?c:document.createTextNode(String(c)))});return el};
@@ -1771,7 +1771,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
    banner as a second. ACAD.swornTo(h) gives {lost, oath, why} or null. ---- */
 (function(){
   if(typeof ACAD==="undefined"||typeof ENC==="undefined"||!ENC.ROLL||!ENC.pages)return;
-  const L=ACAD.canon?ACAD.canon.layer():{},ADD=(L.add&&L.add.girls)||{};
+  const L=ACAD.canon?ACAD.canon.view():{},ADD=(L.add&&L.add.girls)||{};
   const name=id=>(ENC.ROLL.find(g=>g.id===id)||{}).name||"";
   ACAD.swornTo=h=>{const s=(ENC.SWORN||{})[h];if(s&&s[0])return {lost:s[0],oath:s[1]||"",why:"sworn"};
     const ch=Object.entries(ENC.CHAMP||{}).find(([,v])=>v[0]===h);if(ch)return {lost:ch[0],oath:ch[1][1]||"",why:"champion"};

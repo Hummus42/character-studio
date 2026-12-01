@@ -8,7 +8,7 @@
    Nothing changes for a record without a drawn badge. Loads after blk-world.js. ---- */
 (function(){
   if(typeof ACAD==="undefined")return;
-  let LY=null;const layer=()=>LY||(LY=(ACAD.canon&&ACAD.canon.layer?ACAD.canon.layer():{})||{});
+  let LY=null;const layer=()=>LY||(LY=(ACAD.canon&&ACAD.canon.view?ACAD.canon.view():{})||{});
   const sec=(a,b)=>((layer()[a]||{})[b])||{};
   const pick=(o)=>o&&o.px32&&o.px32.r?{px32:o.px32,px16:o.px16||null}:null;
   const get=(kind,id)=>{if(!id)return null;

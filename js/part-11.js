@@ -1251,7 +1251,7 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     lazy(T,"pal",()=>rebasePal(START.before(t,"pal")||{},sr.pal||{},nr.pal||{},tr));
     lazy(T,"c",()=>rebaseC(START.before(t,"c")||{},sr.c||{},nr.c||{},dropsOf(k),tr,male));preReg(k,tr,male);
     /* the wording changes are registered as options once per source outfit */
-    {const so=START.before(t,"outfit"),sm=START.before(t,"more")||[];outfit(so,tr);sm.forEach(m=>outfit(m,tr))}
+    {const so=START.bare(t,"outfit"),sm=START.bare(t,"more")||[];outfit(so,tr);sm.forEach(m=>outfit(m,tr))}
     /* a colour word the source outfit lost because it repeated the piece's own colour stays lost in an unreworded copy */
     const slim=(o,s,now)=>{if(!o||!o.items||!s||!now||!now.items)return o;let it=null;Object.entries(o.items).forEach(([f,a])=>{const x=s.items&&s.items[f],y=now.items[f];
       if(Array.isArray(a)&&Array.isArray(x)&&Array.isArray(y)&&a[0]===x[0]&&y[0]!==x[0]&&String(x[0]).endsWith(y[0])){const b=a.slice();b[0]=y[0];(it=it||Object.assign({},o.items))[f]=b}});return it?Object.assign({},o,{items:it}):o};

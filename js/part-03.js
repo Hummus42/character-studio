@@ -1913,6 +1913,9 @@ function tplById(id){
   if(!m||S_.n!==TEMPLATES.length||i!==undefined){m=S_.m=new Map();TEMPLATES.forEach((t,j)=>m.set(t.id,j));S_.n=TEMPLATES.length;i=m.get(id);return i!==undefined?TEMPLATES[i]:undefined}
   return undefined;
 }
+/* the longest name in a list that a look's id starts with (or, with ends, finishes with); one lookup per length instead of a scan */
+function nameIndex(list){const set=new Set(list),lens=[...new Set(list.map(x=>x.length))].sort((a,b)=>b-a);
+  return(k,ends)=>{for(const n of lens){if(n>k.length)continue;const a=k.slice(0,n);if(set.has(a))return a;if(ends){const b=k.slice(-n);if(set.has(b))return b}}return undefined}}
 const START=(()=>{
   const problems=[],RAW={},clone=o=>JSON.parse(JSON.stringify(o));
   const NUDE={oname:"Nude",look:"",items:{},details:{},dcol:{}};
@@ -2032,7 +2035,7 @@ const START=(()=>{
       check(e);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
     });
   }
-  return{add,item,option,group,resolve,problems,RAW,peek,view,trait,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
+  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,defer,hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
 })();
 
 /* ---- v108: Fox, Peacock and Flamingo houses (students; their headmistresses are added in the next block) ---- */

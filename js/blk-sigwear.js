@@ -10,7 +10,7 @@
    Set in Edit canon (her Look tab) and in Add to Everspire (Her look). ---- */
 (function(){
   if(typeof ACAD==="undefined"||typeof tplById!=="function")return;
-  const L=(ACAD.canon&&ACAD.canon.layer?ACAD.canon.layer():{})||{};
+  const L=(ACAD.canon&&ACAD.canon.view?ACAD.canon.view():{})||{};
   const SIG={};
   Object.entries(((L.add||{}).girls)||{}).forEach(([g,a])=>{if(a&&a.sigwear&&Object.keys(a.sigwear).length)SIG[g]=a.sigwear});
   Object.entries(((L.edits||{}).sigwear)||{}).forEach(([g,s])=>{if(s&&Object.keys(s).length)SIG[g]=s;else delete SIG[g]});
