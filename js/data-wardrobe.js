@@ -20,7 +20,7 @@
     ["Costumes and cosplay",A("House Costume|Waifus|Cosplay|Pokemon Trainers|Bunny Girls|Latex|Cowgirls|Pirates|Noir")],
     ["Animal costumes",A("Cat Costume|Puppy Costume|Fox Costume|Snow Bunny|Cow Print|Wolf Costume|Mouse Costume|Tiger Costume|Leopard Costume|Lioness Costume|Bear Hoodie|Sheep Costume|Reindeer Costume|Panda Costume|Tanuki Costume|Squirrel Costume|Bee Costume|Bat Costume|Shark Costume|Snake Charmer")],
     ["Traditional and period",A("Qipao|Geishas|Belly Dancers|Victorian|Steampunk|Prehistoric")],
-    ["Fantasy",A("Monster Girls|Mermaids|Sirens|Elves|Fairies|Witches|Succubi|Vampires|Angels|Goddesses|Royal Court|Elementals|Magical Heroines|Battle Maidens|Knights|Dragon Riders|Kunoichi")],
+    ["Fantasy",A("Monster Girls|Mermaids|Sirens|Sirens: Sunken Grotto|Sirens: Captain's Cabin|Sirens: Moonlit Shallows|Elves|Fairies|Witches|Succubi|Vampires|Angels|Goddesses|Royal Court|Elementals|Magical Heroines|Battle Maidens|Knights|Dragon Riders|Kunoichi")],
     ["Sci-fi and heroes",A("Superheroines|Spider Heroines|Aliens|Space Pilots|Cyberpunk|Post-Apocalypse")],
     ["Story and drama",A("Dungeon Trap|Funeral|Breakup|Pregnancy Test")]];
   const AFTER=[

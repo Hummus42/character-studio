@@ -1221,17 +1221,7 @@
       rat:{pose:"leaning against a rain-streaked window",must:"a smoky back-alley informant's hideout, rain dripping from the fire escape"}}});
   START.item("legwear","sheer {c} seamed stockings","US","gothic,glam");
 
-  /* ======================= Sirens ======================= */
-  quick("Academy Sirens","Academy Mermaids","siren","siren","gothic",{tags:["siren","mermaid","dark","sea"],oname:"Siren",ex:"sultry",
-    c:{bodyForm:"mermaid tail (no legs)",earStyle:"fin-like ears",skinFinish:"pearl-like skin sheen",pupilStyle:"glowing pupils"},
-    must:"jagged black rocks in a stormy sea at night, a shipwreck in the distance and lightning on the horizon",theme:"a siren of the dark sea",
-    main:()=>({top:["{c} kelp-and-pearl bikini top","@primary"],neckAccessory:["black pearl choker","-"],headwear:["{c} crown of shells and bones","@accent"]}),
-    poses:["lounging on a black rock, singing","rising from the waves with her arms outstretched","combing her hair on a rock under the moon","reaching up from the water toward a ship"],
-    second:{oname:"Bare",items:()=>({neckAccessory:["black pearl choker","-"],headwear:["{c} crown of shells and bones","@accent"]})},
-    per:{penguin:{pose:"lounging on a black rock, singing",must:"an icy black sea at night, icebergs glowing under the aurora and a frozen shipwreck in the distance"},
-      owl:{pose:"combing her hair on a rock under the moon",must:"a still black sea under a huge full moon, mist curling over the water"},
-      rat:{pose:"reaching up from the water toward a ship",must:"a stormy harbor at night, wrecked ships and spilled treasure in the shallows"}}});
-
+  /* (the Sirens are in data-sirens.js) */
   /* ======================= Post-Apocalypse ======================= */
   quick("Academy Post-Apocalypse","Academy Cyberpunk","wasteland","wasteland","edgy",{tags:["post-apocalyptic","wasteland","scavenger"],oname:"Scavenger",
     must:"a sun-scorched wasteland of ruined highways and rusted cars under a dusty orange sky",theme:"a wasteland scavenger",

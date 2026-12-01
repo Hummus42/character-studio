@@ -1478,6 +1478,12 @@ function intimateStrip(){
   o.showUnder=false;return kept;
 }
 function intimateFix(){return{label:"Remove clothing",fn:()=>{let k=0;mut(()=>{k=intimateStrip()});if(k)toast(k+" locked item"+(k>1?"s were":" was")+" kept.")}}}
+/* her pubic hair in plain words: every value reads as a full phrase that names the hair (or says there is none) */
+function pubicPhrase(v){v=String(v||"").trim();if(!v)return"";
+  const bare=/^(?:smooth and bare|bare|smooth|shaved|waxed|hairless)(.*)$/i.exec(v);if(bare)return "a smooth bare mound with no pubic hair"+(bare[1]?bare[1].replace(/^ with /," and "):"");
+  if(/pubic|hair rising from|happy trail/i.test(v))return v;
+  if(/hair(?![a-z])/i.test(v))return v.replace(/hair(?![a-z])/i,"pubic hair");
+  return v.replace(/(landing strip|patch|triangle|bush|strip|heart|crescent|tuft)(?![a-z-])/i,"$1 of pubic hair")}
 function intimateText(){
   const G=id=>{const v=S.c[id];return v&&v!=="none"?rc(String(v)):""},C=CK.compact;
   const nip=[G("nippleColor"),G("nippleType"),G("nippleLength")].filter(Boolean),are=[G("areolaColor"),G("areolaType"),G("areolaSize")].filter(Boolean);
@@ -1487,14 +1493,14 @@ function intimateText(){
     if(are.length)out.push(are.join(", ")+" areolae");
     if(vc||vt)out.push([vc,vt].filter(Boolean).join(", ")+" vagina");
     if(pc||pt||ps)out.push([ps,pc,pt].filter(Boolean).join(", ")+" penis");
-    if(ph)out.push(ph);
+    if(ph)out.push(isMale()?ph:pubicPhrase(ph));
     return out.join(", ");
   }
   if(nip.length)out.push(`Her nipples are ${joinNatural(nip)}.`);
   if(are.length)out.push(`Her areolae are ${joinNatural(are)}.`);
   if(vt)out.push(`Her ${vc?vc+" ":""}vagina is ${vt}.`);else if(vc)out.push(`Her vagina is ${vc}.`);
   {const pa=[ps,pc].filter(Boolean);if(pt)out.push(`Her ${pa.length?pa.join(", ")+" ":""}penis is ${pt}.`);else if(pa.length)out.push(`Her penis is ${joinNatural(pa)}.`)}
-  if(ph)out.push(`She has ${ph}.`);
+  if(ph)out.push(`She has ${isMale()?ph:pubicPhrase(ph)}.`);
   return out.join(" ");
 }
 function intimateApply(raw){
