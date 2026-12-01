@@ -314,7 +314,7 @@ function composeRaw0(){
     palette:(N&&S.out.mode!=="outfit")?narrPalette():paletteSentence(S.out.mode==="outfit"?"The outfit":undefined),
     eyes:N?narrEyes():eyesSentence(),face:N?"":faceSentence(),hair:N?narrHair():hairSentence(),body:N?narrBody():bodySentence(),skin:N?narrSkin():skinSentence(),makeup:N?"":makeupSentence(),
     garments:O.garments+((COVNOW&&COVNOW.clause&&O.garments)?(CK.compact?", "+COVNOW.clauseCompact:" "+COVNOW.clause):""),accessories:O.accessories,underwear:O.underwear,details:O.details,
-    extras:[S.out.must.trim()?`Additional details include ${S.out.must.trim().replace(/[.\s]+$/,"")}.`:"",S.out.notes.trim()].filter(Boolean).join(" ")
+    extras:[S.out.must.trim()?`Additional details include ${S.out.must.trim().replace(/[.\s]+$/,"")}.`:"",S.out.notes.trim()].filter(Boolean).join(" ").replace(/ , /,", ")
   };
   if(S.out.repeatBody&&raw.body&&!CK.compact)raw.body=raw.body+" "+raw.body;
   intimateApply(raw);

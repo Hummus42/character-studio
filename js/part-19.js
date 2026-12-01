@@ -1177,9 +1177,9 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
     if(!c.torsoShape)c.torsoShape=curvy(c)?"soft, curvy torso":"long, slender torso";
     Object.entries(OWN[h]||{}).forEach(([k,v])=>{if(!c[k])c[k]=v});return c};
   ACAD.HOUSES.forEach(h=>{const id=(ACAD.robes&&ACAD.robes(h))||h+"robes";const t=tplById(id);if(!t)return;
-    SHEET.set(id,h);done.push(h)});
+    SHEET.set(id,h);SHEET.set(h+"robes",h);done.push(h)});
   /* as a hook, so a look built on her robes starts from her own design and not from this sheet */
-  START.hook(["c","out"],(v,t,f)=>{const h=SHEET.get(t.id);if(!h)return v;return f==="c"?sheetC(v,h):Object.assign({},v||{},{framing:"cowboy shot",must:STYLE})});
+  START.hook(["c","out"],(v,t,f)=>{const h=SHEET.get(t.id);if(!h)return v;return f==="c"?sheetC(v,h):Object.assign({},v||{},{framing:((window.PORTRAIT_SPEC||{})[h]||{}).framing||"cowboy shot",must:STYLE},((window.PORTRAIT_SPEC||{})[h]||{}).tail?{notes:window.PORTRAIT_SPEC[h].tail}:{})});
   /* v246: the same sheet for a look that isn't a House's robes yet (a new girl in the canon wizard) */
   ACAD.robesSheet=(lk,name)=>({id:"__sheet",name:name||"Her robes",pal:Object.assign({},lk.pal||{}),c:sheetC(lk.c),outfit:JSON.parse(JSON.stringify(lk.outfit||{items:{}})),more:[],
     out:{framing:"cowboy shot",must:STYLE}});
@@ -2057,7 +2057,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
   function promptGirls(all){if(all)return girls();const L=C.layer();const s=new Set([...Object.keys((L.add&&L.add.girls)||{}),...Object.keys((L.edits&&L.edits.looks)||{})]);return girls().filter(x=>s.has(x))}
   function robesPrompts(list){if(typeof compose!=="function"||typeof replaceState!=="function")return null;
     const keep=JSON.stringify(S),u0=typeof UNDO!=="undefined"?UNDO.length:0,hc=typeof hooks!=="undefined"?hooks.change:null;if(hc)hooks.change=()=>{};
-    const out=[];try{list.forEach(x=>{const t=typeof x==="object"?x:tplById((ACAD.robes&&ACAD.robes(x))||x+"robes")||tplById(x+"robes");if(!t)return;replaceState(stateFromTemplate(t));const r=compose();const pr=r&&r.prompt||"";
+    const out=[];try{list.forEach(x=>{const t=typeof x==="object"?x:tplById(x+"robes")||tplById((ACAD.robes&&ACAD.robes(x))||x+"robes");if(!t)return;replaceState(stateFromTemplate(t));const r=compose();const pr=r&&r.prompt||"";
       out.push({h:typeof x==="object"?x.id:x,prompt:typeof window.withQuality==="function"?window.withQuality(pr):pr,uc:typeof negText==="function"?negText():""})})}
     finally{replaceState(JSON.parse(keep));if(typeof UNDO!=="undefined")UNDO.length=u0;if(hc)hooks.change=hc;try{hooks.change&&hooks.change()}catch(e){}}
     return out}
@@ -2381,7 +2381,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
       else inp=h("input",{class:"adm-in",type:"text",value:v,oninput:e=>{W.bio[f]=e.target.value;if(f==="age")ageNote()}});
       /* v245: every girl's answers, then write your own in the box */
       if((kind==="t"||kind==="a"||!kind)&&ACAD.bioOptions&&ACAD.bioOptions(f)){const O=ACAD.bioOptions(f);const panel=h("div",{class:"adm-opts",hidden:true});
-        const cOf=()=>W.isNew?(W.look&&W.look.c):((typeof tplById==="function"&&(tplById((ACAD.robes&&ACAD.robes(x))||x+"robes")||tplById(x+"robes"))||{}).c);
+        const cOf=()=>W.isNew?(W.look&&W.look.c):((typeof tplById==="function"&&(tplById(x+"robes")||tplById((ACAD.robes&&ACAD.robes(x))||x+"robes"))||{}).c);
         const set=val=>{W.bio[f]=val;inp.value=val;if(f==="age")ageNote()};
         const apply=val=>{const cur=String(W.bio[f]||"");if(O.list&&cur.trim()){if(cur.toLowerCase().split(/\s*[,;]\s*/).includes(val.toLowerCase()))return;set(cur.replace(/[\s,;.]+$/,"")+", "+val)}else set(val)};
         const q=h("input",{class:"adm-in",type:"search",placeholder:"Search every girl's answers"});const list=h("div",{class:"adm-chips"});
@@ -2443,7 +2443,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
       else if(cur==="bio"){const minor=minorW(W);
         SECS.filter(z=>!["identity"].includes(z[0])).forEach(z=>{const fs=z[2].filter(f=>!DERIVED.has(f[0])&&!(minor&&(INTIMATE.has(f[0])||ROMANTIC.has(f[0]))));if(!fs.length)return;
           pane.append(h("h4",null,z[1]));
-          if(z[0]==="sizes"&&ACAD.sizeSuggest)pane.append(h("button",{type:"button",class:"adm-btn sm",onclick:()=>{const c=W.isNew?(W.look&&W.look.c):((typeof tplById==="function"&&(tplById((ACAD.robes&&ACAD.robes(x))||x+"robes")||tplById(x+"robes"))||{}).c);
+          if(z[0]==="sizes"&&ACAD.sizeSuggest)pane.append(h("button",{type:"button",class:"adm-btn sm",onclick:()=>{const c=W.isNew?(W.look&&W.look.c):((typeof tplById==="function"&&(tplById(x+"robes")||tplById((ACAD.robes&&ACAD.robes(x))||x+"robes"))||{}).c);
             const sg=ACAD.sizeSuggest(c);let n=0;(ACAD.SIZE_FIELDS||[]).forEach(k=>{if(!String(W.bio[k]||"").trim()&&sg[k]){W.bio[k]=sg[k];n++}});say(n?`Filled ${n} ${n===1?"size":"sizes"} from her body.`:"Her sizes are already filled in.");draw()}},"Fill sizes from her body"));
           pane.append(...fs.map(f=>field(f[0],f[1],f[2],f[3])))});
         if(minor)pane.append(h("p",{class:"adm-note"},"Intimacy and romance fields are hidden: her biography age is under 18."))}
