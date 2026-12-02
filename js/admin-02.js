@@ -44,10 +44,12 @@
 
   /* ---------- the review dialog ---------- */
   let rdlg=null;
-  function review(cs){if(rdlg)rdlg.remove();const res=check(cs);const ok=!res.problems.length;const PICK=[];
+  /* opts.onVerdict(status, notes): a submission from the online queue (blk-cloud.js) gets its status there, not a file */
+  function review(cs,opts){opts=opts||{};if(rdlg)rdlg.remove();const res=check(cs);const ok=!res.problems.length;const PICK=[];
     rdlg=h("dialog",{class:"adm-dlg adm-wide",id:"reviewDlg","aria-label":"Review a submission"});
     const notes=h("textarea",{class:"adm-in",rows:3,placeholder:"Notes for the player (they see these if you send it back or reject it)"});
-    const verdict=v=>{download(`everspire_review_${String(cs.author||"player").replace(/[^A-Za-z0-9]+/g,"_")}.json`,JSON.stringify({format:"everspire-review",v:1,author:cs.author,made:cs.made,verdict:v,notes:notes.value.trim(),problems:res.problems},null,1),"application/json");
+    const verdict=async v=>{if(opts.onVerdict){try{await opts.onVerdict(v==="sent back"?"changes":"declined",notes.value.trim());rdlg.close();say(v==="sent back"?`Sent back to ${cs.author}, with your notes.`:`Declined; ${cs.author} sees your notes.`)}catch(e){say("Couldn't save the verdict: "+e.message)}return}
+      download(`everspire_review_${String(cs.author||"player").replace(/[^A-Za-z0-9]+/g,"_")}.json`,JSON.stringify({format:"everspire-review",v:1,author:cs.author,made:cs.made,verdict:v,notes:notes.value.trim(),problems:res.problems},null,1),"application/json");
       rdlg.close();say(v==="sent back"?`Sent back to ${cs.author}: save the note file and pass it on.`:`Rejected: save the note file and pass it on to ${cs.author}.`)};
     rdlg.append(h("button",{type:"button",class:"adm-x","aria-label":"Close",onclick:()=>rdlg.close()},"×"),
       h("div",{class:"adm-body"},h("p",{class:"adm-kicker"},"Review a submission"),h("h2",null,res.problems[0]==="This isn't a submission file."?"Not a submission":`From ${cs.author}`),
@@ -72,6 +74,7 @@
           /* page styles and Keeper picks first: approving saves the drafts, and the page reloads */
           for(const [g,pk] of Object.entries(c2.pages||{}))try{if(ENC.pageStyle&&ENC.pageStyle.importPack)await ENC.pageStyle.importPack(g,pk)}catch(e){console.warn("[review] page",e)}
           Object.entries(c2.keepers||{}).forEach(([hs,g])=>{try{ACAD.setKeeper&&ACAD.setKeeper(hs,g)}catch(e){}});
+          if(opts.onVerdict){try{await opts.onVerdict(PICK.some(c=>!c.checked)?"partly_approved":"approved",notes.value.trim())}catch(e){say("Couldn't save the verdict online: "+e.message)}}
           rdlg.close();say(`Approved. It is in your changes now: send it to canon from My Everspire when you're ready.`);
           approve(c2,res)}},"Approve"))));
     document.body.append(rdlg);rdlg.showModal()}

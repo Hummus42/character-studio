@@ -125,7 +125,9 @@
 
     /* step 3, a player */
     function stepSubmit(p){const d=drafts();
-      if(!count()){A(p,h("p",{class:"adm-muted"},"Nothing to submit yet. Start in step 1."),next("← Make or change something",0));return}
+      const mineBox=h("div");if(window.EV_CLOUD&&window.EV_CLOUD.online())drawMine(mineBox);
+      if(!count()){A(p,h("p",{class:"adm-muted"},"Nothing to submit yet. Start in step 1."),next("← Make or change something",0),mineBox);return}
+      setTimeout(()=>p.append(mineBox),0);
       const nm=h("input",{class:"adm-in",type:"text",value:ACAD.submit.name?ACAD.submit.name():"",placeholder:"The name your work is credited to","aria-label":"Your name",
         oninput:e=>{try{localStorage.setItem("everspire.player.name",e.target.value.trim())}catch(er){}}});
       const note=h("textarea",{class:"adm-in",rows:2,placeholder:"A note for the owner (optional)"},d.note||"");
@@ -139,17 +141,53 @@
         sub.disabled=!!P.length;return P};
       const sub=h("button",{type:"button",class:"adm-btn primary",onclick:async()=>{if(run().length)return;
         const cs=ACAD.changeset.make(drafts(),nm.value.trim(),note.value.trim());cs.pages=await pages();cs.keepers=keepers();cs.agree={adults:true,ownWork:true,date:new Date().toISOString().slice(0,10)};
+        const cloud=window.EV_CLOUD&&window.EV_CLOUD.online();
+        if(cloud){const labels=K.changesOf(drafts()).map(c=>c.label).concat(Object.keys(cs.pages||{}).map(g=>"Page style: "+nameOf(g)),Object.entries(cs.keepers||{}).map(([hs,g])=>"Keeper of "+HN(hs)+" House: "+nameOf(g)));
+          sub.disabled=true;sub.textContent="Sending…";
+          try{await window.EV_CLOUD.send(cs,{title:labels.slice(0,2).join("; ")+(labels.length>2?" and "+(labels.length-2)+" more":""),labels});say("Sent to the owner. Your work stays here until it's approved; its status is below.");hub(2)}
+          catch(e){sub.disabled=false;sub.textContent="Send to the owner";say("It couldn't be sent: "+e.message)}return}
         download(`everspire_submission_${nm.value.trim().replace(/[^A-Za-z0-9]+/g,"_")}.json`,JSON.stringify(cs,null,1),"application/json");
-        say("Saved. Send the file to the owner; your work stays here until it's approved.")}},"Save my submission");
+        say("Saved. Send the file to the owner; your work stays here until it's approved.")}},window.EV_CLOUD&&window.EV_CLOUD.online()?"Send to the owner":"Save my submission");
       [nm,a1,a2].forEach(x=>x.addEventListener("input",run));[a1,a2].forEach(x=>x.addEventListener("change",run));
       A(p,h("h3",{style:"margin-top:0"},"Your name"),nm,h("h3",null,"Two promises"),
         h("label",{class:"me-promise"},a1,h("span",null,"Every character in it is 18 or older.")),
         h("label",{class:"me-promise"},a2,h("span",null,"The writing and pictures are my own, and Everspire may use them.")),
         h("h3",null,"A note (optional)"),note,h("h3",null,"Checks"),box,
-        h("p",{class:"adm-muted"},"One file holds everything: what you made, your proposals, page styles and Keeper picks. Send it to the owner, who reviews it and may approve all of it or parts."),
+        h("p",{class:"adm-muted"},window.EV_CLOUD&&window.EV_CLOUD.online()?"Everything goes to the owner in one submission: what you made, your proposals, page styles and Keeper picks. The owner reviews it and may approve all of it or parts; you'll see the answer here."
+          :"One file holds everything: what you made, your proposals, page styles and Keeper picks. Send it to the owner, who reviews it and may approve all of it or parts."),
         h("div",{class:"adm-actions"},sub,h("button",{type:"button",class:"adm-btn danger",onclick:async()=>{if(!window.confirm("Discard everything in My Everspire?"))return;
           commit(C.empty(),{admin:true});for(const g of styles())await ENC.pageStyle.removeLocal(g);try{localStorage.removeItem(KEEPKEY)}catch(e){}hub(0)}},"Discard everything")));
       run()}
+
+    /* a player's submissions online, newest first, with the owner's answers */
+    const STATUS={submitted:"Waiting for review",in_review:"In review",changes:"Changes asked",approved:"Approved",partly_approved:"Partly approved",declined:"Declined",withdrawn:"Withdrawn"};
+    async function drawMine(box){box.textContent="";box.append(h("h3",null,"Your submissions"),h("p",{class:"adm-muted"},"Loading…"));
+      try{const rows=await window.EV_CLOUD.mine();box.textContent="";box.append(h("h3",null,"Your submissions"));
+        if(!rows.length){box.append(h("p",{class:"adm-muted"},"None yet."));return}
+        box.append(h("ul",{class:"adm-changes"},rows.map(r=>h("li",null,h("span",null,h("b",null,STATUS[r.status]||r.status)," · ",r.title||"Submission"," · ",new Date(r.created_at).toLocaleDateString(),
+          r.review_note?h("span",{style:"display:block;font-size:13px;opacity:.85;margin-top:4px"},"The owner: “"+r.review_note+"”"):null),
+          ["submitted","changes"].includes(r.status)?h("button",{type:"button",class:"adm-btn sm",onclick:async()=>{if(!window.confirm("Withdraw this submission?"))return;try{await window.EV_CLOUD.withdraw(r.id);drawMine(box)}catch(e){say(e.message)}}},"Withdraw"):null))))}
+      catch(e){box.textContent="";box.append(h("p",{class:"adm-muted"},"Your submissions couldn't be loaded: "+e.message))}}
+
+    /* the owner's queue (signs in to the same project as everspire.app) */
+    function queueCard(){const card=h("div",{class:"me-card"},h("h3",null,"Review queue"));const body=h("div");card.append(body);
+      const draw=async()=>{body.textContent="";if(!window.EV_CLOUD){body.append(h("p",{class:"adm-muted"},"The online queue isn't in this edition."));return}
+        body.append(h("p",{class:"adm-muted"},"Checking…"));let u=null;try{u=await window.EV_CLOUD.user()}catch(e){}
+        body.textContent="";
+        if(!u){const em=h("input",{class:"adm-in",type:"email",placeholder:"Your everspire.app email",autocomplete:"email"}),pw=h("input",{class:"adm-in",type:"password",placeholder:"Password",autocomplete:"current-password"});
+          body.append(h("p",{class:"adm-muted"},"Sign in with your everspire.app account to see players' submissions."),em,pw,
+            h("button",{type:"button",class:"adm-btn primary",onclick:async()=>{try{await window.EV_CLOUD.signIn(em.value.trim(),pw.value);draw()}catch(e){say(e.message)}}},"Sign in"));return}
+        if(!(await window.EV_CLOUD.isOwner())){body.append(h("p",{class:"adm-muted"},"Signed in as "+u.email+", which isn't the owner's account."),h("button",{type:"button",class:"adm-btn sm",onclick:async()=>{await window.EV_CLOUD.signOut();draw()}},"Sign out"));return}
+        let rows=[];try{rows=(await window.EV_CLOUD.queue()).filter(r=>r.status!=="withdrawn")}catch(e){body.append(h("p",{class:"adm-muted"},e.message));return}
+        const open=rows.filter(r=>["submitted","in_review"].includes(r.status)),done=rows.filter(r=>!["submitted","in_review"].includes(r.status));
+        body.append(h("p",{class:"adm-muted"},open.length?open.length+" waiting.":"Nothing waiting."));
+        const item=r=>h("li",null,h("span",null,h("b",null,r.author)," · ",r.title||"Submission"," · ",new Date(r.created_at).toLocaleDateString()," · ",STATUS[r.status]||r.status),
+          h("button",{type:"button",class:"adm-btn sm",onclick:async()=>{try{const pkg=await window.EV_CLOUD.open(r);if(r.status==="submitted")await window.EV_CLOUD.setStatus(r.id,"in_review","");
+            dlg.close();ACAD.reviewSubmission(pkg,{onVerdict:(st,note)=>window.EV_CLOUD.setStatus(r.id,st,note)})}catch(e){say("Couldn't open it: "+e.message)}}},"Open"));
+        if(open.length)body.append(h("ul",{class:"adm-changes"},open.map(item)));
+        if(done.length)body.append(h("details",null,h("summary",null,"Answered ("+done.length+")"),h("ul",{class:"adm-changes"},done.map(item))));
+        body.append(h("button",{type:"button",class:"adm-btn sm",onclick:draw},"Refresh"))};
+      draw();return card}
 
     /* step 3, the owner */
     function stepCanon(p){const d=drafts();
@@ -163,8 +201,9 @@
             download("everspire_canon_changes.json",JSON.stringify(bundle,null,1),"application/json");say("Saved everspire_canon_changes.json. Give it to Claude to install.")}},"Save the canon file"),
           count()?h("p",{class:"adm-muted",style:"margin-top:10px"},"Once it's live, clear them here so they aren't sent twice: ",h("button",{type:"button",class:"adm-btn sm",onclick:async()=>{if(!window.confirm("Clear everything in My Everspire? Do this only after it's live."))return;
             commit(C.empty(),{admin:true});for(const g of styles())await ENC.pageStyle.removeLocal(g);try{localStorage.removeItem(KEEPKEY)}catch(e){}hub(0)}},"Clear")):null),
-        h("div",{class:"me-card"},h("h3",null,"Review a player's submission"),
-          h("p",{class:"adm-muted"},"Open the file a player sent you. The checks run first; then approve all of it or the parts you tick, send it back, or reject it. Approved parts join your changes here."),
+        queueCard(),
+        h("div",{class:"me-card"},h("h3",null,"Review a submission file"),
+          h("p",{class:"adm-muted"},"Open a file a player sent you some other way. The checks run first; then approve all of it or the parts you tick, send it back, or reject it. Approved parts join your changes here."),
           h("button",{type:"button",class:"adm-btn",onclick:()=>imp.click()},"Open a submission"),imp),
         h("div",{class:"me-card"},h("h3",null,"Owner tools"),h("p",{class:"adm-muted"},"Records, moderators, relationships waiting for an author, image prompts and saved editions."),
           h("button",{type:"button",class:"adm-btn",onclick:leave(()=>ACAD.admin.open())},"Open"))))}
