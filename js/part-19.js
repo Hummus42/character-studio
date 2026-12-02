@@ -1061,10 +1061,21 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
 
   /* ---------- v244: What's new (the log each saved revision carries) ---------- */
   const LOG=(L.log||[]).slice().sort((a,b)=>(b.rev||0)-(a.rev||0));ACAD.canonLog=()=>LOG.slice();
-  if(LOG.length&&typeof ENC!=="undefined"&&ENC.page){const E=ENC.E;
-    ENC.page("whatsnew",{title:"What's new",short:"What's new",sec:"whatsnew",crumbs:[],searchText:()=>"what's new changes revisions "+LOG.map(l=>(l.notes||"")+" "+(l.changes||[]).join(" ")).join(" "),
+  /* 3.52: every pushed version (content/shared/releases.json, written by each push); the public edition leaves out
+     releases about admin-only content */
+  const PRIV=/unveil|nude|nsfw|explicit|blacked|after dark|intimate|private file|restricted|lewd|erotic|sex/i;
+  const REL=(L.releases||[]).filter(r=>ACAD.isAdmin&&ACAD.isAdmin()||!PRIV.test(r.title+" "+(r.notes||[]).join(" ")));
+  if((LOG.length||REL.length)&&typeof ENC!=="undefined"&&ENC.page){const E=ENC.E;
+    ENC.page("whatsnew",{title:"What's new",short:"What's new",sec:"whatsnew",crumbs:[],searchText:()=>"what's new changes revisions versions "+REL.map(r=>r.title).join(" ")+" "+LOG.map(l=>(l.notes||"")+" "+(l.changes||[]).join(" ")).join(" "),
       build:el=>{const art=E("article",{class:"enc-article"});art.append(E("h1",{class:"enc-title"},"What's new"),E("p",{class:"enc-lead"},"Everspire as it has changed, newest first."));
         const dw=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):s};
+        /* releases, newest first; a long list opens ten at a time */
+        if(REL.length){const list=E("div");let shown=0;
+          const more=E("button",{type:"button",class:"enc-load",onclick:()=>draw(20)},"Show earlier versions");
+          const draw=n=>{REL.slice(shown,shown+n).forEach(r=>{list.append(E("h3",{class:"enc-h"},"Version "+r.v,r.date?E("small",null," "+dw(r.date)):null),E("p",{class:"enc-p enc-keep"},E("b",null,r.title)),
+            ...(r.notes||[]).map(t=>E("p",{class:"enc-p enc-keep"},t)))});shown+=n;if(shown>=REL.length)more.remove()};
+          art.append(list,more);draw(10)}
+        if(LOG.length)art.append(E("h2",{class:"enc-h",style:{marginTop:"28px"}},"Saved revisions"));
         LOG.forEach(l=>{art.append(E("h3",{class:"enc-h"},"Revision "+l.rev,l.date?E("small",null," "+dw(l.date)):null));if(l.notes)art.append(E("p",{class:"enc-p"},l.notes));
           if((l.changes||[]).length)art.append(E("ul",{class:"enc-list"},l.changes.map(c=>E("li",null,c))))});el.append(art)}});
     if(ENC.COLLECTIONS&&!ENC.COLLECTIONS.some(c=>c.id==="whatsnew"))ENC.COLLECTIONS.push({id:"whatsnew",title:"What's new",page:"whatsnew"})}
@@ -1155,6 +1166,8 @@ window.PORTRAITS=Object.assign(window.PORTRAITS||{},{"androidhead":{"h":"assets/
   const RX=/[^.!?]*\b(?:canon|new lore)\b[^.!?]*[.!?]\s*|[^.!?]*\b(?:are|is) new\.\s*/gi;
   function clean(root){
     root.querySelectorAll(".enc-note,.enc-p,.enc-lead,.enc-facts-tag,li,small,dd").forEach(el=>{
+      /* 3.52: release notes are kept word for word */
+      if(el.classList.contains("enc-keep"))return;
       if(!/\b(canon|new lore|are new|is new)\b/i.test(el.textContent))return;
       const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
       ns.forEach(n=>{if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest(".enc-tag"))return;const t=n.nodeValue.replace(RX,"");if(t!==n.nodeValue)n.nodeValue=t});
