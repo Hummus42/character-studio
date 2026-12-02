@@ -1905,6 +1905,16 @@ dusk:["The Court of Dusk is the faction of wanting. Its groups prize ambition, c
   if(typeof ENC==="undefined")return;
   /* emblems: 8 wide, 7 tall, "e" the mark and "f" its highlight, set into the shield's field */
   const EM={
+    reed:["..f..f..", ".ee.ee..", ".ee.ee..", "..e..e.e", "..e..ee.", "..e..e..", "eeeeeeee"],   /* 2026-12: The Fen */
+    arrow:["...ff...", "..eeee..", ".e.ee.e.", "...ee...", "...ee...", "..e..e..", ".e....e."],   /* 2026-12: The Steppe */
+    wave:[".ee..ee.", "e..ee..e", "........", ".ee..ee.", "e..ff..e", "........", ".ee..ee."],   /* 2026-12: The Riverbank */
+    compass:["...e....", "...ee...", "e..ee..e", "eeeffeee", "e..ee..e", "...ee...", "....e..."],   /* 2026-12: The Wayfarers */
+    drop:["...e....", "...ee...", "..eeee..", ".eeeeee.", ".eeffee.", ".eeeeee.", "..eeee.."],   /* 2026-12: The Sting */
+    skull:[".eeeeee.", "eeeeeeee", "e..ee..e", "e..ee..e", "eeeffeee", ".eeeeee.", ".e.ee.e."],   /* 2026-12: The Carrion */
+    dripstone:["eeeeeeee", ".eeeeee.", ".ee.eee.", "..e..ee.", "..e..e..", ".....e..", "..f....."],   /* 2026-12: The Grotto */
+    crescent:["..eeee..", ".ee.....", "ee......", "ee...f..", "ee......", ".ee.....", "..eeee.."],   /* 2026-12: The Bayou */
+    spiral:[".eeeeee.", "e......e", "e.eeee.e", "e.e..e.e", "e.e.ee.e", "e.e....e", ".e.eeee."],   /* 2026-12: The Isles */
+    spindle:[".......e", "......e.", "...eee..", "..eeeee.", ".eeee...", "..e.....", "e......."],   /* 2026-12: The Loom */
     horseshoe:["..eeee..",".ee..ee.","ee....ee","ee....ee","ee....ee","ef....fe","ee....ee"],
     note:["....eee.","....e.ee","....e...","....e...",".eeee...","eeeee...",".eee...."],
     sun:["...ee...",".e.ee.e.","..eeee..","eeeffeee","..eeee..",".e.ee.e.","...ee..."],
@@ -2238,7 +2248,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its groups prize ambition, c
     searchText:()=>"sleeping houses roll lost groups dormant wake "+ROLL.map(g=>g.name+" "+g.kind+" "+g.houses.map(h=>h.name).join(" ")).join(" "),
     build:el=>{const art=E("article",{class:"enc-article wide"});
       art.append(E("h1",{class:"enc-title"},"The Roll of Sleeping Houses"),
-        E("p",{class:"enc-lead enc-n"},ACAD.lore("lead.roll","In the library vault, beside the founders' charter, lies a roll of names written in a thousand years of hands: every House that has ever kept a student and fallen quiet. ")+ACAD.numWords(nH()).replace(/^./,c=>c.toUpperCase())+" of them are still legible. "+(()=>{const wk=ROLL.filter(g=>ACAD.wokenGroup&&ACAD.wokenGroup(g.id)).length,sl=ROLL.length-wk;
+        E("p",{class:"enc-lead enc-n"},ACAD.lore("lead.roll","In the library vault, beside the founders' charter, lies a roll of names written in a thousand years of hands: every House that has ever kept a student and fallen quiet. ")+"Most of them can still be read. "+(()=>{const wk=ROLL.filter(g=>ACAD.wokenGroup&&ACAD.wokenGroup(g.id)).length,sl=ROLL.length-wk;
           return (sl?"They sleep in lost groups, each with its crest, its motto, its old haunt and its allegiance, and any one of them may wake for the right girl.":"")+
             (wk?" Others woke whole in the Great Waking of 2026, and are on the Roll still, marked awake.":"")})(),tag("n")),
         E("p",{class:"enc-p enc-n"},ACAD.lore("roll.allegiance","A lost group's allegiance is the one its waking Houses swore. Houses that fell asleep before the Night Walk are counted with their group, but a girl who wakes one may choose for herself. The Unsworn never chose at all: a girl who wakes an Unsworn House must choose by her first Founders' Night, or keep the old neutrality and answer only to the Headmaster."),tag("n")),
@@ -2300,7 +2310,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its groups prize ambition, c
      ===================================================================================================== */
   sec("oc").page="oc";
   const KINDS=[["any","Any kind"],["myth","Myth and legend"],["sky","Birds"],["sea","Sea"],["land","Beasts of the land"],["small","Small creatures"],["star","Stars and the ancient world"]];
-  const KIND_OF={gilded:"myth",blazon:"myth",wildhunt:"myth",wyrms:"myth",masquerade:"myth",hollowhills:"myth",choir:"sky",tide:"sea",abyss:"sea",herd:"land",savanna:"land",sands:"land",wilds:"land",peaks:"land",nightcourt:"small",orchard:"small",familiars:"small",hearth:"small",heavens:"star",titans:"star"};
+  const KIND_OF={gilded:"myth",blazon:"myth",wildhunt:"myth",wyrms:"myth",masquerade:"myth",hollowhills:"myth",choir:"sky",tide:"sea",abyss:"sea",herd:"land",savanna:"land",sands:"land",wilds:"land",peaks:"land",nightcourt:"small",orchard:"small",familiars:"small",hearth:"small",heavens:"star",titans:"star",fen:"sky",steppe:"land",riverbank:"sea",wayfarers:"sky",sting:"small",carrion:"sky",grotto:"small",bayou:"land",isles:"land",loom:"small"};
   ENC.page("oc",{title:"Original Characters",short:"Original Characters",sec:"oc",crumbs:[],
     searchText:()=>"original character oc your own girl wake sleeping House second chair ward guest begin keeper finder",
     build:el=>{const art=E("article",{class:"enc-article wide"});
