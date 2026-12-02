@@ -148,9 +148,15 @@
   const bh=ENC.buildHouse;
   ENC.buildHouse=(el,h)=>{bh(el,h);
     const banner=el.querySelector(".enc-banner");
-    const bar=E("div",{class:"enc-chairbar"},E("span",null,E("b",null,"The second chair. "),HN(h)+" is "+HN(h)+" House's Keeper; her House can hold more girls, who share its headmistress."),
+    const bar=E("div",{class:"enc-chairbar"},E("span",null,E("b",null,"The second chair. "),(ACAD.houseOf&&ACAD.houseOf(h)!==h)?HN(h)+" sits in the second chair of "+HN(ACAD.houseOf(h))+" House: she shares its crest, its rooms and its headmistress with "+HN(ACAD.houseOf(h))+", its Keeper.":HN(h)+" is "+HN(h)+" House's Keeper; her House can hold more girls, who share its headmistress."),
       E("button",{type:"button",class:"enc-load",onclick:()=>ENC.beginWardBio(ACAD.houseOf?ACAD.houseOf(h):h)},"Add a girl to "+HN(ACAD.houseOf?ACAD.houseOf(h):h)+" House"));
     if(banner)banner.after(bar);
+    /* 2026-12 (3.42): the girls who share her House (blk-world's v328 card never ran: it loads before ENC.buildHouse exists) */
+    try{const mates=ACAD.housemates?ACAD.housemates(h):[],side=el.querySelector(".enc-side");
+      if(mates.length&&side&&!side.querySelector(".enc-mates")){const house=ACAD.houseOf(h),first=ACAD.primaryOf(house);
+        side.prepend(E("div",{class:"enc-card enc-mates"},E("h4",null,HN(house)+" House"),
+          E("p",{class:"enc-note",style:{marginTop:0}},h===first?"She is its Keeper. Others share her House:":"She shares it with:"),
+          E("ul",{class:"enc-list"},mates.map(x=>E("li",null,ENC.pixel?ENC.pixel(x,20):null," ",lnk("house:"+x,HN(x)),x===first?" (its Keeper)":"")))))}}catch(e){console.warn("[mates]",e)}
     /* v246: a canon girl's sworn banner (ENC.SWORN[h] = [lost group, oath]), beside the champions */
     const sw=(ENC.SWORN||{})[h];const ch=sw&&LOST[sw[0]]?[sw[0]]:champOf(h);const oath=sw&&LOST[sw[0]]?sw[1]:(ch.length?CHAMP[ch[0]][1]:"");
     if(ch.length){const rec=el.querySelector(".enc-side .enc-card dl");
