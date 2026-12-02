@@ -54,6 +54,13 @@
   .ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:6px}
   .ad-tile{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--rule2);background:var(--panel);border-radius:10px;padding:8px 4px;font-size:.78rem;line-height:1.2;text-align:center}
   .ad-tile:hover{border-color:var(--gold)}
+  .ad-tile .ad-hn{font-size:.7rem;color:var(--muted,#999)}
+  .ad-house{border-style:double;border-width:3px}
+  .ad-hs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--rule2);scrollbar-width:thin}
+  .ad-hs button{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.82rem;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--rule2);background:var(--panel);color:inherit;cursor:pointer}
+  .ad-hs .ad-hs-h{padding:4px 10px;font-weight:700}
+  .ad-hs .on{border-color:var(--gold);font-weight:700}
+  .ad-hs em{font-style:normal;font-size:.68rem;color:var(--gold)}
   /* v2.43: sworn girls carry a gold swallowtail ribbon with their home group's crest (was a plain "⚑ sworn") */
   .ad-tile.sworn{border-color:color-mix(in srgb,var(--gold) 45%,var(--rule2));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--panel)),var(--panel) 70%)}
   .ad-rib,.ad-tile .ad-sworn{display:inline-flex;align-items:center;gap:4px;font-family:"Cormorant Garamond","Cormorant","Palatino Linotype",Georgia,serif;font-variant:small-caps;font-weight:700;font-size:.82rem;letter-spacing:.07em;line-height:1;
@@ -144,13 +151,14 @@
   function show(v,replace){mark();if(replace&&stack.length>1&&stack[stack.length-1].k==="search"&&v.k==="search")stack[stack.length-1]=v;else stack.push(v);render();save()}
   function back(keepInput){if(stack.length>1)stack.pop();if(!keepInput&&input&&stack[stack.length-1].k!=="search")input.value="";render();save()}
   function home(){stack=[{k:"home"}];if(input)input.value="";render();save()}
-  function openFull(){const v=stack[stack.length-1];const id=v.k==="girl"?"house:"+v.h:v.k==="group"?"group:"+v.id:v.k==="faction"?"faction:"+v.id:v.k==="crew"?"crew:"+v.id:"home";
+  function openFull(){const v=stack[stack.length-1];const id=v.k==="girl"?"house:"+v.h:v.k==="house"?"house:"+KEEP(v.id):v.k==="group"?"group:"+v.id:v.k==="faction"?"faction:"+v.id:v.k==="crew"?"crew:"+v.id:"home";
     try{ENC.open(id)}catch(e){ENC.open()}}
 
   const link=(t,fn)=>E("a",{href:"#",onclick:ev=>{ev.preventDefault();fn()}},t);
   function renderCrumbs(){crumbs.textContent="";const v=stack[stack.length-1];const parts=[link("The Academy",home)];
-    if(v.k==="group"||v.k==="girl"){const gid=v.k==="group"?v.id:(groupOf(v.h)||{}).id;const g=G(gid),f=gid&&ENC.factionOf(gid);
-      if(f)parts.push(document.createTextNode(f.short||f.name));if(g&&v.k==="girl")parts.push(link(g.name,()=>show({k:"group",id:g.id})))}
+    if(v.k==="group"||v.k==="girl"||v.k==="house"){const gid=v.k==="group"?v.id:(groupOf(v.k==="house"?KEEP(v.id):v.h)||{}).id;const g=G(gid),f=gid&&ENC.factionOf(gid);
+      if(f)parts.push(document.createTextNode(f.short||f.name));if(g&&v.k!=="group")parts.push(link(g.name,()=>show({k:"group",id:g.id})));
+      if(v.k==="girl"&&GIRLS(HOUSE(v.h)).length>1)parts.push(link(HSN(HOUSE(v.h))+" House",()=>show({k:"house",id:HOUSE(v.h)})))}
     parts.forEach((p,i)=>{if(i)crumbs.append(" › ");crumbs.append(p)})}
   const groupRow=g=>E("button",{type:"button",class:"ad-row",onclick:()=>show({k:"group",id:g.id})},crest(g.id,28),
     E("span",null,E("b",null,g.name),E("span",{class:"k"},`${g.kind||""} · ${g.members.length} girls${ACAD.swornMembers&&ACAD.swornMembers(g.id).length?` · ${ACAD.swornMembers(g.id).length} sworn`:""}`)));
@@ -158,6 +166,19 @@
   const girlTile=(h,sworn)=>{let rib=null;if(sworn){const e=(ACAD.extraGroups?ACAD.extraGroups(h):[]).find(x=>x.g===sworn)||{kind:"sworn"},hg=groupOf(h);
       rib=E("span",{class:"ad-sworn",title:(hg?hg.name+", ":"")+((ACAD.BANNER_KINDS||{})[e.kind]||"sworn").toLowerCase()+" to "+((G(sworn)||{}).name||"this group")},hg?crest(hg.id,14):null,E("span",null,(ACAD.BANNER_KINDS||{})[e.kind]||"Sworn"))}
     return E("button",{type:"button",class:"ad-tile"+(sworn?" sworn":""),onclick:()=>show({k:"girl",h}),title:bio(h).fullName||HN(h)},face(h,56),E("span",null,HN(h)),rib)};
+  /* 3.47: Houses with several girls. A group shows one tile per House with its Keeper's face; a House of one girl opens
+     her straight away, a House of several opens a picker of its girls (blk-houses.js holds the Keeper and the order) */
+  const HOUSE=h=>ACAD.houseOf?ACAD.houseOf(h):h,KEEP=hs=>ACAD.keeperOf?ACAD.keeperOf(hs):hs,
+    GIRLS=hs=>ACAD.girlsOf?ACAD.girlsOf(hs):[hs],HSN=hs=>ENC.houseName?ENC.houseName(hs):HN(hs);
+  const housesIn=g=>ACAD.housesOf?ACAD.housesOf(g.id):g.members;
+  const houseTile=hs=>{const gs=GIRLS(hs),k=KEEP(hs);if(gs.length<2)return girlTile(k);
+    return E("button",{type:"button",class:"ad-tile ad-house",onclick:()=>show({k:"house",id:hs}),title:HSN(hs)+" House: "+gs.map(HN).join(", ")},
+      face(k,56),E("span",null,HSN(hs)),E("span",{class:"ad-hn"},gs.length+" girls"))};
+  const houseStrip=h=>{const hs=HOUSE(h),gs=GIRLS(hs);if(gs.length<2)return null;
+    return E("div",{class:"ad-hs",role:"tablist","aria-label":"The girls of "+HSN(hs)+" House"},
+      E("button",{type:"button",class:"ad-hs-h",onclick:()=>show({k:"house",id:hs}),title:"All the girls of "+HSN(hs)+" House"},HSN(hs)+" House"),
+      gs.map(x=>E("button",{type:"button",role:"tab","aria-selected":x===h?"true":"false",class:"ad-hs-g"+(x===h?" on":""),
+        onclick:()=>{if(x!==h){stack[stack.length-1]={k:"girl",h:x,tab:stack[stack.length-1].tab};render();save()}}},face(x,22),HN(x),x===KEEP(hs)?E("em",null,"Keeper"):null)))};
   const girlRow=h=>{const g=groupOf(h),b=bio(h);return E("button",{type:"button",class:"ad-row",onclick:()=>show({k:"girl",h})},face(h,40),
     E("span",null,E("b",null,HN(h)+(b.fullName?" · "+b.fullName:"")),E("span",{class:"k"},g?g.name:"")))};
 
@@ -213,7 +234,7 @@
     const R=ACAD.RELDATA||{},chip=(o,why)=>E("button",{type:"button",class:"ad-chip",onclick:()=>show({k:"girl",h:o}),title:why||""},face(o,22),HN(o),why?E("em",null,why):null);
     const sec=(t,list)=>{if(list.length)pane.append(E("div",{class:"ad-h"},t),E("div",{class:"ad-chips"},list))};
     /* v328: girls who share her House */
-    sec("Her House",(ACAD.housemates?ACAD.housemates(h):[]).map(o=>chip(o,ACAD.isFirstGirl&&ACAD.isFirstGirl(o)?"Keeper":"")));
+    sec("Her House",(ACAD.housemates?ACAD.housemates(h):[]).map(o=>chip(o,ACAD.isKeeper?(ACAD.isKeeper(o)?"Keeper":""):ACAD.isFirstGirl&&ACAD.isFirstGirl(o)?"Keeper":"")));
     sec("Best friends",(ACAD.BFOF?ACAD.BFOF(h):[]).map(o=>chip(o)));
     {const sgs=ACAD.sgOf?ACAD.sgOf(h):[];sec(sgs.length>1?"Secret girlfriends":"Secret girlfriend",sgs.map(x=>chip(x)))}
     sec("Rivals",((ACAD.RIVALS||{})[h]||[]).map(([o])=>chip(o)));
@@ -246,10 +267,20 @@
       const facts=E("dl",{class:"ad-facts"});if(g.leader)facts.append(E("dt",null,"Leader"),E("dd",null,link(HN(g.leader),()=>show({k:"girl",h:g.leader}))));
       if(rv)facts.append(E("dt",null,"Rivals"),E("dd",null,link(rv.name,()=>show({k:"group",id:rv.id}))));
       if(g.hangout)facts.append(E("dt",null,"Hangout"),E("dd",null,g.hangout));body.append(facts);
-      body.append(E("div",{class:"ad-h"},"Its girls"),E("div",{class:"ad-grid"},g.members.map(h=>girlTile(h))));
+      body.append(E("div",{class:"ad-h"},"Its Houses"),E("div",{class:"ad-grid"},housesIn(g).map(houseTile)));
       const sw=ACAD.swornMembers?ACAD.swornMembers(g.id):[];
       if(sw.length)body.append(E("div",{class:"ad-h"},"Also of "+low(g.name)),E("div",{class:"ad-grid"},sw.map(h=>girlTile(h,g.id))))}
+    else if(v.k==="house"){const hs=v.id,gs=GIRLS(hs),k=KEEP(hs);if(!gs.length)return back();title.textContent=HSN(hs)+" House";
+      body.append(E("div",{class:"ad-row",style:{cursor:"default"}},face(k,44),E("span",null,E("b",null,HSN(hs)+" House"),E("span",{class:"k"},gs.length+" girls · kept by "+HN(k)))));
+      body.append(E("p",{class:"ad-p muted"},"Its Keeper is the face of the House. Pick a girl to see her."));
+      const keep=E("select",{class:"ad-filter","aria-label":"The Keeper of "+HSN(hs)+" House",onchange:()=>{ACAD.setKeeper(hs,keep.value,true);render()}},gs.map(x=>E("option",{value:x,selected:x===k},HN(x))));
+      body.append(E("label",{class:"ad-p",style:{display:"flex",gap:"8px",alignItems:"center"}},E("span",null,"Keeper"),keep));
+      const grid=E("div",{class:"ad-grid"},gs.map(x=>{const t=girlTile(x);if(x===k)t.append(E("span",{class:"ad-sworn"},E("span",null,"Keeper")));return t}));
+      if(gs.length>8){const f=E("input",{type:"search",class:"ad-filter",placeholder:"Filter "+gs.length+" girls","aria-label":"Filter the girls",
+        oninput:()=>{const q=f.value.trim().toLowerCase();[...grid.children].forEach((t,i)=>{t.style.display=!q||HN(gs[i]).toLowerCase().includes(q)?"":"none"})}});body.append(f)}
+      body.append(E("div",{class:"ad-h"},"Its girls"),grid,E("div",{class:"ad-acts"},E("button",{type:"button",class:"ad-act",onclick:()=>ENC.open("house:"+k)},"Full page")))}
     else if(v.k==="girl"){const h=v.h,b=bio(h),g=groupOf(h);title.textContent=HN(h);
+      {const st=houseStrip(h);if(st)body.append(st)}
       const por=E("img",{class:"ad-por",src:`assets/portraits/${h}.c.webp`,alt:HN(h)+"'s portrait",loading:"lazy"});
       por.addEventListener("error",()=>{const f=face(h,96);if(f)por.replaceWith(f);else por.remove()},{once:true});
       const card=E("div",{class:"ad-girl"},por,E("h3",null,HN(h)),b.fullName?E("div",{class:"fn"},b.fullName+(b.nickname?` · “${String(b.nickname).split(",")[0]}”`:"")):null,
@@ -272,7 +303,7 @@
       body.append(tabs,pane);
       if(tab==="people")people(pane,h,g);else shelf(pane,h,lib[tab],tab,v)}
     else if(v.k==="search"){title.textContent="Search";const q=v.q.toLowerCase();
-      const hits=(ACAD.HOUSES||[]).filter(h=>{const b=bio(h),g=groupOf(h);return [h,HN(h),b.fullName,b.nickname,g&&g.name].some(x=>String(x||"").toLowerCase().includes(q))}).slice(0,60);
+      const hits=(ACAD.HOUSES||[]).filter(h=>{const b=bio(h),g=groupOf(h);return [h,HN(h),b.fullName,b.nickname,g&&g.name,HOUSE(h)!==h?HSN(HOUSE(h))+" House":""].some(x=>String(x||"").toLowerCase().includes(q))}).slice(0,60);
       const gh=(ACAD.GROUPS||[]).filter(g=>g.name.toLowerCase().includes(q));
       if(gh.length)body.append(E("div",{class:"ad-h"},"Groups"),...gh.map(groupRow));
       body.append(E("div",{class:"ad-h"},hits.length?"Girls":"No girl matches"),...hits.map(girlRow))}

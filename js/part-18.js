@@ -600,7 +600,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its groups prize ambition, c
     /* the girls first: this is the way into every house */
     mainCol.append(E("h3",{class:"enc-h"},g.members.length?"Its Houses":"No Houses yet"),
       g.members.length?"":E("p",{class:"enc-note"},"The first girl to join leads it."),
-      E("div",{class:"enc-members"},g.members.map(h=>{const b=B(h),role=String((ACAD.GROUP_ROLE||{})[h]||"").split(".")[0];
+      E("div",{class:"enc-members"},ENC.houseTile&&ACAD.housesOf?ACAD.housesOf(g.id).map(hs=>ENC.houseTile(hs,{band:c.band,leader:g.leader})):g.members.map(h=>{const b=B(h),role=String((ACAD.GROUP_ROLE||{})[h]||"").split(".")[0];
         return E("a",{href:"#",class:"enc-member","data-house":h,style:{"--gc":c.band},onclick:ev=>{ev.preventDefault();ENC.go("house:"+h)}},
           h===g.leader?E("span",{class:"crown"},"Leader"):null,ENC.pixel(h,64),E("b",null,HN(h)),E("span",{class:"role"},role),E("span",{class:"who"},b.fullName||""))})));
     mainCol.append(E("h3",{class:"enc-h"},"Who they are"),E("p",{class:"enc-p enc-c"},rich(g.lore),tag("c")));
