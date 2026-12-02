@@ -418,7 +418,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     const P=gid=>APX[gid]||[cx+Math.cos(ang[gid])*R,cy+Math.sin(ang[gid])*R];
     function pairs(){const R2=REL();return (mode==="sg"?R2.SG:mode==="fm"?(R2.FAM||[]):R2.RV).map(p=>({a:p[0],b:p[1],ga:gOf(p[0]),gb:gOf(p[1]),ground:mode==="rv"?p[2]:null,rel:mode==="fm"?p[3]:null}))}
     function draw(){box.dataset.mode=mode;const ps=pairs();const by={};ps.forEach(p=>{const k=[p.ga,p.gb].sort().join("|");(by[k]=by[k]||[]).push(p)});
-      const svg=S("svg",{viewBox:`0 0 ${W} ${H}`,class:"gweb",role:"img","aria-label":(mode==="sg"?"Couples":mode==="fm"?"Family ties":"Rivalries")+" between the "+ACAD.CT.n("groups")+" groups"});
+      const svg=S("svg",{viewBox:`0 0 ${W} ${H}`,class:"gweb",role:"img","aria-label":(mode==="sg"?"Couples":mode==="fm"?"Family ties":"Rivalries")+" between the "+" groups"});
       svg.append(S("text",{x:W-8,y:16,"text-anchor":"end",class:"fl dawn"},"Order of Dawn"),S("text",{x:8,y:16,class:"fl dusk"},"Court of Dusk"));
       svg.append(S("line",{x1:cx,y1:26,x2:cx,y2:H-10,class:"divide"}));
       const g=S("g",null);
@@ -481,7 +481,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     const grid=E("div",{class:"enc-sgs"});
     const kindOf=p=>{if(gOf(p[0])===gOf(p[1]))return "in";const l=ACAD.factionLink(facOf(p[0]),facOf(p[1]));return l==="same"?"same":l};   /* v328: across or apart */
     const LAB={in:"Inside one group",same:"Between groups",across:"Across the line",apart:"Between factions that stand apart"};
-    const filt=E("div",{class:"enc-filter",role:"group","aria-label":"Show"},[["all","All "+ACAD.numWords(REL().SG.length)],["in","Inside one group"],["same","Between groups, same faction"],["across","Across the line"]].concat(REL().SG.some(p=>kindOf(p)==="apart")?[["apart","Between factions that stand apart"]]:[]).map(([v,t])=>E("button",{type:"button",class:"enc-chip","aria-pressed":v===m?"true":"false",onclick:ev=>{m=v;filt.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===ev.currentTarget?"true":"false"));draw()}},t)));
+    const filt=E("div",{class:"enc-filter",role:"group","aria-label":"Show"},[["all","All"],["in","Inside one group"],["same","Between groups, same faction"],["across","Across the line"]].concat(REL().SG.some(p=>kindOf(p)==="apart")?[["apart","Between factions that stand apart"]]:[]).map(([v,t])=>E("button",{type:"button",class:"enc-chip","aria-pressed":v===m?"true":"false",onclick:ev=>{m=v;filt.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===ev.currentTarget?"true":"false"));draw()}},t)));
     function draw(){grid.textContent="";REL().SG.filter(p=>m==="all"||kindOf(p)===m).forEach(p=>{const k=kindOf(p);
       grid.append(E("div",{class:"sgc "+k},E("div",{class:"pair"},ENC.pixel(p[0],32),ENC.pixel(p[1],32),E("div",null,E("b",null,lnk("circle:"+p[0],HN(p[0]))," and ",lnk("circle:"+p[1],HN(p[1]))),E("small",{class:"k"},LAB[k]+(ACAD.ROM?", "+ACAD.ROM.label(p[4]).toLowerCase()+"s":"")))),
         E("p",null,p[2]),p[3]&&p[3]!==p[2]?E("p",{class:"theirs"},p[3]):null))})}
@@ -502,7 +502,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     return E("div",null,
       E("p",{class:"enc-p enc-n"},"Above every girl stands a chain of grown-ups, and every one of them has opinions about her friends. ",lnk("staff:vael","Headmaster Cassius Vael")," keeps the Balance; ",lnk("staff:morrowgate","Dean Morrowgate")," and ",lnk("staff:vey","Dean Vey")," keep their factions and have been playing the same game of chess since 1966. ",tag("n")),
       E("div",{class:"enc-princ"},FORDER.map(gid=>{const p=P[gid],g=G(gid);if(!p||!g)return null;return E("a",{href:"#",style:{"--gc":vis(gid)},onclick:ev=>{ev.preventDefault();ENC.go("principal:"+gid)}},ENC.crest(gid,22),E("span",null,E("b",null,p.full),E("small",null,p.title.charAt(0).toUpperCase()+p.title.slice(1)+", "+g.name.replace(/^The /,"the "))))})),
-      E("p",{class:"enc-p enc-n"},"Every House has its own headmistress, who was once its Keeper, chose the Keeper who sits there now and keeps her House's rooms and secrets. Every House has a young man on its rolls too, named by its Keeper: her partner, and a student with a title, friends and rivals of his own. "+ACAD.CT.all()+" headmistresses are in ",lnk("academy","The Academy"),"; all "+ACAD.CT.all().toLowerCase()+" boys are in ",lnk("boyfriends","The Boys of the Houses"),". ",tag("n")))}
+      E("p",{class:"enc-p enc-n"},"Every House has its own headmistress, who was once its Keeper, chose the Keeper who sits there now and keeps her House's rooms and secrets. Every House has a young man on its rolls too, named by its Keeper: her partner, and a student with a title, friends and rivals of his own. Every headmistress is in ",lnk("academy","The Academy"),"; every boy is in ",lnk("boyfriends","The Boys of the Houses"),". ",tag("n")))}
 
   const CUSTOMS=[
     "Best friends share a table, a wardrobe and an alibi. At Graduation a girl's best friend carries her House banner across the courtyard behind her.",
@@ -517,7 +517,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     build:el=>{const art=E("article",{class:"enc-article wide"});
       const R2=REL();const nBF=new Set(Object.entries(R2.BF).flatMap(([a,l])=>(l||[]).map(b=>[a,b].sort().join("|")))).size;
       art.append(E("h1",{class:"enc-title"},"Characters and Relationships"),
-        E("p",{class:"enc-lead enc-c"},`${ACAD.CT.A("houses")} girls${ACAD.ROSTER.apart&&ACAD.ROSTER.apart().length?`, ${ACAD.numWords(ACAD.ROSTER.apart().length)} more who stand apart with ${ACAD.apartWords()},`:""} and nobody at Everspire is alone: ${nBF} best friendships, ${R2.SG.length} couples, ${R2.RV.length} rivalries, ${(R2.FAM||[]).length} family ties, a boyfriend for every girl and a headmistress for every House. This chapter draws them all in one place.`,tag("c")),
+        E("p",{class:"enc-lead enc-c"},`Nobody at Everspire is alone: best friends, couples, rivals, family, a boyfriend for every girl and a headmistress for every House. This chapter draws them all in one place.`,tag("c")),
         E("div",{class:"enc-toc",role:"navigation","aria-label":"On this page"},[["web","Her circle"],["who","Who's who"],["between","Between the groups"],["bf","Best friends"],["sg","Couples"],["fm","Family"],["rv","Rivals"],["champ","Champions"],["grown","The grown-ups"],["customs","Customs"],["yours","Your girl"]].map(([id,t])=>E("a",{href:"#",onclick:ev=>{ev.preventDefault();const x=art.querySelector("#cast-"+id);if(x)x.scrollIntoView({behavior:"smooth",block:"start"})}},t))));
       const H=(id,t)=>E("h3",{class:"enc-h",id:"cast-"+id},t);
       const web=circleWidget();
@@ -531,14 +531,14 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
       const most=(()=>{const c={};R2.RV.forEach(p=>{c[p[0]]=(c[p[0]]||0)+1;c[p[1]]=(c[p[1]]||0)+1});const mx=Math.max(...Object.values(c));return [mx,Object.keys(c).filter(k=>c[k]===mx)]})();
       art.append(H("fm","Family"),E("p",{class:"enc-p enc-c"},"Sisters, twins and cousins, all by blood: every Synth girl is a sister of the other nineteen, and so is every Void girl, the Clockwork and the Vigil were made in the same Vault and the same dark hours, and the Houses have sisters of their own, some of them in other groups. Choose anyone to walk to her circle. ",tag("c")),familyTies());
       art.append(H("rv","Rivals"),
-        E("p",{class:"enc-p enc-c"},`Five great rivalries set group against group inside the Academy, one older than all of them sets the Synth against the Void, and ${R2.RV.length} personal ones set girl against girl, each fought on one of the Nine Grounds. Every girl has at least one rival; `,andEls(most[1].map(h=>lnk("circle:"+h,HN(h)))),` ${most[1].length>1?"have":"has"} ${most[0]}. Every rivalry, by the ground it is fought on, is in `,lnk("conflicts","Conflicts and Stories"),". ",tag("c")),
+        E("p",{class:"enc-p enc-c"},`Great rivalries set group against group inside the Academy, one older than all of them sets the Synth against the Void, and personal ones set girl against girl, each fought on one of the Nine Grounds. Every girl has at least one rival; `,andEls(most[1].map(h=>lnk("circle:"+h,HN(h)))),` ${most[1].length>1?"have":"has"} ${most[0]}. Every rivalry, by the ground it is fought on, is in `,lnk("conflicts","Conflicts and Stories"),". ",tag("c")),
         E("h4",{class:"enc-h4"},"Rivals by day"),E("p",{class:"enc-note"},"The pairs who are each other's rival and each other's secret."),rivalsByDay());
       art.append(H("champ","Champions of the sleeping groups"),
-        E("p",{class:"enc-p enc-n"},"Twenty of the "+ACAD.CT.b("houses")+" have sworn to carry a sleeping group's banner beside their own if it ever wakes. A girl who wakes a House in one of these groups will find a champion already waiting for her. ",lnk("roll","The Roll")," has the rest. ",tag("n")),champions());
+        E("p",{class:"enc-p enc-n"},"Some of the girls have sworn to carry a sleeping group's banner beside their own if it ever wakes. A girl who wakes a House in one of these groups will find a champion already waiting for her. ",lnk("roll","The Roll")," has the rest. ",tag("n")),champions());
       art.append(H("grown","The grown-ups"),grownUps());
       art.append(H("customs","Customs of the heart"),E("ul",{class:"enc-list enc-n"},CUSTOMS.map(c=>E("li",null,rich(c))),E("li",{class:"enc-list-tag"},tag("n"))));
       art.append(H("yours","Your girl in the web"),
-        E("p",{class:"enc-p enc-n"},"The "+ACAD.CT.b("houses")+"'s pairs are canon, and so are the Synth's and the Void's, and none of them is broken to make room. Your girl comes into the web the way new girls always have: as a second best friend, a new rival, the third person who knows a secret, or the reason a secret pair stops being secret. A ward inherits her Keeper's rival whether she likes it or not; a guest is courted by everyone. ",lnk("oc","Original Characters")," shows how she arrives. ",tag("n")));
+        E("p",{class:"enc-p enc-n"},"The Houses' pairs are canon, and so are the Synth's and the Void's, and none of them is broken to make room. Your girl comes into the web the way new girls always have: as a second best friend, a new rival, the third person who knows a secret, or the reason a secret pair stops being secret. A ward inherits her Keeper's rival whether she likes it or not; a guest is courted by everyone. ",lnk("oc","Original Characters")," shows how she arrives. ",tag("n")));
       el.append(art);
       if(ENC._circleNext){web.show(ENC._circleNext);ENC._circleNext=null}}});
   ENC.resolvers=ENC.resolvers||[];
@@ -555,9 +555,9 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
   /* v251: customs of the heart as the canon changes layer has them */
   if(ACAD.loreInto)ACAD.loreInto("cast.customs",CUSTOMS);
   const LEDGER=[
-    ["c",ACAD.CT.fill("The {{b:houses}} girls, their Houses, names, biographies and looks"),"groups"],
-    ["c",ACAD.CT.fill("{{N:groups}} groups of {{n:groupsize}}")+": leaders, mottos, hangouts, crests and colors","groups"],
-    ["c","The five great rivalries and the Nine Grounds","conflicts"],
+    ["c","The girls, their Houses, names, biographies and looks","groups"],
+    ["c","The groups: leaders, mottos, hangouts, crests and colors","groups"],
+    ["c","The great rivalries and the Nine Grounds","conflicts"],
     ["c","Every girl's best friends, girlfriend and rivals","cast"],
     ["n","A young man on every House's rolls, with a title, a story and a page of his own","boyfriends"],
     ["c","A headmistress for every House, each once its Keeper and each with a page of her own, and the ten principals with their titles","academy"],
@@ -579,13 +579,13 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     ["o","Which sleeping House wakes next, and for whom","roll"]];
   const RULESFIX=[
     "Each House has one Keeper, called by its name. Wards take a second chair and keep their own names: Tamsin of Fox.",
-    "{{N:groups}} groups of {{n:groupsize}}, {{n:faction}} in each faction. Every great rivalry crosses the line between Dawn and Dusk.",
+    "Every group belongs to a faction. Every great rivalry crosses the line between Dawn and Dusk.",
     "Officially, nothing at Everspire is magic. Unofficially, the Academy neither confirms nor denies anything.",
     "The Academy is old and regal: candlelight, bells, banners, oaths. Modern life belongs to the girls' own days and scenes, not to the Academy's lore.",
     "Canon pairs stay paired. New girls join the web; they never break it."];
   const TIMELINE=[["About 1,000 years ago","The Year of the First Bell: the Founding"],["The first century","The first four Houses take the head table"],["About 500 years ago","The second chair"],["About 400 years ago","The Coil begins its ledger"],
     ["About 350 years ago","The Night Walk: Dawn and Dusk divide"],["The fifty years after","The Long Quarrel"],["1726","The Accord of the Single Bell; Cassius Vael appears"],["Late 19th century","Lecture halls: the Academy becomes a university too"],
-    ["About a century ago","The aquarium wing is sealed"],["1966","The deans' chess game begins"],["1975","Morrowgate and Vey become deans"],["1996","Edmund Kingsley becomes the Sovereign"],["1998","The card game"],["2021","The Great Waking begins"],["2026","The Year of the Hundred"]];
+    ["About a century ago","The aquarium wing is sealed"],["1966","The deans' chess game begins"],["1975","Morrowgate and Vey become deans"],["1996","Edmund Kingsley becomes the Sovereign"],["1998","The card game"],["2021","The Great Waking begins"],["2026","The Year of Open Doors"]];
   const GLOSS=[
     ["Accord, the","The peace of 1726 between Dawn and Dusk: Dawn keeps the light, Dusk keeps the rest, and the Headmaster keeps them both.","history"],
     ["Balance, the","What the Headmaster keeps: neither faction may rule the Academy.","staff:vael"],
@@ -599,7 +599,7 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     ["Everhythe","The town below the crag, where candidates lodge and families come up from on visiting days.","place:town"],
     ["Everlake","The cold, clear lake below the castle; it freezes for First Ice.","place:everlake"],
     ["Founders' Night","Late autumn's candlelit feast, at which the sleeping Houses' headmistresses are named.","culture"],
-    ["Great Waking, the","The five years in which fifty-six sleeping Houses woke, ending in the Year of the Hundred; and the autumn night of 2026 when ten lost groups woke whole.","history"],
+    ["Great Waking, the","The years in which the sleeping Houses began to wake again; and the autumn night of 2026 when ten lost groups woke whole.","history"],
     ["Guest","A girl no House has chosen yet, or a visiting scholar, lodging in the Sunward or Duskward Wing.","oc"],
     ["Headmistress","The woman who keeps a House, chooses its Keeper and may set a second chair.","academy"],
     ["Keeper","The first student a House's headmistress chose, called by the House's name.","world"],
@@ -609,17 +609,17 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
     ["Nine Grounds","The places where rivals settle things: the great hall, the race, the forest, the bake-off, the chess match, the rooftops, the ice, the catwalk and the storm.","culture"],
     ["Order of Dawn","The eastern faction: the Legends, the Pride, the Frost, the Grove and the Plumes.","faction:dawn"],
     ["Principal","The older man who runs a group's faculty, known by his title: the Sovereign, the Grey, the Alchemist.","academy"],
-    ["Roll of Sleeping Houses","The list in the library vault of every House that has fallen quiet; two hundred names are legible.","roll"],
+    ["Roll of Sleeping Houses","The list in the library vault of every House that has fallen quiet, and is still waiting to wake.","roll"],
     ["Second banner","A second group's colors carried beside a girl's own, for a living group or a sleeping one.","oc"],
     ["Second chair","The seat a headmistress sets for a ward beside her Keeper.","world"],
     ["Sigil","A sleeping House's woven mark, which gives way to its beast when a girl wakes it.","roll"],
     ["Sleeping House","A House with no student: its door locked, its banner furled, its headmistress's name still read aloud.","roll"],
     ["Spire, the","The impossible tower at the heart of the castle. Nobody has reached the top.","place:spire"],
-    ["Spire Cup","The year-long contest between the {{n:groups}} groups, won on the Nine Grounds.","culture"],
+    ["Spire Cup","The year-long contest between the groups, won on the Nine Grounds.","culture"],
     ["Sunward and Duskward Wings","The faction wings, east and west, built during the Long Quarrel; guests lodge in them.","place:sunward"],
     ["Unsworn","A lost group that never chose Dawn or Dusk.","roll"],
     ["Ward","A girl who takes a House's second chair: Tamsin of Fox, Mira of Serpent.","world"],
-    ["Year of the Hundred","2026: for the first time, every House on the rolls has a student.","history"]];
+    ["Year of Open Doors","2026: for the first time, every House on the rolls has a student.","history"]];
   /* v251: the rules every story keeps and the glossary, as the canon changes layer has them */
   if(ACAD.loreInto){ACAD.loreInto("ref.rules",RULESFIX);ACAD.loreInto("ref.gloss",GLOSS)}
   ENC.LORE_DATA=Object.assign(ENC.LORE_DATA||{},{"cast.customs":()=>CUSTOMS,"ref.rules":()=>RULESFIX,"ref.gloss":()=>GLOSS});
@@ -654,14 +654,14 @@ if(typeof ENC!=="undefined"){ENC.lostCrestURL16=ENC.lostCrestURL;ENC.sigilURL16=
         E("p",{class:"enc-note"},"New lore can't change canon. One student per House, every girl's relationships and the rules below stay as they are; your girl joins them."));
       const M=ENC.MYST||[];
       art.append(H("rules","Rules every story keeps"),E("ol",{class:"enc-rules"},RULESFIX.map(r=>E("li",null,E("span",{style:{color:"var(--e-ink)"}},rich(r))))),
-        E("p",{class:"enc-note"},"These "+ACAD.numWords(RULESFIX.length)+" hold the Academy together."));
+        E("p",{class:"enc-note"},"These hold the Academy together."));
       if(M.length)art.append(H("open","Open questions"),E("dl",{class:"enc-facts"},M.map(([q,a,ls])=>[E("dt",null,q,OPENT()),E("dd",null,a," ",(ls||[]).map(id=>{const p=ENC.resolve&&ENC.resolve(id);return p?[" ",lnk(id,p.short||p.title)]:null}))])));
       art.append(H("time","Timeline at a glance"),E("ol",{class:"enc-tl"},(ACAD.canon&&ACAD.canon.historyEdited&&ACAD.canon.historyEdited()?(ENC.HISTORY||[]).flatMap(e=>e.items.map(i=>[i.when,i.title])):TIMELINE).map(([d,t])=>E("li",null,E("b",null,d),E("span",null,t)))),E("p",{class:"enc-note"},"Dates before the Accord are the Academy's own reckoning. The whole story is in ",lnk("history","Historical Foundations"),"."));
       /* the numbers, counted live */
       const R2=REL(),L=ENC.ROLL||[];let awake=0;try{L.forEach(g=>g.houses.forEach(h=>{if(ENC.isAwake&&ENC.isAwake(h.id))awake++}))}catch(e){}
       let looks=0;try{const I=ENC.index?ENC.index():null;if(I&&I.griffin)looks=I.griffin.looks.length}catch(e){}
       const RO=ACAD.ROSTER,apG=(ACAD.GROUPS||[]).filter(g=>g.apart),Tp=x=>typeof tplById==="function"&&tplById(x);
-      const nums=[["Houses on the rolls",String(RO.academy().length)],["Groups",ACAD.CT.d("groups")+", "+ACAD.CT.n("faction")+" in each faction"],["Factions",String((ENC.FACTIONS||[]).filter(f=>!f.apart).length)],
+      const nums=[["Houses on the rolls",String(RO.academy().length)],["Groups",ACAD.CT.d("groups")],["Factions",String((ENC.FACTIONS||[]).filter(f=>!f.apart).length)],
         apG.length?["Apart from the factions",ACAD.apartWords().replace(/^the /,"The ")+", "+RO.apart().length+" girls"]:null,["Sleeping Houses on the Roll",String(L.filter(g=>!(ACAD.wokenGroup&&ACAD.wokenGroup(g.id))).reduce((n,g)=>n+g.houses.filter(h=>!(ACAD.HOUSES||[]).includes(h.id)).length,0))],["Lost groups",`${L.length}: ${L.filter(g=>g.faction==="dawn").length} sworn to Dawn, ${L.filter(g=>g.faction==="dusk").length} to Dusk, ${L.filter(g=>g.faction!=="dawn"&&g.faction!=="dusk").length} Unsworn`],
         ["Best friendships",String(new Set(Object.entries(R2.BF).flatMap(([a,l])=>(l||[]).map(b=>[a,b].sort().join("|")))).size)],["Couples",R2.SG.length+" ("+R2.SG.filter(p=>ACAD.ROM&&ACAD.ROM.isSecret(p[4])).length+" secret)"],["Rivalries",String(R2.RV.length)],
         ["Champions of sleeping groups",String(Object.keys(ENC.CHAMP||{}).length)],["Sleeping Houses with a second banner",String(Object.keys(ENC.ALSO_ID||{}).length)],["Headmistresses",RO.girls().filter(h=>Tp(h+"head")).length+", one for each House"],["Principals",String(Object.keys(ACAD.PRINCIPALS||{}).length)],["Boys of the Houses",String(RO.girls().filter(h=>Tp(h+"man")).length)],

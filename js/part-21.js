@@ -30,7 +30,7 @@
       if(box&&(!s.sec||s.sec==="all")){
         const card=h("div",{class:"sp-row sp-encrow",role:"listitem"},h("button",{type:"button",class:"sp-main sp-set",onclick:openEnc},
           h("span",{class:"sp-txt"},h("b",{text:q?`Search the Academy Encyclopedia for “${q}”`:"The Academy has moved to the Academy Encyclopedia"}),
-            h("small",{class:"sp-sub",text:q?ACAD.CT.fill("Its {{b:houses}} girls, their groups, looks, scenes and boyfriends."):(()=>{const R=ACAD.ROSTER,w=ACAD.numWords||String;return R?`${w(R.count())[0].toUpperCase()+w(R.count()).slice(1)} girls in ${w(R.groupCount())} groups, every look and scene, the boys of the Houses, the faculty and the Scene Archive.`:ACAD.CT.fill("{{A:houses}} girls in {{n:groups}} groups, every look and scene, the boyfriends, the faculty and the Scene Archive.")})()}))));
+            h("small",{class:"sp-sub",text:q?"Its girls, their groups, looks, scenes and boyfriends.":(()=>{const R=ACAD.ROSTER,w=ACAD.numWords||String;return R?`Every girl and group, every look and scene, the boys of the Houses, the faculty and the Scene Archive.`:("Every girl and group, every look and scene, the boyfriends, the faculty and the Scene Archive.")})()}))));
         if(q)card.querySelector("button").onclick=()=>ENC.search(q);
         const blank=box.querySelector(".sp-row");
         if(!q&&blank&&blank.querySelector(".blank"))blank.after(card);else box.append(card)}

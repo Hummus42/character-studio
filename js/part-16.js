@@ -632,7 +632,7 @@ pride:{full:"Augustin Leone",title:"the Old Lion",pal:{primary:"silver blond",se
   d:{top:["{c} linen shirt with rolled sleeves","@third"],bottom:["{c} chinos","@secondary"],legwear:["leather sandals","@extra"],neckAccessory:["{c} lion-head medallion","@accent"]},
   blurb:"The Pride's principal: a big, proud old lion of a man with a swept-back silver-blond mane, a thick beard, amber eyes and a faded scar, in a chocolate suede longcoat with a fur collar and a gold lion medallion.",
   bio:{nickname:"The Old Lion",age:"61",birthplace:"A vineyard estate in the hills above the sea",languages:"English, Italian, Swahili",height:"190 cm (6′3″)",
-    summary:"Loud, warm and protective, he treats the Pride's nine girls like a lion treats his pride: he lets them squabble, and he roars at anyone else who tries it.",
+    summary:"Loud, warm and protective, he treats the Pride's girls like a lion treats his pride: he lets them squabble, and he roars at anyone else who tries it.",
     traits:"Proud, generous, hot-tempered, sentimental",strengths:"Fearless; makes everyone feel like family",flaws:"Holds a grudge against the Pack's principal over a card game from 1998",
     likes:"Long lunches, red wine, safari stories, a good argument",dislikes:"Cold food, quiet rooms, Rourke Hale",hobbies:"Wildlife photography, cooking for forty, napping in the sun",
     habits:"Naps in a patch of sunlight every afternoon and denies it",catchphrase:"\"The pride eats together.\"",
