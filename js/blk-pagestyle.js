@@ -18,7 +18,7 @@
     card:"#ffffff",cardAlpha:100,border:"#e4e6f0",bw:1,bs:"solid",radius:12,shadow:"none",glow:"#7fd4ff",blur:0,sheen:false,
     fBody:"",fHead:"",fScale:100,hCase:"none",hItalic:false,tShadow:"none",letter:0,
     btn:"default",banner:"house",bannerImg:"",bannerUrl:"",bannerC1:"#3a4a8a",bannerC2:"#a7b8ff",bannerInk:"#ffffff",
-    font:"",css:""};
+    font:"",css:"",panel:false};
   const PRESETS={
     "Frutiger Aero":{bgType:"gradient",bgG1:"#e9fbff",bgG2:"#7fd3f7",bgG3:"#2f9be0",bgAngle:175,overlay:"bubbles",overlayColor:"#ffffff",overlayOpacity:55,
       text:"#0b3954",muted:"#2f6a86",heading:"#05557a",accent:"#16b6c9",link:"#0a72b5",card:"#ffffff",cardAlpha:58,border:"#ffffff",bw:1,bs:"solid",radius:18,
@@ -57,7 +57,7 @@
   const GF={"Nunito":"400;700","Quicksand":"400;700","Comfortaa":"400;700","Baloo 2":"400;700","Poppins":"400;700","Inter":"400;700","Fredoka":"400;700",
     "Lora":"400;700","EB Garamond":"400;700","Playfair Display":"400;700","Cinzel":"400;700","Cormorant Garamond":"400;700","Libre Baskerville":"400;700",
     "UnifrakturCook":"700","Pacifico":"","Great Vibes":"","Dancing Script":"400;700","Caveat":"400;700","Lobster":"","Shadows Into Light":"","Special Elite":"",
-    "Orbitron":"400;700","Rajdhani":"400;700","Audiowide":"","Righteous":"","Bungee":"","Monoton":"","Press Start 2P":"","VT323":"","Silkscreen":"400;700"};
+    "Orbitron":"400;700","Yellowtail":"","Graduate":"","Bebas Neue":"","Oswald":"400;700","Alfa Slab One":"","Josefin Sans":"400;700","Amatic SC":"400;700","Kaushan Script":"","Varela Round":"","Teko":"400;700","Rajdhani":"400;700","Audiowide":"","Righteous":"","Bungee":"","Monoton":"","Press Start 2P":"","VT323":"","Silkscreen":"400;700"};
   const fontStack=(n,g)=>!n?"":n==="(uploaded)"?`'PS-${g}',sans-serif`:SYS[n]||`'${n}',sans-serif`;
   const loaded=new Set();
   const loadFont=n=>{if(!n||SYS[n]||n==="(uploaded)"||!(n in GF)||loaded.has(n))return;loaded.add(n);
@@ -98,6 +98,11 @@
     stars:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='${c}'><circle cx='12' cy='20' r='1.4'/><circle cx='90' cy='14' r='1'/><circle cx='60' cy='70' r='1.8'/><circle cx='120' cy='96' r='1.2'/><circle cx='30' cy='120' r='1'/></g></svg>`),"140px 140px"],
     waves:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><path d='M0 20q15-14 30 0t30 0 30 0 30 0' fill='none' stroke='${c}' stroke-width='2.2'/><path d='M0 36q15-10 30 0t30 0 30 0 30 0' fill='none' stroke='${c}' stroke-width='1.2' opacity='.6'/></svg>`),"120px 40px"],
     laurels:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='${c}'><path d='M60 30c-8 4-12 14-10 26 4-8 8-14 10-26z'/><path d='M60 30c8 4 12 14 10 26-4-8-8-14-10-26z'/><path d='M44 44c-6 2-9 8-8 15 3-5 6-9 8-15z'/><path d='M76 44c6 2 9 8 8 15-3-5-6-9-8-15z'/><circle cx='60' cy='26' r='2.4'/><path d='M8 100l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z'/><path d='M100 92l2 4 4 .6-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4-.6z'/></g></svg>`),"120px 120px"],
+    stitches:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='none' stroke='${c}' stroke-width='2'><path d='M20 0q30 70 0 140'/><path d='M120 0q-30 70 0 140'/></g><g stroke='${c}' stroke-width='2'>${[12,30,48,66,84,102,120].map(y=>`<path d='M${23+Math.sin(y/22)*6} ${y}l9 -4M${23+Math.sin(y/22)*6} ${y}l9 4'/><path d='M${117-Math.sin(y/22)*6} ${y}l-9 -4M${117-Math.sin(y/22)*6} ${y}l-9 4'/>`).join("")}</g></svg>`),"140px 140px"],
+    brick:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><path d='M0 .5H60M0 15.5H60M15 .5V15.5M45 15.5V30' stroke='${c}' stroke-width='1.4' fill='none'/></svg>`),"60px 30px"],
+    feathers:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='none' stroke='${c}' stroke-width='1.4'><path d='M30 120C40 80 60 50 92 30C80 64 62 96 30 120Z'/><path d='M30 120L80 44'/><path d='M120 150c6-24 18-42 36-54-6 22-18 40-36 54z'/><path d='M120 150l30-46'/></g></svg>`),"160px 160px"],
+    shell:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='52' height='90'><path d='M26 0l26 15v30l-26 15-26-15V15zM26 60l26 15v30M26 60l-26 15v30' fill='none' stroke='${c}' stroke-width='1.6'/></svg>`),"52px 90px"],
+    paws:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='${c}'><g transform='translate(22 30) rotate(-18)'><ellipse cx='0' cy='8' rx='8' ry='7'/><circle cx='-9' cy='-4' r='3.4'/><circle cx='-3' cy='-9' r='3.4'/><circle cx='4' cy='-9' r='3.4'/><circle cx='10' cy='-4' r='3.4'/></g><g transform='translate(84 88) rotate(14)'><ellipse cx='0' cy='8' rx='8' ry='7'/><circle cx='-9' cy='-4' r='3.4'/><circle cx='-3' cy='-9' r='3.4'/><circle cx='4' cy='-9' r='3.4'/><circle cx='10' cy='-4' r='3.4'/></g></g></svg>`),"120px 120px"],
     grain:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)' fill='${c}'/></svg>`),"160px 160px"]};
   const SHADOW={none:"none",soft:"0 6px 22px rgba(20,30,60,.14)",lifted:"0 14px 34px rgba(0,0,0,.35)",hard:"5px 5px 0 rgba(0,0,0,.55)",
     inset:"inset 0 2px 8px rgba(0,0,0,.25)",glow:g=>`0 0 0 1px ${hexA(g,60)},0 0 18px ${hexA(g,55)}`};
@@ -140,11 +145,17 @@
   #encDlg .ps-on .enc-banner :is(h1,.motto,.kind){color:inherit}
   #encDlg .ps-on :is(.enc-p,.enc-lead,.enc-note,dd,li,.enc-facts){color:var(--e-ink)}
   #encDlg .ps-on :is(.enc-note,dt,.enc-crumbs){color:var(--e-muted)}
-  #encDlg .ps-on a,#encDlg .ps-on .enc-crumbs a{color:var(--ps-link)}
+  #encDlg .ps-on a,#encDlg .ps-on .enc-crumbs a,#encDlg .ps-on .enc-link{color:var(--ps-link)!important;text-decoration-color:color-mix(in srgb,var(--ps-link) 40%,transparent)!important}
+  #encDlg .ps-on .enc-banner a{color:inherit!important}
   #encDlg .ps-on[data-psbody] :is(.enc-lead,.enc-p,.enc-note,.enc-quote,dd,dt,li,.enc-member span,.hs-sub){font-family:var(--ps-body)}
   #encDlg .ps-on .enc-banner .pill{color:inherit}
   #encDlg .ps-on :is(.enc-card,.enc-member,.enc-quote,.enc-afterdark,.enc-shelf,.enc-setcard,.hs-tab[aria-selected="true"]){background-color:var(--e-card);background-image:var(--ps-sheen);
     border:var(--ps-bw) var(--ps-bs) var(--e-vellum2);border-radius:var(--ps-radius);box-shadow:var(--ps-shadow);-webkit-backdrop-filter:blur(var(--ps-blur));backdrop-filter:blur(var(--ps-blur))}
+  #encDlg .ps-on[data-pspanel] :is(.enc-cols>div:first-child,.hs-bar){background-color:var(--e-card);background-image:var(--ps-sheen);border:var(--ps-bw) var(--ps-bs) var(--e-vellum2);
+    border-radius:var(--ps-radius);box-shadow:var(--ps-shadow);-webkit-backdrop-filter:blur(var(--ps-blur));backdrop-filter:blur(var(--ps-blur))}
+  #encDlg .ps-on[data-pspanel] .enc-cols>div:first-child{padding:6px 26px 26px;align-self:start}
+  #encDlg .ps-on[data-pspanel] .hs-bar{margin:14px 40px 0;padding:12px 18px 0}
+  @media (max-width:860px){#encDlg .ps-on[data-pspanel] .hs-bar{margin:12px 16px 0}#encDlg .ps-on[data-pspanel] .enc-cols>div:first-child{padding:4px 14px 18px}}
   #encDlg .ps-on .hs-tab[aria-selected="true"]{border-bottom:none;border-radius:var(--ps-radius) var(--ps-radius) 0 0;box-shadow:none}
   #encDlg .ps-on .enc-side .enc-card img{border-radius:max(0px,calc(var(--ps-radius) - 6px))!important}
   #encDlg .ps-on .enc-banner[data-psb]{background:var(--ps-banner)!important;color:var(--ps-bink)!important}
@@ -184,7 +195,7 @@
   let cur=null;   /* {main,body,girl,mo} */
   function clear(){if(!cur)return;const m=cur.main;if(cur.mo)cur.mo.disconnect();m.classList.remove("ps-on");
     ["background-image","background-size","background-repeat","background-position","background-color"].forEach(p=>m.style.removeProperty(p));
-    [...m.style].filter(p=>p.startsWith("--")).forEach(p=>m.style.removeProperty(p));delete m.dataset.ps;delete m.dataset.psbtn;delete m.dataset.psbanner;delete m.dataset.psbody;cur=null}
+    [...m.style].filter(p=>p.startsWith("--")).forEach(p=>m.style.removeProperty(p));delete m.dataset.ps;delete m.dataset.psbtn;delete m.dataset.psbanner;delete m.dataset.psbody;delete m.dataset.pspanel;cur=null}
   async function apply(body,g,st){
     const main=body.parentElement;if(!main)return;
     if(cur&&cur.main!==main)clear();
@@ -196,7 +207,7 @@
     const v=await cssVars(g,st);
     if(!main.contains(body))return;   /* she left the page while the pictures loaded */
     Object.entries(v).forEach(([k,x])=>main.style.setProperty(k,x));
-    main.classList.add("ps-on");main.dataset.ps=g;main.dataset.psbtn=st.btn;main.dataset.psbanner=st.banner;if(st.fBody)main.dataset.psbody="1";else delete main.dataset.psbody;
+    main.classList.add("ps-on");main.dataset.ps=g;main.dataset.psbtn=st.btn;main.dataset.psbanner=st.banner;if(st.fBody)main.dataset.psbody="1";else delete main.dataset.psbody;if(st.panel)main.dataset.pspanel="1";else delete main.dataset.pspanel;
     const bn=body.querySelector(".enc-banner");if(bn){if(v["--ps-banner"]&&st.banner!=="house")bn.dataset.psb="1";else delete bn.dataset.psb}
     body.querySelectorAll(".ps-css").forEach(x=>x.remove());
     if(st.css&&st.css.trim())body.append(E("style",{class:"ps-css"},`@scope (#encDlg .ps-on[data-ps="${g}"]) {\n${st.css.replace(/<\/style/gi,"")}\n}`));
@@ -234,8 +245,11 @@
     let st=Object.assign({},DEF,get(g)||{});delete st.canon;
     const status=E("p",{class:"ps-hint"});
     const stat=()=>{const s0=source(g);status.style.color=s0==="local"?"#f0d283":"#9fd8a8";
-      status.textContent=s0==="local"?"Your changes are saved in this browser and are not canon yet. Use Send to canon below, or ask Claude to make them canon."
-        :s0==="canon"?"This is her canon style: everyone sees it.":"She has no page style yet."};
+      /* the owner's word is canon (she asks Claude, or sends the file); a user's style becomes canon by review */
+      const owner=ACAD.canon&&ACAD.canon.edition==="admin";
+      status.textContent=s0==="local"?(owner?"Saved in this browser. To make it live for everyone, tell Claude, or use Send to canon below."
+          :"Your style is saved in this browser. It becomes canon, for everyone, when your girl is submitted for review and approved.")
+        :s0==="canon"?"Canon: everyone sees this style.":"She has no page style yet."};
     let t=0;const live=()=>{if(!put(g,st))note.textContent="This browser's storage is full: the style could not be saved.";stat();
       clearTimeout(t);t=setTimeout(()=>{const b=dlg.querySelector(".enc-body");if(b)apply(b,g,st).catch(e=>console.warn(e))},120)};
     const set=(k,val)=>{st[k]=val;st.preset="";live()};
@@ -275,11 +289,11 @@
           sel("bgFit","Picture fit",[["cover","Fill the page"],["contain","Whole picture"],["tile","Tile it"]]),
           sel("bgPos","Picture anchor",[["center","Centre"],["top","Top"],["bottom","Bottom"],["left","Left"],["right","Right"]]),
           range("bgImgOpacity","Picture strength",0,100,1,"%"),range("bgImgBlur","Picture blur",0,30,1,"px"),
-          sel("overlay","Pattern",[["none","None"],["bubbles","Bubbles"],["waves","Waves"],["laurels","Laurels"],["sparkles","Sparkles"],["stars","Stars"],["hearts","Hearts"],["dots","Dots"],["grid","Grid"],["stripes","Stripes"],["scanlines","Scanlines"],["grain","Paper grain"]]),
+          sel("overlay","Pattern",[["none","None"],["bubbles","Bubbles"],["waves","Waves"],["laurels","Laurels"],["feathers","Feathers"],["stitches","Baseball stitches"],["brick","Brick"],["shell","Shell"],["paws","Paw prints"],["sparkles","Sparkles"],["stars","Stars"],["hearts","Hearts"],["dots","Dots"],["grid","Grid"],["stripes","Stripes"],["scanlines","Scanlines"],["grain","Paper grain"]]),
           color("overlayColor","Pattern colour"),range("overlayOpacity","Pattern strength",0,100,1,"%")),
         E("details",null,E("summary",null,"Colours"),color("text","Text"),color("muted","Quiet text"),color("heading","Headings"),color("link","Links"),color("accent","Accent")),
         E("details",null,E("summary",null,"Cards and borders"),color("card","Card colour"),range("cardAlpha","Card opacity",0,100,1,"%"),range("blur","Frosted glass",0,30,1,"px"),
-          chk("sheen","Glossy sheen"),color("border","Border colour"),range("bw","Border width",0,10,1,"px"),
+          chk("sheen","Glossy sheen"),chk("panel","Card behind the main text"),color("border","Border colour"),range("bw","Border width",0,10,1,"px"),
           sel("bs","Border style",[["solid","Solid"],["dashed","Dashed"],["dotted","Dotted"],["double","Double"],["groove","Groove"],["ridge","Ridge"],["inset","Inset"],["outset","Outset"],["none","None"]]),
           range("radius","Corner rounding",0,40,1,"px"),sel("shadow","Shadow",[["none","None"],["soft","Soft"],["lifted","Lifted"],["hard","Hard offset"],["inset","Pressed in"],["glow","Glow"]]),color("glow","Glow colour")),
         E("details",null,E("summary",null,"Text and fonts"),sel("fHead","Heading font",fonts),sel("fBody","Body font",fonts),

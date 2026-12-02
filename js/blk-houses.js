@@ -76,7 +76,7 @@
     if(ENC.pageStyle)acts.append(E("button",{type:"button",class:"hs-btn",onclick:()=>ENC.pageStyle.edit(h)},"Style her page"));
     const top=E("div",{class:"hs-top"},
       E("div",{class:"hs-name"},ACAD.pixelImg?ACAD.pixelImg(house,28):null,HSN(house)+" House"),
-      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k))+(ACAD.keeperLocal(house)?" (this browser; not canon yet)":""):"She is its Keeper; her House can hold more girls."),acts);
+      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k))+(ACAD.keeperLocal(house)?(ED()==="admin"?" (this browser; tell Claude to make it live)":" (your pick; canon after review)"):""):"She is its Keeper; her House can hold more girls."),acts);
     const bar=E("div",{class:"hs-bar","data-house":house,"data-girl":h},top);
     if(n>1){const tabs=E("div",{class:"hs-tabs",role:"tablist","aria-label":"The girls of "+HSN(house)+" House"},all.map(x=>tab(x,h,house)));
       /* a House with many girls gets a finder: type a name, jump to her */
