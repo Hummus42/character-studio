@@ -182,9 +182,11 @@ if(typeof SV249!=="undefined")SV249.groups.forEach(g=>{if(!ACAD_GROUPS.some(x=>x
       return HN(o)+(across?` (across enemy lines: ${gname(og)}'s ${(ROLE[o]||"").split(".")[0].replace(/^The /,"").replace(/,.*$/,"").toLowerCase()})`:"")});
     b.bestFriends=BF_OUT[h]||bf.join("; ");
     /* friends: every groupmate, then up to two from outside she already had */
-    const mates=g.members.filter(x=>x!==h&&!(BF[h]||[]).includes(x));
+    /* 2026-12 (3.50): a Vintage girl (the first portrait of a girl, kept in her House) is no one's groupmate or friend */
+    const VIN=ACAD.isVintage=ACAD.isVintage||(x=>{try{const a=((ACAD.canon.view().add||{}).girls||{})[x];return !!(a&&a.vintage)}catch(e){return false}});
+    const mates=g.members.filter(x=>x!==h&&!(BF[h]||[]).includes(x)&&!VIN(x));
     const known=(String(b.friends||"").split(/[,;]| and /).map(s=>s.replace(/\(.*?\)/g,"").replace(/^\s*(and|her pack:|plus)\s*/i,"").trim()).filter(Boolean));
-    const outside=[];ACAD.HOUSES.forEach(x=>{if(x===h||g.members.includes(x)||outside.length>=2||(BF[h]||[]).includes(x)||(SGLIST[h]||[]).includes(x))return;if(known.some(k=>k===HN(x)))outside.push(x)});
+    const outside=[];ACAD.HOUSES.forEach(x=>{if(x===h||VIN(x)||g.members.includes(x)||outside.length>=2||(BF[h]||[]).includes(x)||(SGLIST[h]||[]).includes(x))return;if(known.some(k=>k===HN(x)))outside.push(x)});
     b.friends=[mates.length?`In ${gname(g)}: ${mates.map(HN).join(", ")}`:"",outside.length?`Outside it: ${outside.map(HN).join(", ")}`:""].filter(Boolean).join(". ");
     /* rivals */
     b.rivals=(RIV[h]||[]).map(([o,n])=>`${HN(o)} (${n})`).join("; ");

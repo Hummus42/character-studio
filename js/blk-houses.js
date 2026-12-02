@@ -41,15 +41,16 @@
   const HN=h=>HN0(h),HSN=h=>{try{return (ACAD.houseRec&&ACAD.houseRec(h).name)||HN0(h)}catch(e){return HN0(h)}};
 
   const css=`
-  #encDlg .hs-bar{max-width:1180px;margin:0;padding:14px 40px 4px;display:grid;gap:10px}
-  #encDlg .hs-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  #encDlg .hs-bar{max-width:1180px;box-sizing:border-box;margin:0;padding:16px 40px 14px;display:grid;gap:12px}
+  #encDlg .hs-bar:has(.hs-tabs){padding-bottom:0}
+  #encDlg .hs-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-height:36px}
   #encDlg .hs-top .hs-name{font-family:var(--e-serif);font-size:21px;font-weight:700;display:flex;align-items:center;gap:8px}
   #encDlg .hs-top .hs-name img{width:28px;height:28px;image-rendering:pixelated}
   #encDlg .hs-top .hs-sub{font-size:13px;color:var(--e-muted)}
-  #encDlg .hs-top .hs-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-  #encDlg .hs-btn{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--e-vellum2);background:var(--e-card);color:var(--e-ink);cursor:pointer}
+  #encDlg .hs-top .hs-acts{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #encDlg .hs-btn{font:inherit;font-size:13px;font-weight:600;line-height:1.2;padding:7px 14px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--e-vellum2);background:var(--e-card);color:var(--e-ink);cursor:pointer}
   #encDlg .hs-btn:hover{border-color:var(--e-gold2)}
-  #encDlg .hs-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;border-bottom:1px solid var(--e-vellum2)}
+  #encDlg .hs-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:2px 0 0;border-bottom:1px solid var(--e-vellum2)}
   #encDlg .hs-tab{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;padding:6px 12px 6px 6px;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--e-muted);cursor:pointer;position:relative;top:1px}
   #encDlg .hs-tab[aria-selected="true"]{background:var(--e-card);border-color:var(--e-vellum2);color:var(--e-ink);font-weight:700}
   #encDlg .hs-tab:hover{color:var(--e-ink)}
@@ -59,7 +60,7 @@
   #encDlg .hs-note{font-size:13px;color:var(--e-muted);margin:0}
   #encDlg .enc-member .hs-n{position:absolute;top:8px;left:10px;font-size:11px;font-weight:700;color:var(--e-muted)}
   #encDlg .enc-member .hs-kept{font-size:12px;color:var(--e-muted);margin-top:2px}
-  @media (max-width:860px){#encDlg .hs-bar{padding:12px 16px 4px}#encDlg .hs-top .hs-acts{margin-left:0}}`;
+  @media (max-width:860px){#encDlg .hs-bar{padding:12px 16px 12px}#encDlg .hs-top .hs-acts{margin-left:0;width:100%}}`;
   document.head.append(E("style",{id:"houses347"},css));
 
   /* the tab of one girl: her round headshot (with the House's pixel head as its badge), her name, the Keeper's crown */

@@ -31,7 +31,7 @@
     const names=X[h].map(e=>G(e.g).name+kindTag(e));
     const sleeping=b.group2&&!ACAD.GROUPS.some(g=>g.name===b.group2)?b.group2:"";
     b.group2=names[0];b.group3=names[1]||(sleeping?sleeping+" (sleeping)":"");if(!b.group3)delete b.group3;
-    const sis=X[h].map(e=>{const g=G(e.g),m=g.members.filter(x=>x!==h);return m.length?`Sworn sisters in ${low(g.name)}: ${m.map(HN).join(", ")}`:""}).filter(Boolean);
+    const sis=X[h].map(e=>{const g=G(e.g),m=g.members.filter(x=>x!==h&&!(ACAD.isVintage&&ACAD.isVintage(x)));return m.length?`Sworn sisters in ${low(g.name)}: ${m.map(HN).join(", ")}`:""}).filter(Boolean);
     const base=String(b.friends||"").replace(/\.?\s*Sworn sisters in [^.]*/g,"").trim();
     b.friends=[base,...sis].filter(Boolean).join(". ")});
 
