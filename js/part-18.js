@@ -1026,18 +1026,7 @@ dusk:["The Court of Dusk is the faction of wanting. Its five groups prize ambiti
   ["vael","morrowgate","vey"].concat(Object.keys((typeof ENC!=="undefined"&&ENC.STAFF)||{})).forEach(k=>{const t=T("staff"+k);if(t)t.hidden=true});
 
   /* ---------- the restricted categories (the archive) ---------- */
-  const RCATS=[
-    ["Romance",["Romance"]],
-    ["Tender moments",["Forehead Kiss","Piggyback","Princess Carry","Couch Cuddles","Shared Umbrella","Back Hug","Asleep On His Shoulder","Feeding Each Other","Holding Hands","Lazy Morning Cuddles","Couples"]],
-    ["Best friends",["Pajama Dance Party","Baking Mess","Gaming Night","Face Masks","Sharing a Sundae","Makeup Swap"]],
-    ["Best friends, undressed",["Tangled After the Sleepover","Spanking Game","Naked Wrestling","Shower Together","Topless Mirror Selfie","Bra Try-On","Sunscreen","Bubble Bath Together","Skinny Dipping","Naked Pillow Fight","Comparing Butts","Comparing Breasts","Boob Squeeze","Bathroom Buddies","Changing Together"]],
-    ["Realistic close-ups",["Real: Portraits","Real: Cozy","Real: Lingerie","Real: Wet","Real: Nude"]],
-    ["Rivals",["Rivals: Original Duels","Hate Sex","Hate Sex II"]],
-    ["Lovers",["Yuri","Missionary","Cowgirl","Reverse Cowgirl","Doggystyle","Mating Press","Against The Wall","Spooning","Prone Bone","Lotus","Blowjob","Cunnilingus","Titjob","Bent Over Anal","Creampie Aftermath","Tribbing","Yuri Oral","Massage","Shower Sex","Kitchen Counter","Car Sex","Lap Dance","Sex Tape","Public Sex","Rough and Passionate","Mirror Sex","Oral Showcase","Sixty-Nine","Paizuri","Squirting","Edging","All Night","Pregnancy Sex","Impregnation"]],
-    ["Wilder nights",["Threesomes","Yuri Scissoring","Yuri Strap-on","Glory Hole","Femdom","Anal","Bound and Gagged","Futa Surprise","Futa Masturbation","Futa Best Friends","Gangbang","Kink Club","Depraved","Power Plays","Strangers","Forbidden Places"]],
-    ["Cheating and getting caught",["Affairs","NTR","Cheating Brides","Cheating Housewives","NTR Sisters","Not His Anymore","Guilty Cheating","Secret Affairs","Stolen Wives","Best Friend's Man","Best Friend's Man II","Caught by Her Best Friend","Caught: Broken Trust","Caught: The Worst Possible Night","Caught: It Was Never an Accident"]],
-    ["Cosplay",["Cosplay Punishment: On the Clock","Cosplay Punishment: In Uniform","Cosplay Punishment: Office Hours","Depraved Cosplay: Fantasy Kingdom","Depraved Cosplay: Myths and Legends","Depraved Cosplay: Cosmic","Cosplay Baby Fever: Fertility Rites","Cosplay Baby Fever: Bedroom Schemes","Cosplay Baby Fever: Total Commitment"]],
-    ["Humiliation",["Mortified","Lost the Bet","Degradation Play","Human Furniture","Free-Use Toy","Cum Receptacle","Pet Girls","Hucows","Body Writing","Self-Degradation","Bukkake","Spit","Golden Showers","Brought Low","Cuckqueen","Orgasm Denial","Kink Club Stage","Fan Page","Bimbofication","Pony Girls","Property Tattoo","Condom Trophies","Bathroom Wall","Urinal Girl","Desperation","Clearance Sale","Sploshing","Cum on Her Food","Eating off the Floor","Slave Contract","Confession Booth","Mind Break","Toothbrush Maid","Foot Servant","Panty Gag"]]];
+  const RCATS=window.SCENE_SHELVES||[];   /* content/shared/scene_shelves.json */
   ACAD.RX_CATS=RCATS;
   const archived=()=>[...(ACAD.ARCHIVED||[])].filter(l=>setByLabel(l));
   function restrictedCats(){
