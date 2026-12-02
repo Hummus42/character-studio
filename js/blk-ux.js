@@ -274,7 +274,7 @@
       body.append(E("div",{class:"ad-row",style:{cursor:"default"}},face(k,44),E("span",null,E("b",null,HSN(hs)+" House"),E("span",{class:"k"},gs.length+" girls · kept by "+HN(k)))));
       body.append(E("p",{class:"ad-p muted"},"Its Keeper is the face of the House. Pick a girl to see her."));
       const keep=E("select",{class:"ad-filter","aria-label":"The Keeper of "+HSN(hs)+" House",onchange:()=>{ACAD.setKeeper(hs,keep.value,true);render()}},gs.map(x=>E("option",{value:x,selected:x===k},HN(x))));
-      body.append(E("label",{class:"ad-p",style:{display:"flex",gap:"8px",alignItems:"center"}},E("span",null,"Keeper"),keep));
+      if(!(ACAD.isClosed&&ACAD.isClosed(hs))||(ACAD.isAdmin&&ACAD.isAdmin()))body.append(E("label",{class:"ad-p",style:{display:"flex",gap:"8px",alignItems:"center"}},E("span",null,"Keeper"),keep));
       const grid=E("div",{class:"ad-grid"},gs.map(x=>{const t=girlTile(x);if(x===k)t.append(E("span",{class:"ad-sworn"},E("span",null,"Keeper")));return t}));
       if(gs.length>8){const f=E("input",{type:"search",class:"ad-filter",placeholder:"Filter "+gs.length+" girls","aria-label":"Filter the girls",
         oninput:()=>{const q=f.value.trim().toLowerCase();[...grid.children].forEach((t,i)=>{t.style.display=!q||HN(gs[i]).toLowerCase().includes(q)?"":"none"})}});body.append(f)}

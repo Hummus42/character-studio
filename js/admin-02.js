@@ -26,7 +26,8 @@
     return cur}
   function approve(cs,res){const d=drafts();const who=cs.author.trim();const admin=P.role(who)==="admin";
     const ed=clone(cs.edits||{});
-    if(!admin){if(ed.lore)Object.keys(ed.lore).forEach(k=>{ed.lore[k]=addLore(k,ed.lore[k])});if(ed.history&&ed.history.eras)ed.history={eras:addHistory(ed.history.eras)}}
+    /* 3.51: a player's lore is a proposal of the whole entry now, so it replaces what is there, as the admin's does */
+    if(false){if(ed.lore)Object.keys(ed.lore).forEach(k=>{ed.lore[k]=addLore(k,ed.lore[k])});if(ed.history&&ed.history.eras)ed.history={eras:addHistory(ed.history.eras)}}
     merge(d,{edits:ed,add:cs.add||{}});
     const held=new Set(res.pending.map(p=>R.pkey(p.part,p.entry[0],p.entry[1])));
     (cs.rel.add||[]).forEach(([part,...e])=>{if(!held.has(R.pkey(part,e[0],e[1])))relApply(d,part,e)});
@@ -36,12 +37,14 @@
       const list=d.pending=d.pending||clone(R.pending());list.push({id:"p"+Date.now().toString(36)+list.length,from:who,owner:p.owner,part:p.part,entry:p.entry,also:p.also||[],made:cs.made||""})});
     /* new records are credited to their author */
     res.keys.forEach(k=>{const r=R.get(k);if(!r||(r.author===who)){d.meta=d.meta||{};d.meta[k]=Object.assign({},d.meta[k]||{},{author:r?r.author:who})}});
+    /* 3.51: a girl a player made is credited to her on her page */
+    if(!admin){d.credits=Object.assign({},d.credits||{});Object.keys((cs.add||{}).girls||{}).forEach(g=>{d.credits[g]=who})}
     d.reviews=(d.reviews||[]).concat([{author:who,made:cs.made||"",note:cs.note||"",verdict:"approved",changes:res.labels.length}]);
     commit(d,{admin:true})}
 
   /* ---------- the review dialog ---------- */
   let rdlg=null;
-  function review(cs){if(rdlg)rdlg.remove();const res=check(cs);const ok=!res.problems.length;
+  function review(cs){if(rdlg)rdlg.remove();const res=check(cs);const ok=!res.problems.length;const PICK=[];
     rdlg=h("dialog",{class:"adm-dlg adm-wide",id:"reviewDlg","aria-label":"Review a submission"});
     const notes=h("textarea",{class:"adm-in",rows:3,placeholder:"Notes for the player (they see these if you send it back or reject it)"});
     const verdict=v=>{download(`everspire_review_${String(cs.author||"player").replace(/[^A-Za-z0-9]+/g,"_")}.json`,JSON.stringify({format:"everspire-review",v:1,author:cs.author,made:cs.made,verdict:v,notes:notes.value.trim(),problems:res.problems},null,1),"application/json");
@@ -50,16 +53,30 @@
       h("div",{class:"adm-body"},h("p",{class:"adm-kicker"},"Review a submission"),h("h2",null,res.problems[0]==="This isn't a submission file."?"Not a submission":`From ${cs.author}`),
         cs.format===FORMAT?h("p",{class:"adm-lead"},`Made on revision ${cs.base}${cs.made?", "+cs.made:""}. This file is revision ${C.rev()}.`,cs.note?h("span",{style:"display:block;margin-top:6px"},"“"+cs.note+"”"):null):null,
         res.problems.length?h("div",{class:"adm-checks adm-review-problems",role:"alert"},h("b",null,"Fix these first"),h("ul",null,res.problems.map(x=>h("li",null,x)))):h("p",{class:"adm-ok"},"It passes every check."),
-        res.labels.length?[h("h3",null,`What it changes (${res.labels.length})`),h("ul",{class:"adm-changes adm-review-list"},res.labels.map(l=>h("li",null,h("span",null,l))))]:null,
+        /* 3.51: approve in parts: every change has a tick box; page styles and Keeper picks are listed with them */
+        (()=>{const parts=K.changesOf({edits:clone(cs.edits||{}),add:clone(cs.add||{})}),rels=res.labels.filter(l=>/^Relationships:/.test(l));
+          const pg=Object.keys(cs.pages||{}),kp=Object.entries(cs.keepers||{});const n=parts.length+pg.length+kp.length+rels.length;if(!n)return null;
+          const box=(on,lab,data)=>{const c=h("input",{type:"checkbox",checked:on});c._part=data;PICK.push(c);return h("li",null,h("label",{style:"display:flex;gap:8px;align-items:flex-start"},c,h("span",null,lab)))};
+          return [h("h3",null,`What it changes (${n})`),h("p",{class:"adm-muted"},"Untick anything you don't want; Approve takes the ticked parts."),
+            h("ul",{class:"adm-changes adm-review-list"},parts.map(pt=>box(true,pt.label,{path:pt.path})),pg.map(g=>box(true,"Page style: "+((cs.add&&cs.add.girls&&cs.add.girls[g]&&cs.add.girls[g].name)||HN(g)),{page:g})),
+              kp.map(([hs,g])=>box(true,`Keeper of ${HN(hs)} House: ${((cs.add&&cs.add.girls&&cs.add.girls[g]&&cs.add.girls[g].name)||HN(g))}`,{keeper:hs})),rels.map(l=>h("li",null,h("span",null,l))))]})(),
         res.pending.length?[h("h3",null,"Waits for approval"),h("p",{class:"adm-muted"},"These relationships name another author's girl. They wait until that author accepts them; the rest goes in now."),
           h("ul",{class:"adm-changes adm-review-pending"},res.pending.map(p=>h("li",null,h("span",null,`${p.label}: waiting for ${p.owner}`))))]:null,
         h("h3",null,"Notes"),notes),
       h("div",{class:"adm-foot"},h("div",{class:"adm-actions"},
         h("button",{type:"button",class:"adm-btn danger",onclick:()=>verdict("rejected")},"Reject"),
         h("button",{type:"button",class:"adm-btn",onclick:()=>verdict("sent back")},"Send back"),
-        h("button",{type:"button",class:"adm-btn primary",disabled:!ok,onclick:()=>approve(cs,res)},"Approve"))));
+        h("button",{type:"button",class:"adm-btn primary",disabled:!ok,onclick:async()=>{
+          /* 3.51: only the ticked parts go in */
+          const c2=clone(cs);PICK.filter(c=>!c.checked).forEach(c=>{const p=c._part;if(p.path)K.delPath(c2,p.path);if(p.page&&c2.pages)delete c2.pages[p.page];if(p.keeper&&c2.keepers)delete c2.keepers[p.keeper]});
+          /* page styles and Keeper picks first: approving saves the drafts, and the page reloads */
+          for(const [g,pk] of Object.entries(c2.pages||{}))try{if(ENC.pageStyle&&ENC.pageStyle.importPack)await ENC.pageStyle.importPack(g,pk)}catch(e){console.warn("[review] page",e)}
+          Object.entries(c2.keepers||{}).forEach(([hs,g])=>{try{ACAD.setKeeper&&ACAD.setKeeper(hs,g)}catch(e){}});
+          rdlg.close();say(`Approved. It is in your changes now: send it to canon from My Everspire when you're ready.`);
+          approve(c2,res)}},"Approve"))));
     document.body.append(rdlg);rdlg.showModal()}
 
+  ACAD.reviewSubmission=review;
   /* ---------- records ---------- */
   let recdlg=null;
   function records(){if(recdlg)recdlg.remove();const all=R.list();const F={kind:"",author:"",q:""};

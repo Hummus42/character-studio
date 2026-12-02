@@ -53,7 +53,10 @@
   /* a player's drafts may only add: new girls, groups, factions, places and lost groups; relationships; lore lists and
      history events she adds to (the checks hold existing entries fixed) */
   const PLAYER_LORE=/^(group\.traditions\.|conflicts\.seeds\.|cast\.customs$|ref\.gloss$|conflicts\.myst$|culture\.year$|culture\.rules$)/;
-  const playerOnly=d=>{if(!d||typeof d!=="object")return null;const o={format:1,base:d.base,edits:{},add:{}};
+  /* 2026-12 (3.51): a player may now propose a change to anything (owner, 2026-12-02); her drafts keep it all, and the
+     owner's review decides. Only the admin's bookkeeping (users, records, reviews) is never a player's. */
+  const playerOnly=d=>{if(!d||typeof d!=="object")return null;const o=JSON.parse(JSON.stringify(d));["users","meta","pending","log","reviews","rev"].forEach(k=>delete o[k]);o.format=1;o.edits=o.edits||{};o.add=o.add||{};return o};
+  const playerOnlyOld=d=>{if(!d||typeof d!=="object")return null;const o={format:1,base:d.base,edits:{},add:{}};
     ["girls","groups","factions","places","lost","houses"].forEach(k=>{if(d.add&&d.add[k])o.add[k]=d.add[k]});
     /* v328: second and third banners, for her own girls only */
     {const G2=d.edits&&d.edits.groups2,mine=(d.add&&d.add.girls)||{};if(G2){const g2={};Object.keys(G2).forEach(h=>{if(mine[h])g2[h]=G2[h]});if(Object.keys(g2).length)o.edits.groups2=g2}}

@@ -70,14 +70,15 @@
 
   ENC.houseName=HSN;
   ENC.houseBar=(h)=>{const house=ACAD.houseOf(h),all=ACAD.girlsOf(house),k=ACAD.keeperOf(house),n=all.length;
-    const acts=E("div",{class:"hs-acts"});
-    if(n>1&&k!==h)acts.append(E("button",{type:"button",class:"hs-btn",title:"Make her the face of "+HSN(house)+" House",
+    const acts=E("div",{class:"hs-acts"}),closed=ACAD.isClosed&&ACAD.isClosed(house);
+    if(n>1&&k!==h&&(!closed||ED()==="admin"))acts.append(E("button",{type:"button",class:"hs-btn",title:"Make her the face of "+HSN(house)+" House",
       onclick:()=>{ACAD.setKeeper(house,h,true);ENC.go("house:"+h,true)}},"Make "+HN(h)+" the Keeper"));
-    if(ENC.beginWardBio&&ACAD.admin&&ACAD.admin.addTo)acts.append(E("button",{type:"button",class:"hs-btn",onclick:()=>ENC.beginWardBio(house)},"Add a girl to "+HSN(house)+" House"));
+    if(ENC.beginWardBio&&ACAD.admin&&ACAD.admin.addTo&&(!closed||ED()==="admin"))acts.append(E("button",{type:"button",class:"hs-btn",onclick:()=>ENC.beginWardBio(house)},"Add a girl to "+HSN(house)+" House"));
     if(ENC.pageStyle)acts.append(E("button",{type:"button",class:"hs-btn",onclick:()=>ENC.pageStyle.edit(h)},"Style her page"));
     const top=E("div",{class:"hs-top"},
       E("div",{class:"hs-name"},ACAD.pixelImg?ACAD.pixelImg(house,28):null,HSN(house)+" House"),
-      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k))+(ACAD.keeperLocal(house)?(ED()==="admin"?" (this browser; tell Claude to make it live)":" (your pick; canon after review)"):""):"She is its Keeper; her House can hold more girls."),acts);
+      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k))+(ACAD.keeperLocal(house)?(ED()==="admin"?" (this browser; tell Claude to make it live)":" (your pick; canon after review)"):""):closed?"She is its Keeper.":"She is its Keeper; her House can hold more girls.",
+        closed?" Closed to new girls.":"",ACAD.credit&&ACAD.credit(h)?" Created by "+ACAD.credit(h)+".":""),acts);
     const bar=E("div",{class:"hs-bar","data-house":house,"data-girl":h},top);
     if(n>1){const tabs=E("div",{class:"hs-tabs",role:"tablist","aria-label":"The girls of "+HSN(house)+" House"},all.map(x=>tab(x,h,house)));
       /* a House with many girls gets a finder: type a name, jump to her */

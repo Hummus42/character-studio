@@ -256,7 +256,7 @@
   const resolves=id=>{try{return !!(ENC.resolve?ENC.resolve(id):ENC.pages[id])}catch(e){return false}};
   function openLore(key){const S=spec(key);if(!S)return say("That lore can't be edited here.");if(dlg)dlg.remove();
     /* v258: a player adds entries after the ones already there, which stay as they are */
-    const ADD=!K.admin;if(ADD&&!(C.playerLore&&C.playerLore(key)))return say("Only the admin changes this.");
+    const ADD=false;   /* 3.51: anyone may propose a change to any lore */
     const CAN=ADD&&C.canonLore?C.canonLore(key):null;
     const n0=ADD&&Array.isArray(CAN)&&S.shape!=="year"?CAN.length:0;
     const n0s=season=>{if(!ADD||!Array.isArray(CAN))return 0;const c=CAN.find(x=>x&&x.season===season);return c?(c.items||[]).length:0};
@@ -627,7 +627,8 @@ h3.enc-h .adm-loreedit{font-size:12.5px}`;
       if(w){(w.also=w.also||[]).push([part,a,b]);w.label+=`, and ${girlName(cs,a)} and ${girlName(cs,b)} are no longer ${PARTW[part]}`}
       else out.problems.push(`${who} can't end a relationship between two girls who aren't hers: ${girlName(cs,a)} and ${girlName(cs,b)}.`)});
     /* v258: a player adds to lore and history, and changes nothing already there */
-    if(!admin){const E=cs.edits||{};const J=x=>JSON.stringify(x);
+    /* 3.51: a player may propose changes to lore and history too; the owner's review decides */
+    if(false){const E=cs.edits||{};const J=x=>JSON.stringify(x);
       const label=k=>{const sp=ACAD.admin&&ACAD.admin.loreSpec&&ACAD.admin.loreSpec(k);return sp?sp.label:k};
       Object.entries(E.lore||{}).forEach(([k,v])=>{if(!C.playerLore||!C.playerLore(k))return out.problems.push(`${who} can't change ${label(k)}: only the admin changes it.`);
         const cur=K.admin?(ACAD.loreCurrent?ACAD.loreCurrent(k):null):(C.canonLore?C.canonLore(k):null);if(!Array.isArray(cur)||!Array.isArray(v))return;

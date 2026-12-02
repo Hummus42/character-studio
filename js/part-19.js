@@ -1712,7 +1712,8 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
     if(action==="submit")return !!u;
     /* v258: only the admin changes canon. A player adds new lore; her new records are hers to change until they are
        approved; relationships with anyone else's girl wait for that girl's author (the admin's, for the originals) */
-    if(action==="edit"){if(r==="admin")return true;const rec=key&&get(key);return !rec}
+    /* 3.51: anyone may propose a change to anything; the owner's review decides (a change to what is already there is a proposal) */
+    if(action==="edit")return true;
     if(action==="relate"){if(r==="admin")return true;const rec=key&&get(key);if(!rec)return true;return !rec.original&&rec.author===u}
     return false};
   ACAD.perm={ADMIN,role,can,users:()=>cj((C.layer().users)||{})};
@@ -1722,7 +1723,9 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
     const k={girl:"girls",group:"groups",faction:"factions",place:"places",lost:"lost"}[m[1]];
     if(m[1]==="staff")return Object.values(d.add.factions||{}).some(f=>f&&f.dean&&f.dean.id===m[2])||Object.keys(d.add.factions||{}).some(f=>"dean"+f===m[2]);
     return !!(d.add[k]&&d.add[k][m[2]])};
-  ACAD.mayEdit=key=>ACAD.isAdmin()?true:mineNow(key);
+  ACAD.mayEdit=key=>true;
+  /* 3.51: a change to something already in Everspire, by a player, is a proposal */
+  ACAD.isProposal=key=>!ACAD.isAdmin()&&!!get(key)&&!mineNow(key);
   ACAD.mineNow=mineNow;
 
   /* ---------- a saved file stamps each touched record with its revision ---------- */
@@ -2082,9 +2085,10 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
   let btn=null;
   /* v328: the header button is Add to Everspire, the one way in; its count is the works in progress */
   function updateBtn(){if(!btn)return;let w=0;try{w=Object.values(WORKS).filter(x=>x&&x.begun).length}catch(e){}const n=changes(drafts()).length;
-    btn.textContent=w?`Add to Everspire (${w})`:"Add to Everspire";
+    {const m=(ACAD.submit&&ACAD.submit.count)?ACAD.submit.count():n;btn.textContent=m?`My Everspire (${m})`:"My Everspire"}
     btn.title=(w?`${w} ${w===1?"work":"works"} in progress. `:"")+(ADMIN?(n?`${n} unsaved canon ${n===1?"change":"changes"}`:"Add girls, Houses, groups, factions and lore"):(n?`${n} ${n===1?"thing":"things"} in your lore, not yet submitted`:"Add your own girls, Houses, groups and lore"))}
-  function placeBtn(){const b0=document.querySelector(".ed-badge");btn=h("button",{type:"button",class:"btn adm-head",onclick:()=>addTo()});
+  /* 3.51: the header button opens My Everspire, the one place to make, change and submit (blk-submit.js) */
+  function placeBtn(){const b0=document.querySelector(".ed-badge");btn=h("button",{type:"button",class:"btn adm-head",onclick:()=>ACAD.submit&&ACAD.submit.hub?ACAD.submit.hub():addTo()});
     if(b0)b0.replaceWith(btn);else{const tb=document.getElementById("themeBtn");if(tb&&tb.parentNode)tb.parentNode.insertBefore(btn,tb)}updateBtn()}
 
   /* ---------- Edit canon ---------- */
@@ -2330,6 +2334,7 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
     else if(emptyOutfit(W))P.push("Her first outfit is empty: choose “Use robes in her palette” on the Look tab, or give her an outfit in the studio.");
     /* v328: a House may hold several girls; she joins one with place.kind "house" */
     if(W.place.kind==="house"){if(!W.place.house||!(ACAD.HOUSES||[]).includes(W.place.house))P.push("Where she belongs: choose the House she joins.");
+      else if(!ADMIN&&ACAD.isClosed&&ACAD.isClosed(W.place.house))P.push(`Where she belongs: ${HN(W.place.house)} House is closed to new girls.`);
       if(!String(W.name||"").trim())P.push("Who she is: give her a name.");else if(ACAD.keyOk){const ko=ACAD.keyOk(k);if(ko)P.push("Her name: "+ko)}}
     if(W.place.kind==="wake"&&!W.place.house)P.push("Placement: choose the sleeping House she wakes.");
     if(!k)P.push("Identity: give her a House name.");
@@ -2560,7 +2565,9 @@ if(typeof START!=="undefined")START.hook(["blurb"],b=>{if(typeof b!=="string"||!
           start:()=>W.img&&W.img.px32?W.img.px32:(W.place.kind==="wake"&&W.place.house&&typeof ENC!=="undefined"&&ENC.sigilURL&&W.place.lost?ENC.sigilURL(W.place.lost,W.name):null),
           hint:"Optional. Shown on her House's page. Without one, her pixel head stands for her House, as for every House."}));
         if(W.place.kind==="house"){const gl=groupsAll().filter(g=>!W.faction||W.faction==="+new"||((ENC.factionOf&&ENC.factionOf(g.id))||{}).id===W.faction);
-          const opts=gl.map(g=>h("optgroup",{label:g.name},(ACAD.housesOf?ACAD.housesOf(g.id):g.members).map(hs=>{const n=ACAD.girlsOf?ACAD.girlsOf(hs).length:1;const o=h("option",{value:hs},HN(hs)+" House"+(n>1?" ("+n+" girls)":""));if(hs===W.place.house)o.selected=true;return o})));
+          const opts=gl.map(g=>h("optgroup",{label:g.name},(ACAD.housesOf?ACAD.housesOf(g.id):g.members).map(hs=>{const n=ACAD.girlsOf?ACAD.girlsOf(hs).length:1;const o=h("option",{value:hs},HN(hs)+" House"+(n>1?" ("+n+" girls)":""));if(hs===W.place.house)o.selected=true;
+            /* 3.51: closed Houses take no new girls from players */
+            if(!ADMIN&&ACAD.isClosed&&ACAD.isClosed(hs)){o.disabled=true;o.textContent+=" (closed)"}return o})));
           pane.append(h("label",{class:"adm-f"},h("span",null,"The House she joins"),h("select",{class:"adm-in",onchange:e=>{W.place.house=e.target.value;const g=ACAD.GROUP_OF&&ACAD.GROUP_OF(e.target.value);if(g){W.group=g.id;if(W.isNew&&W.model===undefined)W.model=suggestModel(W.group)}draw()}},h("option",{value:""},"Choose…"),opts)),
             h("p",{class:"adm-muted"},W.place.house?`She takes ${HN(W.place.house)} House's next chair. She shares its crest, rooms and headmistress (its Keeper), joins ${(GRP(W.group)||{name:"its group"}).name}, and keeps her own name, looks, people and boyfriend.`:"Any House can hold several girls. She keeps her own name; the House's Keeper is her headmistress."))}
         if(W.place.kind==="wake"&&W.typed&&W.typed.toLowerCase()===String(W.name).toLowerCase())pane.append(h("p",{class:"adm-note"},`${W.typed} is also a sleeping House on the Roll, so she wakes it. To make ${W.typed} a new House of her own instead, choose Join a group: the name stays.`));

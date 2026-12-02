@@ -232,7 +232,11 @@
     const n=Object.keys(styles).length+Object.keys(keepers).length;if(!n)return 0;
     const blob=new Blob([JSON.stringify({format:"everspire-canon",v:1,made:new Date().toISOString(),styles,keepers},null,1)],{type:"application/json"});
     const a=E("a",{href:URL.createObjectURL(blob),download:"everspire_canon_changes.json"});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return n}
-  ENC.pageStyle={DEF,PRESETS,get,apply,clear,source,pack,canonBundle,
+  /* 3.51: put a package (from a submission) in place as this browser's style for her: settings, pictures, font */
+  async function importPack(g,pk){if(!pk||!pk.style)return;for(const sl of ["bg","banner","font"]){const u=(pk.files||{})[sl];const b=u?await (await fetch(u)).blob():null;await fput(g+":"+sl,b);forget(g+":"+sl)}
+    put(g,Object.assign({},DEF,pk.style,(pk.files||{}).bg?{bgImg:"1"}:{},(pk.files||{}).banner?{bannerImg:"1"}:{},(pk.files||{}).font?{font:pk.fontName||"font"}:{}))}
+  async function removeLocal(g){for(const sl of ["bg","banner","font"]){await fput(g+":"+sl,null);forget(g+":"+sl)}put(g,null)}
+  ENC.pageStyle={DEF,PRESETS,get,apply,clear,source,pack,canonBundle,importPack,removeLocal,localKeys:()=>Object.keys(all()),
     has:g=>!!get(g),
     edit:g=>openEditor(g)};
 
@@ -249,8 +253,8 @@
     const stat=()=>{const s0=source(g);status.style.color=s0==="local"?"#f0d283":"#9fd8a8";
       /* the owner's word is canon (she asks Claude, or sends the file); a user's style becomes canon by review */
       const owner=ACAD.canon&&ACAD.canon.edition==="admin";
-      status.textContent=s0==="local"?(owner?"Saved in this browser. To make it live for everyone, tell Claude, or use Send to canon below."
-          :"Your style is saved in this browser. It becomes canon, for everyone, when your girl is submitted for review and approved.")
+      status.textContent=s0==="local"?(owner?"Saved in this browser. It is listed in My Everspire: send it to canon from there, or tell Claude."
+          :"Saved in this browser and listed in My Everspire. It becomes canon, for everyone, when you submit it there and it is approved.")
         :s0==="canon"?"Canon: everyone sees this style.":"She has no page style yet."};
     let t=0;const live=()=>{if(!put(g,st))note.textContent="This browser's storage is full: the style could not be saved.";stat();
       clearTimeout(t);t=setTimeout(()=>{const b=dlg.querySelector(".enc-body");if(b)apply(b,g,st).catch(e=>console.warn(e))},120)};
@@ -311,8 +315,7 @@
           (()=>{const i=E("textarea",{spellcheck:false,placeholder:".enc-card { transform: rotate(-1deg) }",onchange:()=>set("css",i.value)});i.value=st.css||"";return i})()),
         E("details",null,E("summary",null,"Save, share and reset"),
           E("div",{class:"ps-row"},
-            (ACAD.canon&&ACAD.canon.edition==="admin")?E("button",{type:"button",class:"ps-b",title:"Download every style and Keeper pick made in this browser as one file, for canon",
-              onclick:async()=>{const n=await canonBundle();note.textContent=n?"Downloaded everspire_canon_changes.json. Give it to Claude to make it canon for everyone.":"Nothing in this browser differs from canon."}},"Send to canon"):null,
+            ACAD.submit&&ACAD.submit.hub?E("button",{type:"button",class:"ps-b",title:"Everything you've made or changed, and where you submit it",onclick:()=>{panel.remove();ACAD.submit.hub()}},"Open My Everspire"):null,
             CANON()[g]&&all()[g]?E("button",{type:"button",class:"ps-b",onclick:()=>{put(g,null);st=Object.assign({},DEF,get(g)||{});delete st.canon;const b=dlg.querySelector(".enc-body");apply(b,g,get(g));redraw()}},"Back to the canon style"):null,
             E("button",{type:"button",class:"ps-b",onclick:exportStyle},"Export to a file"),
             E("button",{type:"button",class:"ps-b",onclick:()=>imp.click()},"Import a file"),
