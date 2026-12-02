@@ -1,7 +1,8 @@
 /* ---- 2026-12 (3.47): Houses with any number of girls (owner, 2026-12-02).
    A House is one record (its id is its founding girl's key); any number of girls can live in it. The House's Keeper
    represents it everywhere: her headshot is the House's face on group pages and in the Browse drawer. The Keeper can be
-   changed to any girl of the House (this browser, or the canon in the admin edition). Every girl of a House wears the
+   changed to any girl of the House: canon is the girl file with "keeper": true; a pick made in the app stays in this
+   browser until it is sent to canon (Send to canon, then node ev/pagestyle.js install). Every girl of a House wears the
    House's pixel head. The House's full page gets a tab for each of its girls. Works for every House: canon, woken from
    the Roll, or made by a user (it reads ACAD.girlsOf, which blk-world.js builds from every girl's place). ---- */
 (function(){
@@ -9,7 +10,9 @@
   const KEY="everspire.keepers";
   const ED=()=>(ACAD.canon&&ACAD.canon.edition)||"";
   const local=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){return {}}};
-  const canon=()=>{try{const v=ACAD.canon&&ACAD.canon.view?ACAD.canon.view():{};return ((v.edits||{}).keepers)||{}}catch(e){return {}}};
+  /* the canon Keepers: girl files with "keeper": true (data-pagestyles.js), then any in the admin drafts */
+  const canon=()=>window.EVERSPIRE_KEEPERS||{};
+  ACAD.keeperLocal=house=>!!local()[house]&&local()[house]!==(canon()[house]||house);
   const girls0=ACAD.girlsOf;
 
   /* the Keeper: this browser's pick, else the canon's, else the founding girl */
@@ -22,11 +25,9 @@
     return [k].concat(all.filter(x=>x===house&&x!==k),all.filter(x=>x!==k&&x!==house))};
   ACAD.houseFace=house=>ACAD.keeperOf(house);
   ACAD.houseSize=house=>girls0(house).length;
-  /* g: a girl, or "" to give the House back to its founding girl. canon: also write it to the admin drafts */
-  ACAD.setKeeper=(house,g,toCanon)=>{const L=local();if(g&&g!==house)L[house]=g;else delete L[house];
+  /* g: a girl, or "" for the canon Keeper. A pick is kept in this browser until it is sent to canon (the girl's file) */
+  ACAD.setKeeper=(house,g,toCanon)=>{const L=local();if(g&&g!==(canon()[house]||house))L[house]=g;else delete L[house];
     try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}
-    if(toCanon&&ED()==="admin"&&ACAD.canon.saveDrafts){const d=ACAD.canon.drafts()||{};d.edits=d.edits||{};d.edits.keepers=d.edits.keepers||{};
-      d.edits.keepers[house]=g||house;ACAD.canon.saveDrafts(d)}
     try{document.dispatchEvent(new CustomEvent("everspire:keeper",{detail:{house,girl:g}}))}catch(e){}};
 
   /* every girl of a House wears the House's pixel head */
@@ -75,7 +76,7 @@
     if(ENC.pageStyle)acts.append(E("button",{type:"button",class:"hs-btn",onclick:()=>ENC.pageStyle.edit(h)},"Style her page"));
     const top=E("div",{class:"hs-top"},
       E("div",{class:"hs-name"},ACAD.pixelImg?ACAD.pixelImg(house,28):null,HSN(house)+" House"),
-      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k)):"She is its Keeper; her House can hold more girls."),acts);
+      E("span",{class:"hs-sub"},n>1?n+" girls · "+(k===h?"she is its Keeper":"kept by "+HN(k))+(ACAD.keeperLocal(house)?" (this browser; not canon yet)":""):"She is its Keeper; her House can hold more girls."),acts);
     const bar=E("div",{class:"hs-bar","data-house":house,"data-girl":h},top);
     if(n>1){const tabs=E("div",{class:"hs-tabs",role:"tablist","aria-label":"The girls of "+HSN(house)+" House"},all.map(x=>tab(x,h,house)));
       /* a House with many girls gets a finder: type a name, jump to her */

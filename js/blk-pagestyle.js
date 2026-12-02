@@ -96,6 +96,8 @@
     sparkles:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='${c}'><path d='M20 8l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/><path d='M84 60l1.4 5 5 1.4-5 1.4-1.4 5-1.4-5-5-1.4 5-1.4z'/><path d='M50 96l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1z'/></g></svg>`),"120px 120px"],
     hearts:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><path d='M22 30c-4-6-14-4-14 4 0 7 14 14 14 14s14-7 14-14c0-8-10-10-14-4z' fill='${c}'/><path d='M66 68c-2-3-7-2-7 2 0 3.5 7 7 7 7s7-3.5 7-7c0-4-5-5-7-2z' fill='${c}'/></svg>`),"90px 90px"],
     stars:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><g fill='${c}'><circle cx='12' cy='20' r='1.4'/><circle cx='90' cy='14' r='1'/><circle cx='60' cy='70' r='1.8'/><circle cx='120' cy='96' r='1.2'/><circle cx='30' cy='120' r='1'/></g></svg>`),"140px 140px"],
+    waves:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><path d='M0 20q15-14 30 0t30 0 30 0 30 0' fill='none' stroke='${c}' stroke-width='2.2'/><path d='M0 36q15-10 30 0t30 0 30 0 30 0' fill='none' stroke='${c}' stroke-width='1.2' opacity='.6'/></svg>`),"120px 40px"],
+    laurels:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><g fill='${c}'><path d='M60 30c-8 4-12 14-10 26 4-8 8-14 10-26z'/><path d='M60 30c8 4 12 14 10 26-4-8-8-14-10-26z'/><path d='M44 44c-6 2-9 8-8 15 3-5 6-9 8-15z'/><path d='M76 44c6 2 9 8 8 15-3-5-6-9-8-15z'/><circle cx='60' cy='26' r='2.4'/><path d='M8 100l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z'/><path d='M100 92l2 4 4 .6-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4-.6z'/></g></svg>`),"120px 120px"],
     grain:c=>[svg(`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)' fill='${c}'/></svg>`),"160px 160px"]};
   const SHADOW={none:"none",soft:"0 6px 22px rgba(20,30,60,.14)",lifted:"0 14px 34px rgba(0,0,0,.35)",hard:"5px 5px 0 rgba(0,0,0,.55)",
     inset:"inset 0 2px 8px rgba(0,0,0,.25)",glow:g=>`0 0 0 1px ${hexA(g,60)},0 0 18px ${hexA(g,55)}`};
@@ -138,7 +140,7 @@
   #encDlg .ps-on .enc-banner :is(h1,.motto,.kind){color:inherit}
   #encDlg .ps-on :is(.enc-p,.enc-lead,.enc-note,dd,li,.enc-facts){color:var(--e-ink)}
   #encDlg .ps-on :is(.enc-note,dt,.enc-crumbs){color:var(--e-muted)}
-  #encDlg .ps-on a{color:var(--ps-link)}
+  #encDlg .ps-on a,#encDlg .ps-on .enc-crumbs a{color:var(--ps-link)}
   #encDlg .ps-on[data-psbody] :is(.enc-lead,.enc-p,.enc-note,.enc-quote,dd,dt,li,.enc-member span,.hs-sub){font-family:var(--ps-body)}
   #encDlg .ps-on .enc-banner .pill{color:inherit}
   #encDlg .ps-on :is(.enc-card,.enc-member,.enc-quote,.enc-afterdark,.enc-shelf,.enc-setcard,.hs-tab[aria-selected="true"]){background-color:var(--e-card);background-image:var(--ps-sheen);
@@ -189,7 +191,8 @@
     if(!st){if(cur&&cur.girl===g)clear();body.querySelectorAll(".ps-css,.ps-font").forEach(x=>x.remove());return}
     loadFont(st.fBody);loadFont(st.fHead);
     if(st.font&&(st.fBody==="(uploaded)"||st.fHead==="(uploaded)")&&!document.fonts.check(`12px 'PS-${g}'`)){
-      const b=await fget(g+":font");if(b)try{const ff=new FontFace("PS-"+g,await b.arrayBuffer());await ff.load();document.fonts.add(ff)}catch(e){console.warn("[pagestyle] font",e)}}
+      const b=await fget(g+":font");if(!b&&st.fontUrl)try{const ff=new FontFace("PS-"+g,`url("${st.fontUrl}")`);await ff.load();document.fonts.add(ff)}catch(e){console.warn("[pagestyle] font",e)}
+      if(b)try{const ff=new FontFace("PS-"+g,await b.arrayBuffer());await ff.load();document.fonts.add(ff)}catch(e){console.warn("[pagestyle] font",e)}}
     const v=await cssVars(g,st);
     if(!main.contains(body))return;   /* she left the page while the pictures loaded */
     Object.entries(v).forEach(([k,x])=>main.style.setProperty(k,x));
@@ -199,7 +202,24 @@
     if(st.css&&st.css.trim())body.append(E("style",{class:"ps-css"},`@scope (#encDlg .ps-on[data-ps="${g}"]) {\n${st.css.replace(/<\/style/gi,"")}\n}`));
     const mo=new MutationObserver(()=>{if(!main.contains(body))clear()});mo.observe(main,{childList:true});
     cur={main,body,girl:g,mo}}
-  ENC.pageStyle={DEF,PRESETS,get,apply,clear,
+  /* where her style comes from: "local" (this browser, not canon yet), "canon" (everyone), or "" (none) */
+  const source=g=>all()[g]?"local":CANON()[g]?"canon":"";
+  /* a girl's style as a package: her settings with her pictures and font inside. The same package goes with a girl a user
+     submits; node ev/pagestyle.js install <file> puts it in her girl file, and the next build makes it canon. */
+  const dataURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+  async function pack(g,st){const files={},o={};
+    for(const sl of ["bg","banner","font"]){let b=st[sl==="font"?"font":sl+"Img"]?await fget(g+":"+sl):null;
+      const u=st[sl==="font"?"fontUrl":sl+"Url"];if(!b&&u&&!/^https?:/.test(u))try{b=await (await fetch(u)).blob()}catch(e){}
+      if(b)files[sl]=await dataURL(b)}
+    Object.keys(st).forEach(k=>{if(st[k]!==DEF[k]&&!["canon","bgImg","bannerImg","fontUrl"].includes(k)&&!((k==="bgUrl"&&files.bg)||(k==="bannerUrl"&&files.banner)))o[k]=st[k]});
+    return {style:o,files,fontName:st.font||""}}
+  /* every change made in this browser, ready for canon: styles and Keeper picks, in one file */
+  async function canonBundle(){const styles={};for(const g of Object.keys(all()))styles[g]=await pack(g,get(g));
+    let keepers={};try{keepers=JSON.parse(localStorage.getItem("everspire.keepers")||"{}")||{}}catch(e){}
+    const n=Object.keys(styles).length+Object.keys(keepers).length;if(!n)return 0;
+    const blob=new Blob([JSON.stringify({format:"everspire-canon",v:1,made:new Date().toISOString(),styles,keepers},null,1)],{type:"application/json"});
+    const a=E("a",{href:URL.createObjectURL(blob),download:"everspire_canon_changes.json"});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return n}
+  ENC.pageStyle={DEF,PRESETS,get,apply,clear,source,pack,canonBundle,
     has:g=>!!get(g),
     edit:g=>openEditor(g)};
 
@@ -212,8 +232,12 @@
     const dlg=document.getElementById("encDlg");if(!dlg)return;
     const old=document.getElementById("psPanel");if(old)old.remove();
     let st=Object.assign({},DEF,get(g)||{});delete st.canon;
-    let t=0;const live=()=>{clearTimeout(t);t=setTimeout(()=>{const ok=put(g,st);if(!ok)note.textContent="This browser's storage is full: the style could not be saved.";
-      const b=dlg.querySelector(".enc-body");if(b)apply(b,g,st).catch(e=>console.warn(e))},120)};
+    const status=E("p",{class:"ps-hint"});
+    const stat=()=>{const s0=source(g);status.style.color=s0==="local"?"#f0d283":"#9fd8a8";
+      status.textContent=s0==="local"?"Your changes are saved in this browser and are not canon yet. Use Send to canon below, or ask Claude to make them canon."
+        :s0==="canon"?"This is her canon style: everyone sees it.":"She has no page style yet."};
+    let t=0;const live=()=>{if(!put(g,st))note.textContent="This browser's storage is full: the style could not be saved.";stat();
+      clearTimeout(t);t=setTimeout(()=>{const b=dlg.querySelector(".enc-body");if(b)apply(b,g,st).catch(e=>console.warn(e))},120)};
     const set=(k,val)=>{st[k]=val;st.preset="";live()};
     const F={};
     const color=(k,lab)=>{const i=E("input",{type:"color",value:/^#[0-9a-f]{6}$/i.test(st[k])?st[k]:"#000000",oninput:()=>set(k,i.value)});F[k]=i;return E("label",null,E("span",null,lab),i)};
@@ -239,7 +263,8 @@
         style:{background:p.bgType==="gradient"?`linear-gradient(${p.bgAngle||160}deg,${[p.bgG1,p.bgG2,p.bgG3].filter(Boolean).join(",")})`:p.bgColor,borderColor:p.border,color:p.heading||p.text,textShadow:"none",fontWeight:"700"},
         onclick:()=>{const keep={bgImg:st.bgImg,bannerImg:st.bannerImg,font:st.font,css:st.css};st=Object.assign({},DEF,p,keep,{preset:n});live();redraw()}},n)));
       inner.append(
-        E("p",{class:"ps-hint"},"Everything here changes only ",E("b",null,HN(g)),"'s page, and only in this browser until you export it. Changes show as you make them."),
+        E("p",{class:"ps-hint"},"Everything here changes only ",E("b",null,HN(g)),"'s page. Changes show as you make them."),
+        (stat(),status),
         E("details",{open:true},E("summary",null,"Start from a style"),pr),
         E("details",{open:true},E("summary",null,"Background"),
           sel("bgType","Fill",[["color","One colour"],["gradient","Gradient"]]),
@@ -250,7 +275,7 @@
           sel("bgFit","Picture fit",[["cover","Fill the page"],["contain","Whole picture"],["tile","Tile it"]]),
           sel("bgPos","Picture anchor",[["center","Centre"],["top","Top"],["bottom","Bottom"],["left","Left"],["right","Right"]]),
           range("bgImgOpacity","Picture strength",0,100,1,"%"),range("bgImgBlur","Picture blur",0,30,1,"px"),
-          sel("overlay","Pattern",[["none","None"],["bubbles","Bubbles"],["sparkles","Sparkles"],["stars","Stars"],["hearts","Hearts"],["dots","Dots"],["grid","Grid"],["stripes","Stripes"],["scanlines","Scanlines"],["grain","Paper grain"]]),
+          sel("overlay","Pattern",[["none","None"],["bubbles","Bubbles"],["waves","Waves"],["laurels","Laurels"],["sparkles","Sparkles"],["stars","Stars"],["hearts","Hearts"],["dots","Dots"],["grid","Grid"],["stripes","Stripes"],["scanlines","Scanlines"],["grain","Paper grain"]]),
           color("overlayColor","Pattern colour"),range("overlayOpacity","Pattern strength",0,100,1,"%")),
         E("details",null,E("summary",null,"Colours"),color("text","Text"),color("muted","Quiet text"),color("heading","Headings"),color("link","Links"),color("accent","Accent")),
         E("details",null,E("summary",null,"Cards and borders"),color("card","Card colour"),range("cardAlpha","Card opacity",0,100,1,"%"),range("blur","Frosted glass",0,30,1,"px"),
@@ -270,6 +295,9 @@
           (()=>{const i=E("textarea",{spellcheck:false,placeholder:".enc-card { transform: rotate(-1deg) }",onchange:()=>set("css",i.value)});i.value=st.css||"";return i})()),
         E("details",null,E("summary",null,"Save, share and reset"),
           E("div",{class:"ps-row"},
+            (ACAD.canon&&ACAD.canon.edition==="admin")?E("button",{type:"button",class:"ps-b",title:"Download every style and Keeper pick made in this browser as one file, for canon",
+              onclick:async()=>{const n=await canonBundle();note.textContent=n?"Downloaded everspire_canon_changes.json. Give it to Claude to make it canon for everyone.":"Nothing in this browser differs from canon."}},"Send to canon"):null,
+            CANON()[g]&&all()[g]?E("button",{type:"button",class:"ps-b",onclick:()=>{put(g,null);st=Object.assign({},DEF,get(g)||{});delete st.canon;const b=dlg.querySelector(".enc-body");apply(b,g,get(g));redraw()}},"Back to the canon style"):null,
             E("button",{type:"button",class:"ps-b",onclick:exportStyle},"Export to a file"),
             E("button",{type:"button",class:"ps-b",onclick:()=>imp.click()},"Import a file"),
             E("button",{type:"button",class:"ps-b",onclick:async()=>{if(!confirm("Clear "+HN(g)+"'s page style in this browser?"))return;for(const s of ["bg","banner","font"]){await fput(g+":"+s,null);forget(g+":"+s)}
@@ -282,11 +310,9 @@
     const imp=E("input",{type:"file",accept:".json,application/json",style:{display:"none"},onchange:async()=>{const f=imp.files[0];if(!f)return;
       try{const d=JSON.parse(await f.text());if(!d||d.format!=="everspire-pagestyle")throw new Error("not a page style file");
         for(const [sl,url] of Object.entries(d.files||{})){const b=url?await (await fetch(url)).blob():null;await fput(g+":"+sl,b);forget(g+":"+sl)}
-        st=Object.assign({},DEF,d.style||{});live();redraw();note.textContent="Imported."}catch(e){note.textContent="That file could not be imported: "+e.message}}});
-    async function exportStyle(){const files={};
-      for(const sl of ["bg","banner","font"]){const b=await fget(g+":"+sl);if(b)files[sl]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}
-      const o={};Object.keys(st).forEach(k=>{if(st[k]!==DEF[k])o[k]=st[k]});
-      const blob=new Blob([JSON.stringify({format:"everspire-pagestyle",v:1,girl:g,style:o,files},null,1)],{type:"application/json"});
+        st=Object.assign({},DEF,d.style||{},d.files&&d.files.font?{font:d.fontName||"font"}:{},d.files&&d.files.bg?{bgImg:"1"}:{},d.files&&d.files.banner?{bannerImg:"1"}:{});live();redraw();note.textContent="Imported."}catch(e){note.textContent="That file could not be imported: "+e.message}}});
+    async function exportStyle(){const p=await pack(g,st);
+      const blob=new Blob([JSON.stringify(Object.assign({format:"everspire-pagestyle",v:1,girl:g},p),null,1)],{type:"application/json"});
       const a=E("a",{href:URL.createObjectURL(blob),download:g+"_page_style.json"});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
     panel.append(E("header",null,E("b",null,"Style ",HN(g),"'s page"),E("button",{type:"button",class:"ps-b",onclick:()=>panel.remove()},"Done")),inner,imp);
     redraw();dlg.append(panel);
