@@ -1878,7 +1878,12 @@ const START=(()=>{
       check(e);if(put(T,g))rebuildDependents(T.id);   /* v172: only a replaced entry can have dependents to rebuild */
     });
   }
-  return{add,item,option,group,resolve,problems,RAW,peek,view,bare:bareView,trait,outTrait,rowHouse,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,keep:stash,defer,deferAll,maker:(t,f)=>{const k=t&&t[MK];return k&&k[f]?k[f].bind(k):undefined},hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
+  /* 2026-12 (3.43): a look built on another (its base) works its fields out once; if the base's own look is replaced
+     afterwards (an original girl's saved look, applied at part-13), its children must be worked out again from it.
+     refresh(ids) puts the getters back on every look whose base chain reaches one of ids, for fields not changed by hand. */
+  function refresh(ids){const want=new Set(ids),hit=[];const reach=t=>{let n=0,e=t&&t[REC];while(e&&e.base&&n++<40){if(want.has(e.base))return true;const b=tplById(e.base);e=b&&b[REC]}return false};
+    TEMPLATES.forEach(t=>{if(!t||!t[REC]||want.has(t.id)||!reach(t))return;["pal","c","outfit"].forEach(f=>{if(!pending(t,f)){Object.defineProperty(t,f,ACC[f]);hit.push(t.id)}})});return hit}
+  return{add,item,option,group,resolve,problems,RAW,peek,view,refresh,bare:bareView,trait,outTrait,rowHouse,direct:t=>pending(t,"c")&&!!t[REC]&&!(t[MK]&&t[MK].c),pending,before,keep:stash,defer,deferAll,maker:(t,f)=>{const k=t&&t[MK];return k&&k[f]?k[f].bind(k):undefined},hook,patchOut,managed:t=>!!t&&t[SEQ]!==undefined};
 })();
 
 /* ---- v108: Fox, Peacock and Flamingo houses (students; their headmistresses are added in the next block) ---- */

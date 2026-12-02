@@ -92,7 +92,7 @@
     groups:{take:t=>cj(t),put:(t,d)=>d.forEach(dg=>{const g=t.find(x=>x.id===dg.id);if(g){Object.keys(g).forEach(k=>{if(!(k in dg))delete g[k]});Object.assign(g,cj(dg))}else t.push(cj(dg))})},
     rel:{take:t=>{const o={};RELK.forEach(k=>{if(t[k]!==undefined)o[k]=cj(t[k])});return o},put:(t,d)=>RELK.forEach(k=>{if(d[k]!==undefined)t[k]=cj(d[k])})},
     looks:{take:t=>{const o={};(ACAD.HOUSES||[]).forEach(h=>{const lk=lookOf(t(h+"robes"));if(lk)o[h]=lk});return o},
-      put:(t,d)=>Object.entries(d).forEach(([h,lk])=>{const tp=t(h+"robes");if(tp&&lk){tp.pal=cj(lk.pal);tp.c=cj(lk.c);tp.outfit=cj(lk.outfit)}})},
+      put:(t,d)=>{const ch=[];Object.entries(d).forEach(([h,lk])=>{const tp=t(h+"robes");if(tp&&lk){const was=JSON.stringify([tp.c,tp.pal]);tp.pal=cj(lk.pal);tp.c=cj(lk.c);tp.outfit=cj(lk.outfit);if(JSON.stringify([tp.c,tp.pal])!==was)ch.push(h+"robes")}});if(ch.length&&typeof START!=="undefined"&&START.refresh)START.refresh(ch)}},
     places:{take:t=>cj(t),put:(t,d)=>t.splice(0,t.length,...cj(d))},
     history:{take:t=>({hist:cj(t.hist),open:cj(t.open)}),put:(t,d)=>{t.hist.splice(0,t.hist.length,...cj(d.hist));t.open.splice(0,t.open.length,...cj(d.open))}},
     factions:{take:t=>cj(t),put:(t,d)=>d.forEach(df=>{const f=t.find(x=>x.id===df.id);if(f)Object.assign(f,cj(df));else t.push(cj(df))})},
