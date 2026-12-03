@@ -196,10 +196,17 @@ if(typeof ACAD!=="undefined"&&ACAD.canonApply&&typeof tplById==="function")ACAD.
 #encDlg .enc-cover .dawn{background:linear-gradient(170deg,#f7d39a 0%,#e9a25f 40%,#c96a5d 100%)}
 #encDlg .enc-cover .dusk{background:linear-gradient(190deg,#2a2160 0%,#4b3586 45%,#7b4f9e 100%)}
 #encDlg .enc-cover svg.tower{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;pointer-events:none}
+#encDlg .enc-cover.painted{background:#1b1530 var(--cover) center 38%/cover no-repeat;min-height:480px}
+#encDlg .enc-cover.painted::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(180deg,rgba(14,10,30,0) 0%,rgba(14,10,30,.55) 55%,rgba(14,10,30,.82) 100%);pointer-events:none;z-index:1}
+#encDlg .enc-cover.painted .dawn,#encDlg .enc-cover.painted .dusk{background:none}
+#encDlg .enc-cover.painted svg.tower{display:none}
+#encDlg .enc-cover.painted .dawn .side,#encDlg .enc-cover.painted .dawn a{color:#fff3df}
+#encDlg .enc-cover.painted .side h2,#encDlg .enc-cover.painted .side p{text-shadow:0 1px 8px rgba(10,6,24,.75)}
 #encDlg .enc-cover .ttl{z-index:2;position:absolute;left:0;right:0;top:34px;text-align:center;font-family:var(--e-serif)}
 #encDlg .enc-cover .ttl h1{margin:0;font-size:60px;font-weight:700;line-height:1;text-shadow:0 2px 18px rgba(20,10,40,.45)}
 #encDlg .enc-cover .ttl p{margin:8px 0 0;font-size:20px;font-style:italic;text-shadow:0 1px 10px rgba(20,10,40,.5)}
-#encDlg .enc-cover .side{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:0 34px 30px}
+#encDlg .enc-cover .side{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;padding:250px 34px 26px;height:100%;box-sizing:border-box}
+#encDlg .enc-cover .side p{min-height:2.9em}
 #encDlg .enc-cover .side.r{align-items:flex-end;text-align:right}
 #encDlg .enc-cover .side h2{font-family:var(--e-serif);font-size:30px;margin:0 0 4px;font-weight:700}
 #encDlg .enc-cover .side p{margin:0 0 10px;font-size:14px;max-width:30ch;opacity:.95}
@@ -207,8 +214,8 @@ if(typeof ACAD!=="undefined"&&ACAD.canonApply&&typeof tplById==="function")ACAD.
 #encDlg .enc-cover .dawn .side, #encDlg .enc-cover .dawn{color:#3a1f12}
 #encDlg .enc-cover .dawn a{color:#3a1f12}
 #encDlg .enc-crests{display:flex;gap:8px;flex-wrap:wrap}
-#encDlg .enc-cover .side.r .enc-crests{justify-content:flex-end}
-#encDlg .enc-crests a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;font-size:12px;font-weight:600;width:64px}
+#encDlg .enc-cover .side.r .enc-crests{justify-content:flex-end}#encDlg .enc-cover .side{position:relative;inset:auto;transform:none;visibility:visible;background:none;overflow:visible;transition:none;z-index:2}
+#encDlg .enc-crests a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-decoration:none;font-size:12px;font-weight:600;width:64px;height:76px;line-height:1.15;text-align:center}
 #encDlg .enc-crests img{width:44px;height:44px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));transition:transform .15s}
 #encDlg .enc-crests a:hover img{transform:translateY(-2px)}
 #encDlg .enc-home{padding:26px 40px 70px;max-width:1180px}
@@ -268,7 +275,8 @@ if(typeof ACAD!=="undefined"&&ACAD.canonApply&&typeof tplById==="function")ACAD.
   #encDlg .enc-cover svg.tower{opacity:.25}
   #encDlg .enc-cover .ttl{position:relative;top:0;padding:24px 16px 6px;background:#2a2160}
   #encDlg .enc-cover .ttl h1{font-size:40px}
-  #encDlg .enc-cover .side,#encDlg .enc-cover .side.r{padding:18px 16px;align-items:flex-start;text-align:left}
+  #encDlg .enc-cover .side,#encDlg .enc-cover .side.r{padding:18px 16px;align-items:flex-start;text-align:left;height:auto}
+  #encDlg .enc-cover.painted{background:#1b1530 var(--cover) center top/100% auto no-repeat;min-height:0}#encDlg .enc-cover.painted::after{display:none}#encDlg .enc-cover.painted .ttl{padding-top:40%;background:linear-gradient(180deg,rgba(27,21,48,0) 0,rgba(27,21,48,0) 35%,rgba(27,21,48,.85) 70%,#1b1530 100%)}#encDlg .enc-cover{display:flex;flex-direction:column}#encDlg .enc-cover .ttl{order:-1}
   #encDlg .enc-cover .side.r .enc-crests{justify-content:flex-start}
   #encDlg .enc-top{flex-wrap:wrap}
   #encDlg .enc-search{order:3;flex-basis:100%;max-width:none}
@@ -529,7 +537,9 @@ hive:{history:"The Hive grew up around the Academy's old apiary and the moth-lit
 <g fill="#fff"><circle cx="330" cy="40" r="1.6"/><circle cx="360" cy="90" r="1.2"/><circle cx="300" cy="120" r="1"/><circle cx="372" cy="30" r="1"/><circle cx="250" cy="60" r="1.3"/><circle cx="345" cy="160" r="1"/></g>
 <circle cx="58" cy="70" r="20" fill="#fff4d6" opacity=".7"/></svg>`;
   ENC.page("home",{title:"Everspire Academy",sec:null,crumbs:[],build:el=>{
-    const cover=E("section",{class:"enc-cover","aria-label":"Everspire Academy"});
+    /* 3.56: a Codex painting of the castle at dawn and dusk (assets/enc/cover.webp); the drawn tower stays as the fallback */
+    const cover=E("section",{class:"enc-cover painted","aria-label":"Everspire Academy"});
+    {const im=new Image();im.onerror=()=>cover.classList.remove("painted");im.src="assets/enc/cover.webp";cover.style.setProperty("--cover","url(assets/enc/cover.webp)")}
     ENC.FACTIONS.filter(f=>!f.neutral).forEach((f,i)=>{
       cover.append(E("div",{class:f.id},E("div",{class:"side"+(i?" r":"")},
         E("h2",null,lnk("faction:"+f.id,f.name)),E("p",null,f.id==="dawn"?"Honor, tradition and the open hand. Those who protect.":f.id==="dusk"?"Ambition, secrets and the closed fist. Those who want.":(f.tagline||f.motto||"")),
