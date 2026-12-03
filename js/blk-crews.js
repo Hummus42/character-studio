@@ -22,6 +22,12 @@
 #encDlg .crew-row .faces{display:flex}
 #encDlg .crew-row .faces img{width:44px;height:44px;border-radius:50%;margin-right:-10px;border:2px solid var(--e-bg,#1b1830);object-fit:cover}`;
   document.head.append(E("style",{id:"crewsCss"},css));
+  /* 2026-12-03 (owner): each crew has its own crest, drawn like the group crests (16x16 pixel shield, rows + colours in the crew file) */
+  const crestCache={};
+  const crest=(c,size)=>{if(!c.crest)return null;let u=crestCache[c.id];if(!u){const cv=document.createElement("canvas");cv.width=cv.height=16;const x=cv.getContext("2d");
+      c.crest.rows.forEach((row,y)=>{for(let i=0;i<16;i++){const ch=row[i];if(!ch||ch===".")continue;x.fillStyle=c.crest.cols[ch]||"#f0f";x.fillRect(i,y,1,1)}});u=crestCache[c.id]=cv.toDataURL("image/png")}
+    return E("img",{src:u,alt:"",class:"enc-px crew-crest",width:size,height:size,style:{width:size+"px",height:size+"px",imageRendering:"pixelated",flex:"none"}})};
+  ENC.crewCrest=crest;
   const head=h=>E("img",{src:`assets/portraits/${h}.h.webp`,alt:HN(h),loading:"lazy",decoding:"async"});
   const member=h=>{const b=(typeof BIOS==="object"&&BIOS[h])||{};return E("a",{href:"#",class:"crew-m",onclick:ev=>{ev.preventDefault();ENC.go("house:"+h)}},
     E("img",{src:`assets/portraits/${h}.c.webp`,alt:HN(h),loading:"lazy",decoding:"async"}),E("b",null,HN(h)),b.fullName?E("small",null,b.fullName):null)};
@@ -31,10 +37,10 @@
   ENC.page("crews",{title:"Crews",short:"Crews",sec:"groups",crumbs:["groups"],build:el=>{
     el.append(E("article",{class:"enc-article"},E("h1",{class:"enc-title"},"Crews"),
       E("p",{class:"enc-lead"},"Some friendships ignore the Houses entirely. A crew is a circle of girls from all over the Academy, bound by where they come from or what they share."),
-      CREWS.map(c=>E("a",{href:"#",class:"crew-row",onclick:ev=>{ev.preventDefault();ENC.go("crew:"+c.id)}},E("span",{class:"faces"},c.members.map(head)),
+      CREWS.map(c=>E("a",{href:"#",class:"crew-row",onclick:ev=>{ev.preventDefault();ENC.go("crew:"+c.id)}},crest(c,48),E("span",{class:"faces"},c.members.map(head)),
         E("span",null,E("b",null,c.name),E("br"),E("small",null,c.members.map(HN).join(", ")))))))}});
   CREWS.forEach(c=>ENC.page("crew:"+c.id,{title:c.name,short:c.short||c.name,sec:"groups",crumbs:["groups","crews"],build:el=>{
-    const art=E("article",{class:"enc-article"},E("h1",{class:"enc-title"},c.name),c.also?E("p",{class:"enc-note"},"Also called "+c.also+"."):null,
+    const art=E("article",{class:"enc-article"},E("h1",{class:"enc-title",style:{display:"flex",alignItems:"center",gap:"14px"}},crest(c,64),c.name),c.also?E("p",{class:"enc-note"},"Also called "+c.also+"."):null,
       c.motto?E("p",{class:"enc-p"},E("i",null,"“"+c.motto+"”")):null,E("p",{class:"enc-lead"},c.lead),
       E("div",{class:"crew-grid"},c.members.map(member)));
     if(c.cgs&&c.cgs[0])art.append(cg(c,c.cgs[0]));
@@ -58,5 +64,5 @@
   const bh=ENC.buildHouse;
   if(bh)ENC.buildHouse=function(el,h){bh.apply(this,arguments);try{const cs=ACAD.crewsOf(h);if(!cs.length)return;const side=el.querySelector(".enc-side");if(!side)return;
     side.append(E("div",{class:"enc-card"},E("h4",null,cs.length>1?"Her crews":"Her crew"),
-      ...cs.map(c=>E("p",{class:"enc-note",style:{marginTop:0}},lnk("crew:"+c.id,c.name),": ",c.members.filter(x=>x!==h).map((x,i)=>[i?", ":"",lnk("house:"+x,HN(x))]).flat()))))}catch(e){console.warn("[crews]",e)}};
+      ...cs.map(c=>E("p",{class:"enc-note",style:{marginTop:0,display:"flex",gap:"8px",alignItems:"flex-start"}},crest(c,28),E("span",null,lnk("crew:"+c.id,c.name),": ",c.members.filter(x=>x!==h).map((x,i)=>[i?", ":"",lnk("house:"+x,HN(x))]).flat())))))}catch(e){console.warn("[crews]",e)}};
 }catch(e){console.warn("[crews]",e)}})();
