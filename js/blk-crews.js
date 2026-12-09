@@ -32,6 +32,7 @@
 #encDlg .crew-nav button:hover,#encDlg .crew-chip:hover{border-color:var(--cb)}
 #encDlg .crew-nav button span,#encDlg .crew-chip span{opacity:.7;font-weight:500}
 #encDlg .crew-chip.on{background:var(--cb);border-color:var(--cb);color:var(--cbi,#111)}
+#encDlg .crew-tp img{box-shadow:none;border-radius:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 #encDlg .crew-strip-nav{flex-wrap:nowrap;overflow-x:auto}
 #encDlg .crew-strip-nav button{padding:0;border-radius:6px;overflow:hidden;flex:none}
 #encDlg .crew-strip-nav img{width:72px;height:49px;object-fit:cover;display:block}
@@ -184,7 +185,7 @@
         el.append(banner(c,{title:x.title,kind:c.name+". After dark (18+)"+(x.girl?": "+HN(x.girl):"")+".",pills:[pill(c.name,()=>ENC.go("crew:"+c.id))]}));
         const art=E("article",{class:"enc-article crew-page",style:vars(c)});el.append(art);
         const draw=()=>{art.textContent="";if(!ok18()){art.append(gate18(draw));return}
-          const figs=x.parts.map((pt,k)=>E("figure",{class:"crew-cg",id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
+          const figs=x.parts.map((pt,k)=>E("figure",{class:"crew-cg"+(x.transparent?" crew-tp":""),id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
           const strip=E("nav",{class:"crew-nav crew-strip-nav","aria-label":"Pictures"},x.parts.map((pt,k)=>E("button",{type:"button",title:"Picture "+(k+1),onclick:()=>jump(figs[k],art)},
             E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"}))));
           art.append(strip,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
