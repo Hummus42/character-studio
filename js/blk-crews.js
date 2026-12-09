@@ -105,6 +105,7 @@
   const pill=(t,fn)=>E("a",{href:"#",class:"pill",onclick:ev=>{ev.preventDefault();fn()}},t);
   const storyId=(c,s)=>"crewstory:"+c.id+":"+s.img;
   const darkId=(c,x)=>"crewdark:"+c.id+":"+(x.id||x.img);
+  const darkCast=x=>(x.cast||(x.girl?[x.girl]:[])).filter(h=>HS.has(h));
   const ok18=()=>ACAD.RX_ADULT&&ACAD.RX_ADULT.ok18?ACAD.RX_ADULT.ok18():(()=>{try{return localStorage.getItem("everspire.adult18")==="1"}catch(e){return false}})();
   const gate18=redraw=>E("div",null,E("p",{class:"enc-note"},"Sexually explicit scenes between adult characters. Confirm you are 18 or over to show them."),
     E("button",{type:"button",class:"enc-load",onclick:()=>{try{localStorage.setItem("everspire.adult18","1")}catch(e){}redraw()}},"I am 18 or over, show them"));
@@ -167,32 +168,31 @@
         const box=E("div");art.append(sec("after","After dark (18+)",c.scenes.length),box);
         const draw=()=>{box.textContent="";
           if(!ok18()){box.append(gate18(draw));return}
-          const long=c.scenes.filter(x=>x.parts),short=c.scenes.filter(x=>!x.parts);
-          if(long.length)box.append(E("div",{class:"crew-cards"},long.map(x=>E("a",{href:"#",class:"crew-card",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,x))}},
+          /* 3.97 (owner): every After dark scene is a card opening its own page, the one-picture ones included */
+          box.append(E("div",{class:"crew-cards"},c.scenes.map(x=>{const n=x.parts?x.parts.length:1,who=darkCast(x);return E("a",{href:"#",class:"crew-card",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,x))}},
             E("img",{class:"th",src:`assets/crews/${x.before||x.img}.webp`,alt:"",loading:"lazy",decoding:"async"}),
-            E("div",{class:"cb"},E("span",{class:"no"},x.parts.length+" pictures"),E("b",null,x.title),
-              x.girl?E("span",{class:"crew-faces"},head(x.girl),E("small",null,HN(x.girl))):null,E("p",null,teaser(x)))))));
-          short.forEach(x=>{const f=E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.img}.webp`,alt:x.title,loading:"lazy",decoding:"async"}),E("h4",null,x.title));
-            box.append(f,...x.p.map(t=>E("p",{class:"enc-p"},md(t))))})};
+            E("div",{class:"cb"},E("span",{class:"no"},n===1?"1 picture":n+" pictures"),E("b",null,x.title),
+              who.length?E("span",{class:"crew-faces"},who.map(h=>head(h)),E("small",null,who.map(HN).join(", "))):null,E("p",null,teaser(x))))})))};
         draw()}
       secs.forEach(([h,label,n])=>nav.append(E("button",{type:"button",onclick:()=>jump(h,art)},label,n?E("span",null,String(n)):null)));
       if(secs.length<2)nav.remove();
       el.append(art);
       if(jumpTo){const id=jumpTo;jumpTo=null;setTimeout(()=>{const t=art.querySelector("#crew-"+c.id+"-"+id);if(t)jump(t,art)},60)}}});
     /* 3.87: one page per long After dark story, behind the 18+ gate; a strip of every picture to jump around */
-    (c.scenes||[]).filter(x=>x.parts).forEach(x=>{const longs=c.scenes.filter(y=>y.parts),i=longs.indexOf(x),prev=longs[i-1],next=longs[i+1];
+    (c.scenes||[]).forEach(x=>{const longs=c.scenes,i=longs.indexOf(x),prev=longs[i-1],next=longs[i+1];
+      const PT=x.parts||[{img:x.img,p:x.p}],intro=x.parts?x.p:[];
       ENC.page(darkId(c,x),{title:x.title,short:x.title,sec:"groups",crumbs:["groups","crews","crew:"+c.id],kind:c.name+", after dark",build:el=>{
-        el.append(banner(c,{title:x.title,kind:c.name+". After dark (18+)"+(x.girl?": "+HN(x.girl):"")+".",pills:[pill(c.name,()=>ENC.go("crew:"+c.id))]}));
+        el.append(banner(c,{title:x.title,kind:c.name+". After dark (18+)"+(darkCast(x).length?": "+darkCast(x).map(HN).join(" and "):"")+".",pills:[pill(c.name,()=>ENC.go("crew:"+c.id))]}));
         const art=E("article",{class:"enc-article crew-page",style:vars(c)});el.append(art);
         const draw=()=>{art.textContent="";if(!ok18()){art.append(gate18(draw));return}
-          const figs=x.parts.map((pt,k)=>E("figure",{class:"crew-cg"+(x.transparent?" crew-tp":""),id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
-          const strip=E("nav",{class:"crew-nav crew-strip-nav","aria-label":"Pictures"},x.parts.map((pt,k)=>E("button",{type:"button",title:"Picture "+(k+1),onclick:()=>jump(figs[k],art)},
+          const figs=PT.map((pt,k)=>E("figure",{class:"crew-cg"+(x.transparent?" crew-tp":""),id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
+          const strip=PT.length<2?null:E("nav",{class:"crew-nav crew-strip-nav","aria-label":"Pictures"},PT.map((pt,k)=>E("button",{type:"button",title:"Picture "+(k+1),onclick:()=>jump(figs[k],art)},
             E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"}))));
           /* 3.89: the moment before, a clothed CG of what she was doing, opens the story */
-          art.append(strip,x.before?E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.before}.webp`,alt:"",decoding:"async"})):null,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
+          art.append(strip,x.before?E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.before}.webp`,alt:"",decoding:"async"})):null,...intro.map(t=>E("p",{class:"enc-p"},md(t))));
           /* 3.92: the in-between step, her undressing (a Codex CG), after the intro */
           if(x.strip)art.append(E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.strip}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.stripP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
-          x.parts.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
+          PT.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
               prev?E("a",{href:"#",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,prev))}},E("small",null,"← Previous"),prev.title):E("span"),
