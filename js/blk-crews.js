@@ -190,6 +190,8 @@
             E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"}))));
           /* 3.89: the moment before, a clothed CG of what she was doing, opens the story */
           art.append(strip,x.before?E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.before}.webp`,alt:"",decoding:"async"})):null,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
+          /* 3.92: the in-between step, her undressing (a Codex CG), after the intro */
+          if(x.strip)art.append(E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.strip}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.stripP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
           x.parts.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
