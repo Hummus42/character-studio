@@ -464,7 +464,7 @@
   L.forEach(([suf,name,cat,oname,items,ex,po,set,tags,theme,c])=>{
     const label="Academy "+name;
     ACAD.set(label,after,suf,theme.replace(/^an? /,""),"boudoir",{tags:["after dark","explicit"].concat(tags.split(",").slice(0,4).map(s=>s.trim())),oname,c:Object.assign({age:"woman"},c||{})},
-      H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
+      EV_MAP("afterdark",H,(h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
     after=label;notes[suf]=tags;
     /* each girl's own light in the setting */
     H.forEach(h=>START.patchOut(h+suf,{must:must(set,h),notes:tags}));

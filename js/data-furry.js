@@ -32,7 +32,7 @@
   Object.values(PO).forEach(p=>{try{ACAD.opts("posture",p,"Furry")}catch(e){}});
   try{ACAD.opts("expression",ex,"Furry")}catch(e){}
   ACAD.set("Academy Furry","Academy Au Naturel","fzx","furry","boudoir",{tags:["after dark","furry","nude"],oname:"Furry",c:{age:"woman"}},
-    H.map((h,i)=>{const b=D[h][1];return[h,{},ex[i%ex.length],PO[b][i%3],"a furry "+D[h][0].split(",")[0],{}]}));
+    EV_MAP("furry",H,(h,i)=>{const b=D[h][1];return[h,{},ex[i%ex.length],PO[b][i%3],"a furry "+D[h][0].split(",")[0],{}]}));
   H.forEach(h=>{const t=tplById(h+"fzx");if(!t)return;const [a,b,sp,f]=D[h];
     t.name="Furry "+a.split(",")[0].replace(/^(a|an) /,"")+" ("+ACAD.cap(h)+")";
     t.c=Object.assign({},t.c,{skinFinish:BODY[b][1]});

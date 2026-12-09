@@ -1702,7 +1702,7 @@
   const SP=["hanging upside down from a web line","crouched on a brick wall, one hand flat on the bricks","swinging through the city on a web line","perched on a gargoyle above the street"];
   set("Academy Spider Heroines","Academy Superheroines","spider","spider heroine","costume",{tags:["spider heroine","web suit","superhero","costume"],oname:"Web suit",c:{skinFinish:"sweat-sheened skin"},
     must:must("a city at night seen from the rooftops, web lines strung between the towers")},
-    H.map((h,i)=>[h,{top:["{c} web-suit bodysuit with {c2} web-line patterning and a plunging neckline","@primary",null,"@secondary"],maskAccessory:["{c} web-patterned eye mask","@primary"],
+    EV_MAP("part08web",H,(h,i)=>[h,{top:["{c} web-suit bodysuit with {c2} web-line patterning and a plunging neckline","@primary",null,"@secondary"],maskAccessory:["{c} web-patterned eye mask","@primary"],
       gloves:["{c} long web-patterned gloves","@primary"],legwear:["{c} web-patterned thigh-high boots","@primary"]},EX[h],h==="penguin"?"perched on a gargoyle above the street":SP[i%4],"a spider heroine",
       {more:[{oname:"Web-torn",look:"boudoir",items:{top:["{c} web-suit bodysuit torn open down to the navel","@primary"],maskAccessory:["{c} web-patterned eye mask","@primary"],
         legwear:["{c} web-patterned thigh-high boots","@primary"]}}]}]));
@@ -2002,7 +2002,7 @@
      o: {tags, oname, must, c, theme, main(h,i), poses[], ex:"sultry"|map, second:{oname, look, items(h,i)}, per:{house:{pose, ex, items, second, c, must, more}}} */
   function quick(label,after,suf,nameSuf,look,o){
     const per=o.per||{},exm=o.ex==="sultry"?SX:(o.ex||EX);
-    const rows=H.map((h,i)=>{const p=per[h]||{};
+    const rows=EV_MAP("part08rows",H,(h,i)=>{const p=per[h]||{};
       const items=clean(Object.assign({},o.main(h,i),p.items||{}));reg(items,"US",look);
       const pose=p.pose||o.poses[i%o.poses.length],ex=p.ex||exm[h]||EX[h];
       START.option("posture",pose,"Posture");START.option("expression",ex,"Sultry (adult)");

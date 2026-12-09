@@ -448,7 +448,7 @@
   const cyc=(l,i)=>l[i%l.length];
   function quick(label,after,suf,nameSuf,look,o){
     const per=o.per||{},exm=o.ex==="sultry"?SX:(o.ex||EX);
-    const rows=H.map((h,i)=>{const p=per[h]||{};
+    const rows=EV_MAP("part09a",H,(h,i)=>{const p=per[h]||{};
       const items=clean(Object.assign({},o.main(h,i),p.items||{}));reg(items,"US",look);
       const pose=p.pose||(o.pose?o.pose(h,i):cyc(o.poses,i)),ex=p.ex||exm[h]||EX[h];
       START.option("posture",pose,"Posture");START.option("expression",ex,"Sultry (adult)");
@@ -1152,7 +1152,7 @@
   const cyc=(l,i)=>l[i%l.length];
   function quick(label,after,suf,nameSuf,look,o){
     const per=o.per||{},exm=o.ex==="sultry"?SX:(o.ex||EX);
-    const rows=H.map((h,i)=>{const p=per[h]||{};
+    const rows=EV_MAP("part09b",H,(h,i)=>{const p=per[h]||{};
       const items=clean(Object.assign({},o.main(h,i),p.items||{}));reg(items,"US",look);
       const pose=p.pose||(o.pose?o.pose(h,i):cyc(o.poses,i)),ex=p.ex||exm[h]||EX[h];
       START.option("posture",pose,"Posture");START.option("expression",ex,"Sultry (adult)");

@@ -49,9 +49,9 @@
   L.forEach(([suf,name,oname,items,second,ex,po,set,tags,theme,c],n)=>{
     const label="Academy "+name;
     ACAD.set(label,after,suf,theme.replace(/^a(n)? /,""),"costume",{tags:["siren","fantasy","revealing","lewd"],oname,c},
-      H.map((h,i)=>[h,items,ex[(i+n)%ex.length],po[(i+n*2)%po.length],theme,{more:[second]}]));
+      EV_MAP("sirens",H,(h,i)=>[h,items,ex[(i+n)%ex.length],po[(i+n*2)%po.length],theme,{more:[second]}]));
     after=label;
-    H.forEach((h,i)=>START.patchOut(h+suf,{must:must(set[(i+n)%set.length]),notes:tags}));
+    EV_EACH("sirens",H,(h,i)=>START.patchOut(h+suf,{must:must(set[(i+n)%set.length]),notes:tags}));
   });
   ACAD.SIRENS={looks:L.length,girls:H.length};
 })();

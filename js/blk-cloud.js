@@ -28,6 +28,15 @@
       return id},
     async mine(){const sb=await get();return must(await sb.from("submissions").select("id,title,status,review_note,created_at,reviewed_at").order("created_at",{ascending:false}))},
     async withdraw(id){const sb=await get();must(await sb.from("submissions").update({status:"withdrawn"}).eq("id",id))},
+    /* 3.80: her Gallery, your own pictures in your account (private "gallery" bucket, <user id>/<house>/<file>; each
+       person reaches only her own folder) */
+    async galList(h){const sb=await get(),u=await api.user();if(!u)return null;const dir=u.id+"/"+h;
+      return must(await sb.storage.from("gallery").list(dir,{limit:500})).filter(x=>x.id&&x.name).map(x=>dir+"/"+x.name)},
+    async galUp(h,blob){const sb=await get(),u=await api.user();if(!u)throw new Error("Sign in first.");
+      const type=blob.type||"image/webp",path=u.id+"/"+h+"/"+uuid()+(type==="image/jpeg"?".jpg":type==="image/png"?".png":".webp");
+      must(await sb.storage.from("gallery").upload(path,blob,{contentType:type,upsert:false}));return path},
+    async galGet(path){const sb=await get();return must(await sb.storage.from("gallery").download(path))},
+    async galDel(path){const sb=await get();must(await sb.storage.from("gallery").remove([path]))},
     /* the owner's queue */
     async queue(){const sb=await get();return must(await sb.from("submissions").select("*").order("created_at",{ascending:false}))},
     async open(row){const sb=await get();const b=must(await sb.storage.from("submissions").download(row.file_path));return JSON.parse(await b.text())},

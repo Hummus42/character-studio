@@ -105,7 +105,7 @@
   L.forEach(([suf,name,oname,items,ex,po,set,tags,theme,c])=>{
     const label="Academy "+name;
     ACAD.set(label,after,suf,theme.replace(/^an? /,""),"casual",{tags:["everyday","revealing"].concat(tags.split(",").slice(0,4).map(s=>s.trim())),oname,c:Object.assign({age:"woman"},c||{})},
-      H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
+      EV_MAP("casual",H,(h,i)=>[h,items,ex[i%ex.length],po[i%po.length],theme,{}]));
     after=label;labels.push(label);
     H.forEach(h=>START.patchOut(h+suf,{must:must(set),notes:tags}));
   });

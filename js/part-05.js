@@ -2941,9 +2941,9 @@
   const H=ACAD.HOUSES,pick=(a,i)=>a[i%a.length];
   const legs=[GS,ST],toys=["pink vibrator","wand massager","silk blindfold","pair of handcuffs",null];
   set("Academy Office Hours","Academy Locker Room","office","office hours","boudoir",cfgO,
-    H.map((h,i)=>O(h,pick(legs,i),pick(toys,i),pick(EX,i),pick(OP,i),i,i%3===1)));
+    EV_MAP("part05",H,(h,i)=>O(h,pick(legs,i),pick(toys,i),pick(EX,i),pick(OP,i),i,i%3===1)));
   set("Academy Library After Hours","Academy Office Hours","library","library after hours","boudoir",cfgL,
-    H.map((h,i)=>L(h,pick(legs,i+1),pick(toys,i+2),pick(EX,i+3),pick(LP,i),i+1,i%4===2)));
+    EV_MAP("part05",H,(h,i)=>L(h,pick(legs,i+1),pick(toys,i+2),pick(EX,i+3),pick(LP,i),i+1,i%4===2)));
 })();
 
 /* ===== Starting-point fixes and additions (data only; managed with startkit, newest last) ===== */

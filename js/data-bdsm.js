@@ -69,7 +69,7 @@
   L.filter(r=>KEEP.has(r[0])).forEach(([suf,name,oname,items,ex,po,set,tags])=>{
     const label="Academy "+name;LABELS.push(label);
     ACAD.set(label,after,suf,"BDSM, "+name.toLowerCase(),"edgy",{tags:["after dark","explicit","bdsm","humiliation"],oname,c:Object.assign({age:"woman"},AROUSED)},
-      H.map((h,i)=>[h,items,ex[i%ex.length],po[i%po.length],"BDSM, "+name.toLowerCase(),{}]));
+      EV_MAP("bdsm",H,(h,i)=>[h,items,ex[i%ex.length],po[i%po.length],"BDSM, "+name.toLowerCase(),{}]));
     after=label;
     H.forEach(h=>START.patchOut(h+suf,{must:MUST(set),notes:tags,explicit:true,lewdtag:true}))});
 })();
