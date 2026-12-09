@@ -169,7 +169,7 @@
           if(!ok18()){box.append(gate18(draw));return}
           const long=c.scenes.filter(x=>x.parts),short=c.scenes.filter(x=>!x.parts);
           if(long.length)box.append(E("div",{class:"crew-cards"},long.map(x=>E("a",{href:"#",class:"crew-card",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,x))}},
-            E("img",{class:"th",src:`assets/crews/${x.img}.webp`,alt:"",loading:"lazy",decoding:"async"}),
+            E("img",{class:"th",src:`assets/crews/${x.before||x.img}.webp`,alt:"",loading:"lazy",decoding:"async"}),
             E("div",{class:"cb"},E("span",{class:"no"},x.parts.length+" pictures"),E("b",null,x.title),
               x.girl?E("span",{class:"crew-faces"},head(x.girl),E("small",null,HN(x.girl))):null,E("p",null,teaser(x)))))));
           short.forEach(x=>{const f=E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.img}.webp`,alt:x.title,loading:"lazy",decoding:"async"}),E("h4",null,x.title));
@@ -188,7 +188,8 @@
           const figs=x.parts.map((pt,k)=>E("figure",{class:"crew-cg"+(x.transparent?" crew-tp":""),id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
           const strip=E("nav",{class:"crew-nav crew-strip-nav","aria-label":"Pictures"},x.parts.map((pt,k)=>E("button",{type:"button",title:"Picture "+(k+1),onclick:()=>jump(figs[k],art)},
             E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"}))));
-          art.append(strip,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
+          /* 3.89: the moment before, a clothed CG of what she was doing, opens the story */
+          art.append(strip,x.before?E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.before}.webp`,alt:"",decoding:"async"})):null,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
           x.parts.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
