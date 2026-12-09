@@ -258,10 +258,10 @@
       (ENC.FACTIONS||[]).forEach(f=>{const gs=f.groups.map(G).filter(Boolean);if(!gs.length)return;
         body.append(E("div",{class:"acd-fac"},f.name,E("small",null,gs.length+" groups")),...gs.map(groupRow))});
       /* 2026-11-27: crews (blk-crews.js), picked the same way as a group */
-      const CR=ACAD.CREWS||[];if(CR.length)body.append(E("div",{class:"acd-fac"},"Crews",E("small",null,CR.length+" crews")),...CR.map(c=>E("button",{type:"button",class:"acd-row",onclick:()=>show({k:"crew",id:c.id})},face(c.members[0],28),
+      const CR=ACAD.CREWS||[];if(CR.length)body.append(E("div",{class:"acd-fac"},"Crews",E("small",null,CR.length+" crews")),...CR.map(c=>E("button",{type:"button",class:"acd-row",onclick:()=>show({k:"crew",id:c.id})},(ENC.crewCrest&&ENC.crewCrest(c,28))||face(c.members[0],28),
         E("span",null,E("b",null,c.name),E("span",{class:"k"},c.members.length+" girls · "+c.members.map(HN).join(", "))))))}
     else if(v.k==="crew"){const c=(ACAD.CREWS||[]).find(x=>x.id===v.id);if(!c)return back();title.textContent=c.name;
-      body.append(E("div",{class:"acd-row",style:{cursor:"default"}},face(c.members[0],44),E("span",null,E("b",null,c.name),E("span",{class:"k"},"Crew"+(c.also?" · "+c.also:"")))));
+      body.append(E("div",{class:"acd-row",style:{cursor:"default"}},(ENC.crewCrest&&ENC.crewCrest(c,44))||face(c.members[0],44),E("span",null,E("b",null,c.name),E("span",{class:"k"},"Crew"+(c.also?" · "+c.also:"")))));
       if(c.motto)body.append(E("p",{class:"acd-p"},E("i",null,c.motto)));
       if(c.lead)body.append(E("p",{class:"acd-p muted"},c.lead));
       body.append(E("div",{class:"acd-acts"},E("button",{type:"button",class:"acd-act",onclick:()=>ENC.open("crew:"+c.id)},"Full page")));
