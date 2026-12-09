@@ -195,8 +195,8 @@
           /* 3.98: standing naked and shy, a transparent NovelAI portrait (studio character-only prompt, pose in Notes) */
           if(x.shy)art.append(E("figure",{class:"crew-cg crew-tp",style:{maxWidth:"440px",margin:"22px auto"}},E("img",{src:`assets/crews/${x.shy}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.shyP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
           PT.forEach((pt,k)=>art.append(...(k===N0&&x.bridge?x.bridge.map(t=>E("p",{class:"enc-p"},md(t))):[]),figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
-          /* 4.00-4.01: the morning after, dressed again, torn (NovelAI transparent portrait, studio prompt), before the closing lines */
-          if(x.morning)art.append(E("figure",{class:"crew-cg crew-tp",style:{maxWidth:"440px",margin:"22px auto"}},E("img",{src:`assets/crews/${x.morning}.webp`,alt:"",loading:"lazy",decoding:"async"})));
+          /* 4.00-4.02: the morning after, dressed again, torn: NovelAI transparent portrait (studio prompt) composited on a Codex dawn alley, before the closing lines */
+          if(x.morning)art.append(E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.morning}.webp`,alt:"",loading:"lazy",decoding:"async"})));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
               prev?E("a",{href:"#",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,prev))}},E("small",null,"← Previous"),prev.title):E("span"),
