@@ -180,7 +180,7 @@
       if(jumpTo){const id=jumpTo;jumpTo=null;setTimeout(()=>{const t=art.querySelector("#crew-"+c.id+"-"+id);if(t)jump(t,art)},60)}}});
     /* 3.87: one page per long After dark story, behind the 18+ gate; a strip of every picture to jump around */
     (c.scenes||[]).forEach(x=>{const longs=c.scenes,i=longs.indexOf(x),prev=longs[i-1],next=longs[i+1];
-      const PT=x.parts||[{img:x.img,p:x.p}],intro=x.parts?x.p:[];
+      const PT=(x.parts||[{img:x.img,p:x.p}]).concat(x.group||[]),N0=(x.parts||[1]).length,intro=x.parts?x.p:[];   /* 3.99: group pictures follow the main ones */
       ENC.page(darkId(c,x),{title:x.title,short:x.title,sec:"groups",crumbs:["groups","crews","crew:"+c.id],kind:c.name+", after dark",build:el=>{
         el.append(banner(c,{title:x.title,kind:c.name+". After dark (18+)"+(darkCast(x).length?": "+darkCast(x).map(HN).join(" and "):"")+".",pills:[pill(c.name,()=>ENC.go("crew:"+c.id))]}));
         const art=E("article",{class:"enc-article crew-page",style:vars(c)});el.append(art);
@@ -194,7 +194,7 @@
           if(x.strip)art.append(E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.strip}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.stripP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
           /* 3.98: standing naked and shy, a transparent NovelAI portrait (studio character-only prompt, pose in Notes) */
           if(x.shy)art.append(E("figure",{class:"crew-cg crew-tp",style:{maxWidth:"440px",margin:"22px auto"}},E("img",{src:`assets/crews/${x.shy}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.shyP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
-          PT.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
+          PT.forEach((pt,k)=>art.append(...(k===N0&&x.bridge?x.bridge.map(t=>E("p",{class:"enc-p"},md(t))):[]),figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
               prev?E("a",{href:"#",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,prev))}},E("small",null,"← Previous"),prev.title):E("span"),
