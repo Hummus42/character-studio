@@ -192,6 +192,8 @@
           art.append(strip,x.before?E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.before}.webp`,alt:"",decoding:"async"})):null,...intro.map(t=>E("p",{class:"enc-p"},md(t))));
           /* 3.92: the in-between step, her undressing (a Codex CG), after the intro */
           if(x.strip)art.append(E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.strip}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.stripP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
+          /* 3.98: standing naked and shy, a transparent NovelAI portrait (studio character-only prompt, pose in Notes) */
+          if(x.shy)art.append(E("figure",{class:"crew-cg crew-tp",style:{maxWidth:"440px",margin:"22px auto"}},E("img",{src:`assets/crews/${x.shy}.webp`,alt:"",loading:"lazy",decoding:"async"})),...(x.shyP||[]).map(t=>E("p",{class:"enc-p"},md(t))));
           PT.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
           art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
             E("nav",{class:"crew-pn","aria-label":"More"},
