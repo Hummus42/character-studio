@@ -16,6 +16,9 @@
 #encDlg .crew-cg{margin:22px 0;content-visibility:auto;contain-intrinsic-size:auto 560px}
 #encDlg .crew-cg img{width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.3);display:block}
 #encDlg .crew-cg h4{font-family:var(--e-serif);font-size:20px;margin:10px 0 4px}
+#encDlg .crew-story{margin:-12px 0 26px}
+#encDlg .crew-story summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--e-accent,inherit)}
+#encDlg .crew-story[open] summary{margin-bottom:6px}
 #encDlg .crew-cg .crew-strip{display:flex;gap:6px;overflow:hidden;border-radius:12px}
 #encDlg .crew-cg .crew-strip img{flex:1;min-width:0;height:220px;object-fit:cover;object-position:top;border-radius:0;box-shadow:none}
 #encDlg .crew-row{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(127,127,127,.25);text-decoration:none;color:inherit}
@@ -50,8 +53,13 @@
     const rest=(c.cgs||[]).filter((x,i)=>!used.has(i));if(rest.length)art.append(E("h3",{class:"enc-h"},"Moments"),...rest.map(x=>cg(c,x)));
     /* 2026-11-27: explicit scenes (NovelAI on transparent + Codex background, relit), behind the same 18+ gate as the
        private files (blk-intimate.js). Text uses **bold** for speakers and *italics* for sounds and stage notes. */
+    const md=t=>{const out=[];String(t).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).forEach(x=>{if(!x)return;if(/^\*\*.+\*\*$/.test(x))out.push(E("b",null,x.slice(2,-2)));else if(/^\*.+\*$/.test(x))out.push(E("i",null,x.slice(1,-1)));else out.push(x)});return out};
+    /* 2026-12 (3.81): stories, short non-explicit scenes between the crew (everyone sees these); each opens on its CG,
+       text folded until the reader opens it */
+    if(c.stories&&c.stories.length){art.append(E("h3",{class:"enc-h"},"Stories"));
+      c.stories.forEach(x=>{const f=E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.img}.webp`,alt:x.title,loading:"lazy",decoding:"async"}),E("h4",null,x.title));
+        const d=E("details",{class:"crew-story"},E("summary",null,"Read “"+x.title+"”"),...x.p.map(t=>E("p",{class:"enc-p"},md(t))));art.append(f,d)})}
     if(c.scenes&&c.scenes.length){const ok18=()=>ACAD.RX_ADULT&&ACAD.RX_ADULT.ok18?ACAD.RX_ADULT.ok18():(()=>{try{return localStorage.getItem("everspire.adult18")==="1"}catch(e){return false}})();
-      const md=t=>{const out=[];String(t).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).forEach(x=>{if(!x)return;if(/^\*\*.+\*\*$/.test(x))out.push(E("b",null,x.slice(2,-2)));else if(/^\*.+\*$/.test(x))out.push(E("i",null,x.slice(1,-1)));else out.push(x)});return out};
       const box=E("div");art.append(E("h3",{class:"enc-h"},"After dark (18+)"),box);
       const draw=()=>{box.textContent="";
         if(!ok18()){box.append(E("p",{class:"enc-note"},"Sexually explicit scenes between adult characters. Confirm you are 18 or over to show them."),
