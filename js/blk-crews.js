@@ -32,6 +32,9 @@
 #encDlg .crew-nav button:hover,#encDlg .crew-chip:hover{border-color:var(--cb)}
 #encDlg .crew-nav button span,#encDlg .crew-chip span{opacity:.7;font-weight:500}
 #encDlg .crew-chip.on{background:var(--cb);border-color:var(--cb);color:var(--cbi,#111)}
+#encDlg .crew-strip-nav{flex-wrap:nowrap;overflow-x:auto}
+#encDlg .crew-strip-nav button{padding:0;border-radius:6px;overflow:hidden;flex:none}
+#encDlg .crew-strip-nav img{width:72px;height:49px;object-fit:cover;display:block}
 #encDlg .crew-chip img{width:22px;height:22px;border-radius:50%;object-fit:cover;margin:-2px 0 -2px -6px}
 #encDlg .crew-toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 14px;padding:12px 16px;border-radius:12px;background:var(--e-card,rgba(127,127,127,.08));border-left:4px solid var(--cb)}
 #encDlg .crew-toc a{font-size:14px}
@@ -100,6 +103,10 @@
       E("div",{class:"band",style:{background:t.band}}))};
   const pill=(t,fn)=>E("a",{href:"#",class:"pill",onclick:ev=>{ev.preventDefault();fn()}},t);
   const storyId=(c,s)=>"crewstory:"+c.id+":"+s.img;
+  const darkId=(c,x)=>"crewdark:"+c.id+":"+(x.id||x.img);
+  const ok18=()=>ACAD.RX_ADULT&&ACAD.RX_ADULT.ok18?ACAD.RX_ADULT.ok18():(()=>{try{return localStorage.getItem("everspire.adult18")==="1"}catch(e){return false}})();
+  const gate18=redraw=>E("div",null,E("p",{class:"enc-note"},"Sexually explicit scenes between adult characters. Confirm you are 18 or over to show them."),
+    E("button",{type:"button",class:"enc-load",onclick:()=>{try{localStorage.setItem("everspire.adult18","1")}catch(e){}redraw()}},"I am 18 or over, show them"));
   /* jump to a heading under the sticky bar; pictures above it lay out as they come into view and move it, so it
      re-aligns a few times while the page settles */
   const scroller=el=>{for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==="auto"||o==="scroll")&&p.scrollHeight>p.clientHeight)return p}return document.scrollingElement};
@@ -153,19 +160,41 @@
         const chip=(id,label,img)=>E("button",{type:"button",class:"crew-chip","data-who":id,onclick:()=>{who=who===id&&id?"":id;draw()}},img,label);
         chips.append(chip("","All"),...c.members.map(h=>chip(h,HN(h),head(h))),guests.length?chip("guests","With guests",null):null);
         art.append(sec("stories","Stories",c.stories.length),chips,count,lib);draw()}
-      /* 2026-11-27: explicit scenes, behind the same 18+ gate as the private files (blk-intimate.js) */
-      if(c.scenes&&c.scenes.length){const ok18=()=>ACAD.RX_ADULT&&ACAD.RX_ADULT.ok18?ACAD.RX_ADULT.ok18():(()=>{try{return localStorage.getItem("everspire.adult18")==="1"}catch(e){return false}})();
+      /* 2026-11-27: explicit scenes, behind the same 18+ gate as the private files (blk-intimate.js).
+         3.87: a scene with "parts" is a long story told over many pictures: it shows as a card and opens on its own page */
+      if(c.scenes&&c.scenes.length){
         const box=E("div");art.append(sec("after","After dark (18+)",c.scenes.length),box);
         const draw=()=>{box.textContent="";
-          if(!ok18()){box.append(E("p",{class:"enc-note"},"Sexually explicit scenes between adult characters. Confirm you are 18 or over to show them."),
-            E("button",{type:"button",class:"enc-load",onclick:()=>{try{localStorage.setItem("everspire.adult18","1")}catch(e){}draw()}},"I am 18 or over, show them"));return}
-          c.scenes.forEach(x=>{const f=E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.img}.webp`,alt:x.title,loading:"lazy",decoding:"async"}),E("h4",null,x.title));
+          if(!ok18()){box.append(gate18(draw));return}
+          const long=c.scenes.filter(x=>x.parts),short=c.scenes.filter(x=>!x.parts);
+          if(long.length)box.append(E("div",{class:"crew-cards"},long.map(x=>E("a",{href:"#",class:"crew-card",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,x))}},
+            E("img",{class:"th",src:`assets/crews/${x.img}.webp`,alt:"",loading:"lazy",decoding:"async"}),
+            E("div",{class:"cb"},E("span",{class:"no"},x.parts.length+" pictures"),E("b",null,x.title),
+              x.girl?E("span",{class:"crew-faces"},head(x.girl),E("small",null,HN(x.girl))):null,E("p",null,teaser(x)))))));
+          short.forEach(x=>{const f=E("figure",{class:"crew-cg"},E("img",{src:`assets/crews/${x.img}.webp`,alt:x.title,loading:"lazy",decoding:"async"}),E("h4",null,x.title));
             box.append(f,...x.p.map(t=>E("p",{class:"enc-p"},md(t))))})};
         draw()}
       secs.forEach(([h,label,n])=>nav.append(E("button",{type:"button",onclick:()=>jump(h,art)},label,n?E("span",null,String(n)):null)));
       if(secs.length<2)nav.remove();
       el.append(art);
       if(jumpTo){const id=jumpTo;jumpTo=null;setTimeout(()=>{const t=art.querySelector("#crew-"+c.id+"-"+id);if(t)jump(t,art)},60)}}});
+    /* 3.87: one page per long After dark story, behind the 18+ gate; a strip of every picture to jump around */
+    (c.scenes||[]).filter(x=>x.parts).forEach(x=>{const longs=c.scenes.filter(y=>y.parts),i=longs.indexOf(x),prev=longs[i-1],next=longs[i+1];
+      ENC.page(darkId(c,x),{title:x.title,short:x.title,sec:"groups",crumbs:["groups","crews","crew:"+c.id],kind:c.name+", after dark",build:el=>{
+        el.append(banner(c,{title:x.title,kind:c.name+". After dark (18+)"+(x.girl?": "+HN(x.girl):"")+".",pills:[pill(c.name,()=>ENC.go("crew:"+c.id))]}));
+        const art=E("article",{class:"enc-article crew-page",style:vars(c)});el.append(art);
+        const draw=()=>{art.textContent="";if(!ok18()){art.append(gate18(draw));return}
+          const figs=x.parts.map((pt,k)=>E("figure",{class:"crew-cg",id:"crew-dk-"+k},E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"})));
+          const strip=E("nav",{class:"crew-nav crew-strip-nav","aria-label":"Pictures"},x.parts.map((pt,k)=>E("button",{type:"button",title:"Picture "+(k+1),onclick:()=>jump(figs[k],art)},
+            E("img",{src:`assets/crews/${pt.img}.webp`,alt:"",loading:"lazy",decoding:"async"}))));
+          art.append(strip,...x.p.map(t=>E("p",{class:"enc-p"},md(t))));
+          x.parts.forEach((pt,k)=>art.append(figs[k],...pt.p.map(t=>E("p",{class:"enc-p"},md(t)))));
+          art.append(...(x.outro||[]).map(t=>E("p",{class:"enc-p"},md(t))),
+            E("nav",{class:"crew-pn","aria-label":"More"},
+              prev?E("a",{href:"#",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,prev))}},E("small",null,"← Previous"),prev.title):E("span"),
+              E("a",{href:"#",class:"all",onclick:ev=>{ev.preventDefault();jumpTo="after";ENC.go("crew:"+c.id)}},"All after dark"),
+              next?E("a",{href:"#",class:"nx",onclick:ev=>{ev.preventDefault();ENC.go(darkId(c,next))}},E("small",null,"Next →"),next.title):E("span")))};
+        draw()}})});
     /* one page per story */
     c.stories.forEach((s,i)=>{const prev=c.stories[i-1],next=c.stories[i+1];
       ENC.page(storyId(c,s),{title:s.title,short:s.title,sec:"groups",crumbs:["groups","crews","crew:"+c.id],kind:c.name+" story",
