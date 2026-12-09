@@ -18,7 +18,8 @@
   ACAD.CREWS=CREWS;ACAD.crewsOf=h=>CREWS.filter(c=>c.members.includes(h));
   ACAD.crewStoriesOf=h=>CREWS.flatMap(c=>c.stories.filter(s=>s.cast.includes(h)).map(s=>({crew:c,story:s})));
   const TH=c=>Object.assign({field:"#2b2a3d",band:"#c9a64a",ink:"#ffffff"},c.theme||{});
-  const css=`#encDlg .crew-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:14px 0 22px}
+  const css=`.crew-crest{flex:none}
+#encDlg .crew-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin:14px 0 22px}
 #encDlg .crew-m{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:inherit;text-align:center;font-size:14px}
 #encDlg .crew-m img{width:120px;height:175px;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.25);border-bottom:4px solid var(--cb)}
 #encDlg .crew-m small{opacity:.75}
@@ -69,12 +70,14 @@
   #encDlg .crew-card b{font-size:16px}#encDlg .crew-card p{display:none}#encDlg .crew-nav{gap:4px}#encDlg .crew-nav button{padding:5px 9px;font-size:12.5px}
   #encDlg .crew-pn{grid-template-columns:1fr 1fr}#encDlg .crew-pn .all{grid-column:1/-1;grid-row:1;text-align:center;align-items:center}}`;
   document.head.append(E("style",{id:"crewsCss"},css));
+  /* crests: rows of letters (3.86: no inline "flex:none": it reads "0 0 auto", and part-16/19 smooth any pixel image whose
+     inline style contains "auto", which blurred the crest; flex sits in the stylesheet instead) */
   /* crests: rows of letters and a colour per letter, any size (32x32 since 3.85); crisp at 32px and up, smoothed below */
   const crestCache={};
   const crestURL=c=>{if(!c.crest)return"";let u=crestCache[c.id];if(!u){const n=c.crest.rows.length,cv=document.createElement("canvas");cv.width=cv.height=n;const x=cv.getContext("2d");
       c.crest.rows.forEach((row,y)=>{for(let i=0;i<n;i++){const ch=row[i];if(!ch||ch===".")continue;x.fillStyle=c.crest.cols[ch]||"#f0f";x.fillRect(i,y,1,1)}});u=crestCache[c.id]=cv.toDataURL("image/png")}return u};
   const crest=(c,size)=>{const u=crestURL(c);if(!u)return null;
-    return E("img",{src:u,alt:"",class:"enc-px crew-crest",width:size,height:size,style:{width:size+"px",height:size+"px",imageRendering:size>=32?"pixelated":"auto",flex:"none"}})};
+    return E("img",{src:u,alt:"",class:"enc-px crew-crest",width:size,height:size,style:{width:size+"px",height:size+"px",imageRendering:size>=32?"pixelated":"auto"}})};
   ENC.crewCrest=crest;ENC.crewCrestURL=crestURL;
   const head=(h,cls)=>E("img",{src:`assets/portraits/${h}.h.webp`,alt:HN(h),title:HN(h),loading:"lazy",decoding:"async",class:cls||null});
   const member=h=>{const b=(typeof BIOS==="object"&&BIOS[h])||{};return E("a",{href:"#",class:"crew-m",onclick:ev=>{ev.preventDefault();ENC.go("house:"+h)}},
@@ -91,7 +94,7 @@
   const banner=(c,opts)=>{const t=TH(c),u=crestURL(c);
     return E("div",{class:"enc-banner crew-banner",style:{background:`linear-gradient(135deg,${t.field} 0%,${t.field} 55%,${t.band} 160%)`,color:t.ink}},
       u?E("div",{class:"pat",style:{backgroundImage:`url(${u})`}}):null,
-      E("div",{class:"enc-row"},crest(c,120)&&Object.assign(crest(c,120),{className:"crestbig enc-px"}),
+      E("div",{class:"enc-row"},(()=>{const im=crest(c,120);if(!im)return null;im.className="crestbig enc-px";im.style.width=im.style.height="";return im})(),
         E("div",null,E("h1",null,opts.title||c.name),E("p",{class:"kind"},opts.kind),opts.motto?E("p",{class:"motto"},"“"+opts.motto+"”"):null,
           ...(opts.pills||[]))),
       E("div",{class:"band",style:{background:t.band}}))};
