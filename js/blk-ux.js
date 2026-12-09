@@ -247,7 +247,11 @@
     if(ex.length)facts.append(E("dt",null,"Banners"),E("dd",null,ex.map((e,i)=>[i?", ":"",link(G(e.g).name,()=>show({k:"group",id:e.g})),e.kind!=="sworn"?E("span",{class:"ad-badge"},(ACAD.BANNER_KINDS||{})[e.kind]||e.kind):null])));
     return facts}
 
-  function render(){if(!dr)return;const v=stack[stack.length-1];body.textContent="";renderCrumbs();body.scrollTop=0;
+  /* 3.83: a view that can't be drawn (a remembered page this edition doesn't have, a missing tab, an error) falls back to
+     the Academy home instead of leaving the drawer blank (owner: Browse showed nothing on everspire.app) */
+  function render(){if(!dr)return;try{draw();if(!body.childNodes.length&&stack[stack.length-1].k!=="home")throw new Error("empty view")}
+    catch(e){console.warn("[drawer]",e);stack=[{k:"home"}];if(input)input.value="";try{draw()}catch(e2){console.warn("[drawer]",e2)}save()}}
+  function draw(){const v=stack[stack.length-1];body.textContent="";renderCrumbs();body.scrollTop=0;
     if(v.k==="home"){title.textContent="The Academy";
       body.append(E("p",{class:"ad-p muted"},"Every faction, group and girl at Everspire. Pick a girl to load her into the studio, or open her full page."));
       (ENC.FACTIONS||[]).forEach(f=>{const gs=f.groups.map(G).filter(Boolean);if(!gs.length)return;
@@ -295,7 +299,7 @@
       card.append(acts);body.append(card);
       if(b.summary)body.append(E("details",{class:"ad-about"},E("summary",null,"About her"),E("p",{class:"ad-p"},b.summary),aboutFacts(h,b)));
       /* everything of hers that loads: looks, scenes, after dark, the archive, and her people */
-      const lib=library(h),tab=v.tab||"looks";
+      const lib=library(h),tab=v.tab==="people"||(v.tab&&lib[v.tab])?v.tab:"looks";
       const tabs=E("div",{class:"ad-tabs",role:"tablist","aria-label":"Her library"});
       const pane=E("div",{class:"ad-pane"});
       TABS.forEach(([id,label])=>{const n=id==="people"?null:lib[id].length;if(n===0)return;
