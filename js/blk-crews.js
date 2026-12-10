@@ -119,6 +119,7 @@
   ENC.page("crews",{title:"Crews",short:"Crews",sec:"groups",crumbs:["groups"],build:el=>{
     el.append(E("article",{class:"enc-article"},E("h1",{class:"enc-title"},"Crews"),
       E("p",{class:"enc-lead"},"Some friendships ignore the Houses entirely. A crew is a circle of girls from all over the Academy, bound by where they come from or what they share."),
+      E("p",{class:"enc-p crew-whisper",style:{fontStyle:"italic",opacity:".55",fontSize:"13px"}},"Some names are only ever said in a hush. Each crew keeps one letter of one."),
       CREWS.map(c=>E("a",{href:"#",class:"crew-row",onclick:ev=>{ev.preventDefault();ENC.go("crew:"+c.id)}},crest(c,48),E("span",{class:"faces"},c.members.map(h=>head(h))),
         E("span",null,E("b",null,c.name),E("br"),E("small",null,c.members.map(HN).join(", ")+(c.stories.length?" · "+c.stories.length+" stories":"")))))))}});
 
@@ -142,6 +143,8 @@
         art.append(E("nav",{class:"crew-toc","aria-label":"Their story, contents"},c.sections.map((s,i)=>E("a",{href:"#",onclick:ev=>{ev.preventDefault();const t=art.querySelector("#"+ids[i]);if(t)jump(t,art)}},s.h))));
         c.sections.forEach((s,i)=>{art.append(E("h4",{class:"enc-h crew-sec",id:ids[i],style:{fontSize:"21px"}},s.h),...s.p.map(t=>E("p",{class:"enc-p"},ENC.linkNames?ENC.linkNames(t):t)));
           const x=i%2===1&&c.cgs&&c.cgs[(i+1)/2];if(x)art.append(cg(c,x))})}
+      /* 4.16: a whispered line at the foot of the lore (one letter of a word, for those who listen) */
+      if(c.whisper)art.append(E("p",{class:"enc-p crew-whisper",style:{fontStyle:"italic",opacity:".6",textAlign:"center",margin:"18px 0 4px"}},c.whisper));
       const used=new Set([0,...(c.sections||[]).map((s,i)=>i%2===1?(i+1)/2:-1)]);
       const rest=(c.cgs||[]).filter((x,i)=>!used.has(i));
       if(rest.length)art.append(sec("moments","Moments",rest.length),E("div",{class:"crew-cards"},rest.map(x=>E("figure",{class:"crew-card",style:{cursor:"default",margin:0}},

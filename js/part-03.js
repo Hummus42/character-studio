@@ -1206,7 +1206,7 @@ function preparePresets(){
   addC("markings","soft freckles scattered across the body","Freckles");
   addC("hairBlend","blended blue, white, and orange gradient streaks","Color blending");
   ["small and feminine","small and delicate","slender and graceful","long, slender fingers","soft and dainty","strong and capable","elegant, long-fingered","small, soft"].forEach(v=>addC("handShape",v,"Hands"));
-  ["light body freckles dust the shoulders, chest, stomach, hips, and thighs","soft freckles dust the nose, cheeks, and shoulders","dense freckles cover the shoulders, chest, and back","a scattering of beauty marks dots the chest and thighs","faint tan lines mark the shoulders, chest, and hips"].forEach(v=>addC("bodyMarkings",v,"Freckles and marks"));
+  ["small heart tattoo above her pubic area","small keyhole tattoo above her pubic area","golden droplet tattoo above her pubic area","chest tattoo of a small black crown above her heart","small paw print tattoo on her hip","lipstick mark on her neck","lipstick kiss marks on her neck and chest","tally marks written on her thigh","bikini tan lines","navel piercing","tongue piercing","light body freckles dust the shoulders, chest, stomach, hips, and thighs","soft freckles dust the nose, cheeks, and shoulders","dense freckles cover the shoulders, chest, and back","a scattering of beauty marks dots the chest and thighs","faint tan lines mark the shoulders, chest, and hips"].forEach(v=>addC("bodyMarkings",v,"Freckles and marks"));
   Object.assign(LABELS,{handShape:"Hands",bodyMarkings:"Body freckles and marks"});
   const B=STEP_FIELDS.body;
   if(!B.includes("handShape"))B.splice(B.indexOf("posture")+1,0,"handShape");
