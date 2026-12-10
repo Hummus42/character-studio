@@ -1379,7 +1379,7 @@ function intimateRows(f){
   }
   {const pb=presetBar(INTIMATE_PRESETS,INTIMATE_FIELDS,"Clear intimate details","ipreset",PRESET_GROUPS.intimate);
     if(!gt.open){pb.classList.add("dropped");pb.setAttribute("inert","")}f.append(pb)}
-  [["Nipples",["nippleColor","nippleType","nippleLength"]],["Areolae",["areolaColor","areolaType","areolaSize"]],isMale()?["Genitals and hair",["penisColor","penisType","penisSize","pubicHair"]]:["Vagina and hair",["vaginaColor","vaginaType","pubicHair"]]].forEach(([t,ids])=>{
+  [["Nipples",["nippleColor","nippleType","nippleLength"]],["Areolae",["areolaColor","areolaType","areolaSize"]],isMale()?["Genitals and hair",["penisColor","penisType","penisSize","pubicHair"]]:["Vagina and hair",["vaginaColor","vaginaType","pubicHair"]]].concat(isMale()?[]:[["Futanari (leave empty for none)",["penisSize","penisColor","penisType"]]]).forEach(([t,ids])=>{
     f.append(h("p",{class:"muted small",text:t}));ids.forEach(id=>f.append(fieldRow(id)));
   });
 }
@@ -1399,7 +1399,16 @@ function intimateRows(f){
   ["pale pink","soft pink","rosy pink","deep pink","dusty rose","mauve","light brown","deep brown"].forEach(v=>addC("vaginaColor",v));
   ["smooth and closed","neat with minimal labia","full and plump","soft with visible inner labia","soft with prominent inner labia","symmetrical","asymmetrical"].forEach(v=>addC("vaginaType",v));
   ["no pubic hair","a neatly trimmed patch of pubic hair","a narrow landing strip of pubic hair","a small heart-shaped patch of pubic hair","a soft natural triangle of pubic hair","full natural pubic hair"].forEach(v=>addC("pubicHair",v));
-  Object.assign(LABELS,{nippleColor:"Nipple color",nippleType:"Nipple type",nippleLength:"Nipple length",areolaColor:"Areola color",areolaType:"Areola type",areolaSize:"Areola size",vaginaColor:"Vagina color",vaginaType:"Vagina type",pubicHair:"Pubic hair"});
+  /* 4.21: futanari cocks and balls, from small cute chodes to huge veiny ones (Danbooru: futanari, small penis, large penis,
+     huge penis, veiny penis, erection, flaccid, foreskin, testicles, precum) */
+  ["tiny","small","short and thick","average","large","huge","massive","absurdly long"].forEach(v=>addC("penisSize",v,"Futanari"));
+  ["pale pink","soft pink","rosy pink","flushed pink","deep rose","mauve","caramel","dusky brown","deep brown"].forEach(v=>addC("penisColor",v,"Futanari"));
+  ["a soft little chode with tiny smooth balls","stubby and girthy like a chode, with plump little balls","small, cute and erect with a glossy tip and tight smooth balls",
+   "shy and flaccid, half hidden under soft foreskin, with small soft balls","uncut with soft foreskin and heavy smooth balls","straight, smooth and erect with neat round balls",
+   "curved upward and erect with a glossy swollen tip and tight balls","long and slender with a tapered tip and dangling balls","fat and girthy with a flared tip and low-hanging heavy balls",
+   "thick, veiny and rock hard with heavy sweaty balls","huge, veiny and throbbing, dripping precum over huge swollen balls","half hard, resting heavily on big soft balls",
+   "erect with a gold ring through the tip and smooth balls","twitching and leaking precum, with tight drawn-up balls"].forEach(v=>addC("penisType",v,"Futanari"));
+  Object.assign(LABELS,{nippleColor:"Nipple color",nippleType:"Nipple type",nippleLength:"Nipple length",areolaColor:"Areola color",areolaType:"Areola type",areolaSize:"Areola size",vaginaColor:"Vagina color",vaginaType:"Vagina type",pubicHair:"Pubic hair",penisColor:LABELS.penisColor||"Penis color",penisType:LABELS.penisType||"Penis type",penisSize:LABELS.penisSize||"Penis size"});
   const B=STEP_FIELDS.body;
   INTIMATE_FIELDS.forEach(f=>{if(!B.includes(f))B.push(f)});
   _fieldStep=null;

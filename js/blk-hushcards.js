@@ -34,6 +34,7 @@
     const s=seen(),n=DECK.filter(k=>s.has(k)).length;
     el.append(E("article",{class:"enc-article"},E("h1",null,"The Deck"),
       E("p",{class:"enc-lead"},"Every girl of the Hush has a card. A card turns face up once you have visited her. Click a face-down card to go and find her."),
+      E("p",{class:"hc-count",style:{fontSize:"13px",opacity:".55"}},"The first six girls of the deck each keep a note. Read where their notes begin."),
       E("p",{class:"hc-count"},n+" of "+DECK.length+" cards turned"+(n===DECK.length?". The whole deck. The Velvet Door remembers.":"")),
       E("div",{class:"hc-deck"},DECK.map(k=>s.has(k)?face(k):back(k)))))}});
   /* her page: turn her card and show it under her portrait */
