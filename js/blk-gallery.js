@@ -90,6 +90,8 @@
 .gal-grid button{padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;background:#f3eef4;aspect-ratio:832/1216;position:relative}
 .gal-grid img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
 .gal-grid button:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+.gal-grid .gal-shelf{grid-column:1/-1;aspect-ratio:auto;background:#efe6f2;color:#3a2440;font:600 13px/1.2 system-ui,sans-serif;text-align:left;padding:8px 10px;border-radius:6px}
+.gal-grid button[hidden]{display:none}
 .gal-grid .gal-you{position:absolute;left:4px;bottom:4px;font:600 10px/1 system-ui,sans-serif;padding:3px 5px;border-radius:4px;background:rgba(20,12,24,.7);color:#fff}
 .gal-note{margin:8px 0 0;font-size:12.5px;line-height:1.45;opacity:.75}
 .gal-empty{margin:0 0 4px;font-size:13.5px;line-height:1.45;opacity:.8}
@@ -127,7 +129,7 @@
     const close=document.createElement("button");close.textContent="Close";
     bar.append(look,page,copy,rm,close);box.append(L,img,cap,bar,R);
     const show=()=>{const it=items[i];img.src=it.src;img.alt=`${who}, picture ${i+1} of ${items.length}`;
-      cap.textContent=[it.caption,it.credit?"by "+it.credit:"",it.own?"Your art":"",(i+1)+" of "+items.length].filter(Boolean).join(" · ");
+      cap.textContent=[it.shelf?it.shelf+": "+it.caption:it.caption,it.credit?"by "+it.credit:"",it.own?"Your art":"",(i+1)+" of "+items.length].filter(Boolean).join(" · ");
       look.hidden=!it.fit;rm.hidden=!it.own;
       page.hidden=!it.own||!KIT();page.disabled=!!(it.rec&&it.rec.sent);
       page.textContent=it.rec&&it.rec.sent?"Already in My Everspire":owner()?"Add to her page":"Suggest for her page";
@@ -166,7 +168,8 @@
       :`Made art of ${who} from her prompts? Add it here. Your pictures stay in this browser and only you can see them.`};say();
     c.append(t,empty,grid,add,input,note);
     if(after&&after.parentElement===side)after.after(c);else side.append(c);
-    const canon=(ART[h]||[]).map(([f,cap,fit,by],n)=>({src:"assets/gallery/"+h+"/"+f,caption:cap,fit:fit||null,credit:by||"",name:h+"_"+(n+1)}));
+    const canon=(ART[h]||[]).map(([f,cap,fit,by,shelf],n)=>({src:"assets/gallery/"+h+"/"+f,caption:cap,fit:fit||null,credit:by||"",shelf:shelf||"",name:h+"_"+(n+1)}));
+    const open_=new Set();/* 4.13: wardrobe shelves start folded; the ones she opens stay open while the card lives */
     let items=[];
     const draw=async()=>{
       (urls.get(h)||[]).forEach(u=>URL.revokeObjectURL(u));
@@ -174,7 +177,12 @@
       urls.set(h,own.map(o=>o.src));
       items=canon.concat(own);grid.replaceChildren();
       empty.hidden=!!items.length;empty.textContent=`No more pictures of ${who} yet.`;
-      items.forEach((it,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",`Open picture ${i+1} of ${who}`+(it.caption?": "+it.caption:""));
+      const count={};items.forEach(it=>{if(it.shelf)count[it.shelf]=(count[it.shelf]||0)+1});let shelf="";
+      items.forEach((it,i)=>{
+        if(it.shelf&&it.shelf!==shelf){shelf=it.shelf;const s0=shelf,hd=document.createElement("button");hd.type="button";hd.className="gal-shelf";
+          const put=()=>{const on=open_.has(s0);hd.textContent=(on?"▾ ":"▸ ")+s0+" ("+count[s0]+")";hd.setAttribute("aria-expanded",on);grid.querySelectorAll(".gal-in").forEach(x=>{if(x.dataset.shelf===s0)x.hidden=!on})};
+          hd.onclick=()=>{open_.has(s0)?open_.delete(s0):open_.add(s0);put()};grid.append(hd);requestAnimationFrame(put)}
+        const b=document.createElement("button");if(it.shelf){b.className="gal-in";b.dataset.shelf=it.shelf;b.hidden=!open_.has(it.shelf)}b.type="button";b.setAttribute("aria-label",`Open picture ${i+1} of ${who}`+(it.caption?": "+it.caption:""));
         const im=new Image();im.loading="lazy";im.decoding="async";im.src=it.src;im.alt="";b.append(im);
         if(it.own){const y=document.createElement("span");y.className="gal-you";y.textContent="Yours";b.append(y)}
         b.onclick=()=>view(h,items.slice(),i,who,refresh);grid.append(b)})};
