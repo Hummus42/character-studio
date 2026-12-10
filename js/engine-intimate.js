@@ -133,7 +133,7 @@ function intimateText(want){
       else{const are=[ac||ac2].concat(aRest).filter(Boolean);if(are.length)out.push(are.join(", ")+" areolae")}}
     if(V){
       if(vc||vt)out.push([vc,vt].filter(Boolean).join(", ")+" vagina");
-      if(pc||pt||ps)out.push([ps,pc,pt].filter(Boolean).join(", ")+" penis");
+      if(pc||pt||ps)out.push((isMale()?"":"futanari, ")+[ps,pc,pt].filter(Boolean).join(", ")+" penis, testicles");
       if(hair)out.push(hair)}
     return out.join(", ");
   }
@@ -147,7 +147,8 @@ function intimateText(want){
     else{const are=[ac||ac2].concat(aRest).filter(Boolean);if(are.length)out.push(`Her areolae are ${joinNatural(are)}${rim?`, with ${rimTxt}`:""}.`);else if(rim)out.push(`Her areolae have ${rimTxt}.`)}}
   if(V){
     if(vt)out.push(`Her ${vc?vc+" ":""}vagina is ${vt}.`);else if(vc)out.push(`Her vagina is ${vc}.`);
-    {const pa=[ps,pc].filter(Boolean);if(pt)out.push(`Her ${pa.length?pa.join(", ")+" ":""}penis is ${pt}.`);else if(pa.length)out.push(`Her penis is ${joinNatural(pa)}.`)}
+    /* 4.21: a woman with penis details is a futanari; say so, or the image model reads "1girl" and leaves it off */
+    {const pa=[ps,pc].filter(Boolean),fu=(pt||pa.length)&&!isMale()?"1.2::futanari::. She is a futanari with a penis and testicles. ":"";if(pt)out.push(`${fu}Her ${pa.length?pa.join(", ")+" ":""}penis is ${pt}.`);else if(pa.length)out.push(`${fu}Her penis is ${joinNatural(pa)}.`)}
     if(hair)out.push(`She has ${hair}.`)}
   return out.join(" ");
 }

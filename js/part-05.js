@@ -1919,7 +1919,9 @@
     const acts=held?[]:String(p.act||"").split(",").map(x=>x.trim().replace(/^(mutual|source|target)#/i,"").trim()).filter(Boolean);
     const scene=held?"":clean(fill(withPanels(p,p.scene),partnerWords(true,false)));
     const man=held?"":clean(G.line+(p.explicit&&!a.blocked?" He has a giant, veiny, rock-hard cock.":""));
-    const base=[a.male?G.count.replace("1girl, 1boy, hetero","2boys"):G.count,E&&acts.length?W(acts.join(", "),E.act):acts.join(", "),E?W(scene,E.scene):scene,man,held?"":clean(p.tags2),style,p.explicit&&nsfw&&!held?"NSFW, Explicit":""].filter(Boolean).join(", ");
+    /* 4.21: a futanari character 1 (a woman with penis details) is named in the opening tags too, or "1girl, 1boy, hetero" wins */
+    const fu1=!a.male&&!held&&!!(S.c.penisType||S.c.penisSize||S.c.penisColor);
+    const base=[a.male?G.count.replace("1girl, 1boy, hetero","2boys"):fu1?G.count.replace("1girl,","1girl, 1.3::futanari::,"):G.count,E&&acts.length?W(acts.join(", "),E.act):acts.join(", "),E?W(scene,E.scene):scene,man,held?"":clean(p.tags2),style,p.explicit&&nsfw&&!held?"NSFW, Explicit":""].filter(Boolean).join(", ");
     const x1=held?"":exTags(p.ex1,a.blocked);
     const c1=[a.male?"boy":"girl",x1?(E?W(x1,1.2):x1):"",held?"":clean(p.tags1),a.prompt].filter(Boolean).join(", ");
     const tk=s=>s.length/4|0;
