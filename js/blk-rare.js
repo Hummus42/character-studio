@@ -1,4 +1,4 @@
-/* 4.29 (owner, 2026-12-11): the Secret Rares. Four one-off girls hidden in the app, each the ultimate reward for finding
+/* 4.29 (owner, 2026-12-11): the Secret Rares (and, 4.33, the Facets: see below). Four one-off girls hidden in the app, each the ultimate reward for finding
    her; canon.js leaves each out until she has been found on this device (localStorage ev_rare_<key>), and the group
    (secretrares) and its faction (Error 404) until the first one is. The four hiding places:
      Prism   the odd pixel: one magenta pixel on the Arctic Fox's head. Click it three times.
@@ -17,8 +17,21 @@
       bg:"linear-gradient(115deg,#fff3d6,#ffd0f4,#c8f4ff,#fff0b8,#ffd0f4)",ink:"#a8781a",line:"You pulled the Secret Rare.",sub:"Gem mint. Look, don't touch. Okay. Touch a little."},
     shinyrare:{n:"Shiny",how:"one roll in five hundred",hint:"One Randomize in five hundred. Keep rolling.",font:"Mochiy Pop One",
       bg:"radial-gradient(circle at 50% 45%,#ffffff 0,#fde6ff 35%,#dff4ff 65%,#e8fff2 100%)",ink:"#b05ad8",line:"Ting! A shiny!",sub:"One in five hundred. Do you know how lucky you are?"}};
+  /* 4.33: the Facets, the second tier: found by visiting enough girls who wear her gem (js/data-gems.js) */
+  const GEMS=window.EV_GEMS||{},GK=Object.keys(GEMS);
+  const GSTYLE={adamantgem:["Adamant","Cinzel","#eaf6ff","radial-gradient(circle at 50% 45%,#ffffff 0,#cfe8ff 30%,#7aa8d8 65%,#1a2238 100%)"],
+    sapphiregem:["Sapphire","Cinzel Decorative","#eef2ff","radial-gradient(circle at 50% 45%,#7a9aff 0,#2a4ad8 40%,#0a1240 100%)"],
+    emeraldgem:["Emerald","Playfair Display","#effff6","radial-gradient(circle at 50% 45%,#6affb8 0,#1aa86a 40%,#06281a 100%)"],
+    rubygem:["Ruby","Lobster","#fff0f2","radial-gradient(circle at 50% 45%,#ff8aa0 0,#e8284a 40%,#3a0614 100%)"],
+    nacregem:["Nacre","Italiana","#5a3a4a","radial-gradient(circle at 50% 45%,#ffffff 0,#fbe8f2 40%,#e0d8f4 100%)"],
+    opalgem:["Opal","Righteous","#f6f0ff","conic-gradient(from 0deg,#07070d,#1ad8c8,#07070d,#ff8a3a,#07070d,#7a3aff,#07070d)"],
+    jadegem:["Jade","Noto Serif Display","#20302a","radial-gradient(circle at 50% 45%,#ffffff 0,#cdeedc 40%,#7ac8a0 100%)"],
+    aquamarinegem:["Aquamarine","Pacifico","#0e3440","radial-gradient(circle at 50% 45%,#ffffff 0,#bff4f8 35%,#3ad0e0 100%)"]};
+  GK.forEach(k=>{const g=GEMS[k],st=GSTYLE[k]||[k,"Georgia","#fff","#222"];
+    INFO[k]={n:st[0],how:"visiting "+g.need+" girls who wear "+g.gem,hint:"Visit "+g.need+" different girls who wear "+g.gem+".",font:st[1],ink:st[2],bg:st[3],gem:1,
+      line:"The "+g.gem+" looked back.",sub:g.need+" girls wore her stone, and you noticed every one."}});
   const has=k=>{try{return localStorage.getItem("ev_rare_"+k)==="1"}catch(e){return false}};
-  const found=()=>K.filter(has);
+  const found=()=>K.filter(has),gfound=()=>GK.filter(has);
   const font=f=>{if(document.querySelector('link[data-rare="'+f+'"]'))return;const l=document.createElement("link");l.rel="stylesheet";l.dataset.rare=f;
     l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(f).replace(/%20/g,"+")+"&display=swap";document.head.append(l)};
   const css=document.createElement("style");css.textContent=`
@@ -75,14 +88,14 @@
   function reveal(k,after){
     if(has(k))return;const I=INFO[k];font(I.font);
     try{localStorage.setItem("ev_rare_"+k,"1");localStorage.setItem("ev_rare_"+k+"_at",new Date().toISOString().slice(0,10));sessionStorage.setItem(OPEN,k+(after?"|"+after:""))}catch(e){}
-    const n=found().length;
+    const tier=INFO[k].gem?GK:K,n=tier.filter(has).length,T=tier.length;
     const v=document.createElement("div");v.className="rr-veil";v.dataset.k=k;v.setAttribute("role","alert");v.style.color=I.ink;
     const bg=document.createElement("div");bg.className="rr-bg";bg.style.background=I.bg;v.append(bg);
     const add=(c,t,f)=>{const d=document.createElement("div");d.className=c;d.textContent=t;if(f)d.style.fontFamily="'"+f+"',Georgia,serif";v.append(d);return d};
-    add("rr-kicker",n===1?"Secret Rare found":"Secret Rare "+n+" of 4 found");
+    add("rr-kicker",INFO[k].gem?(n===1?"A Facet found":"Facet "+n+" of "+T+" found"):(n===1?"Secret Rare found":"Secret Rare "+n+" of 4 found"));
     add("rr-name",I.n,I.font);add("rr-line",I.line);add("rr-sub",I.sub);
-    add("rr-count",n===4?"THE FULL SET":"ERROR 404 // "+n+" / 4");
-    if(k==="shinyrare"||k==="foilrare"||k==="prismrare")for(let i=0;i<46;i++){const s=document.createElement("span");s.className="rr-spark";s.textContent=["✦","✧","★","·"][i%4];
+    add("rr-count",n===T?(INFO[k].gem?"EVERY FACET":"THE FULL SET"):(INFO[k].gem?"THE FACETS // ":"ERROR 404 // ")+n+" / "+T);
+    if(k==="shinyrare"||k==="foilrare"||k==="prismrare"||INFO[k].gem)for(let i=0;i<46;i++){const s=document.createElement("span");s.className="rr-spark";s.textContent=["✦","✧","★","·"][i%4];
       s.style.left=(Math.random()*100)+"%";s.style.animationDelay=(Math.random()*2.2)+"s";s.style.color=["#ffd84a","#ff8ad8","#8ae8ff","#c8a8ff","#ffffff"][i%5];v.append(s)}
     document.body.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add("on")));
     setTimeout(()=>location.reload(),5200)}
@@ -133,20 +146,48 @@
       else{s.className="rr-slot miss";s.disabled=true;const b=document.createElement("b");b.textContent="#"+(i+1)+" ???";const sp=document.createElement("span");sp.textContent=INFO[k].hint;s.append(b,sp)}
       g.append(s)});
     box.append(h,p,g);if(f.length===4){const full=document.createElement("p");full.className="rr-full";full.textContent="The full set. Nobody at Everspire has ever admitted to this. The Rares are yours.";box.append(full)}
+    if(GK.length&&!gfound().length){const t=document.createElement("p");t.className="rr-total";t.style.margin="14px 0 0";t.textContent="A tier below the Rares, something glitters. Look closely at the girls who wear gems.";box.append(t)}
     return box};
   const watch=()=>{const d=document.getElementById("encDlg");if(!d)return;
     const deck=d.querySelector(".hc-deck");if(deck&&!deck.querySelector(".rr-foil"))deck.append(foilCard());
     const h=[...d.querySelectorAll("h1")].find(x=>x.textContent.trim()==="The Secret Rares");
     if(h&&!d.querySelector(".rr-set")){const a=h.closest(".enc-article")||h.parentElement;if(a)a.append(setPanel())}};
   new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
-  const cert=(el,h)=>{try{if(!K.includes(h)||!has(h))return;const side=el.querySelector(".enc-side");if(!side)return;const old=el.querySelector(".rr-cert");if(old){if(old.dataset.k===h)return;old.remove()}
+  const cert=(el,h)=>{try{if(!(K.includes(h)||GK.includes(h))||!has(h))return;const gem=GK.includes(h),tier=gem?GK:K;const side=el.querySelector(".enc-side");if(!side)return;const old=el.querySelector(".rr-cert");if(old){if(old.dataset.k===h)return;old.remove()}
     let at="";try{at=localStorage.getItem("ev_rare_"+h+"_at")||""}catch(e){}
     const c=document.createElement("div");c.className="rr-cert";c.dataset.k=h;
-    c.innerHTML="<h4>Collector's certificate</h4>";const b=document.createElement("b");b.textContent="Secret Rare #"+(K.indexOf(h)+1)+" of 4";
-    const s1=document.createElement("span");s1.textContent="Found through "+INFO[h].how+(at?" on "+at:"")+".";const s2=document.createElement("span");s2.textContent=found().length+" of 4 in your set.";
+    c.innerHTML="<h4>Collector's certificate</h4>";const b=document.createElement("b");b.textContent=(gem?"Facet #":"Secret Rare #")+(tier.indexOf(h)+1)+" of "+tier.length;
+    const s1=document.createElement("span");s1.textContent="Found through "+INFO[h].how+(at?" on "+at:"")+".";const s2=document.createElement("span");s2.textContent=tier.filter(has).length+" of "+tier.length+(gem?" Facets":"")+" in your set.";
     c.append(b,s1,s2);side.prepend(c)}catch(e){console.warn("[rare]",e)}};
-  const certWatch=()=>{const d=document.getElementById("encDlg");if(!d)return;const p=d.querySelector("[data-ps]");if(p&&K.includes(p.dataset.ps))cert(p,p.dataset.ps)};
+  const certWatch=()=>{const d=document.getElementById("encDlg");if(!d)return;const p=d.querySelector("[data-ps]");if(p&&(K.includes(p.dataset.ps)||GK.includes(p.dataset.ps)))cert(p,p.dataset.ps)};
   new MutationObserver(certWatch).observe(document.body,{childList:true,subtree:true});
+
+  /* ---------- the Facets: visits, a glint when one counts, the panel on their page ---------- */
+  const SEEN="ev_gem_seen";
+  const seen=()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN)||"[]"))}catch(e){return new Set()}};
+  const prog=k=>{const s=seen();return GEMS[k].girls.filter(x=>s.has(x)).length};
+  const glint=(k,n)=>{if(!gfound().length)return;/* the glints start once the first Facet is found */
+    const t=document.createElement("div");t.className="rr-glint";t.textContent="\u25C6 "+INFO[k].n+"  "+n+" / "+GEMS[k].need;
+    t.style.cssText="position:fixed;right:18px;bottom:18px;z-index:2147482500;padding:8px 14px;border-radius:99px;font:600 13px system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:linear-gradient(120deg,#2a1a48,#1a3a5a);box-shadow:0 0 18px rgba(154,200,255,.6);opacity:0;transition:opacity .4s";
+    document.body.append(t);requestAnimationFrame(()=>t.style.opacity="1");setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),500)},2600)};
+  const visit=h=>{if(!h||!GK.length)return;const s=seen();if(s.has(h))return;s.add(h);try{localStorage.setItem(SEEN,JSON.stringify([...s]))}catch(e){}
+    for(const k of GK){if(has(k)||!GEMS[k].girls.includes(h))continue;const n=prog(k);if(n>=GEMS[k].need){setTimeout(()=>reveal(k),900);return}glint(k,n)}};
+  /* a girl's page carries her key on its header bar (.hs-bar[data-girl]); count it whenever one is shown */
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(bar)try{visit(bar.dataset.girl)}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+  const facetPanel=()=>{const box=document.createElement("section");box.className="rr-set";const n=gfound().length;
+    const h=document.createElement("h3");h.textContent="The Facets";const p=document.createElement("p");p.className="rr-total";
+    p.textContent=n+" of "+GK.length+" Facets found. Each hides in the girls who wear her stone.";
+    const g=document.createElement("div");g.className="rr-slots";
+    GK.forEach(k=>{const s=document.createElement("button");s.type="button";
+      if(has(k)){s.className="rr-slot got";const im=document.createElement("img");im.alt="";im.src="assets/portraits/"+k+".c.webp";im.onerror=()=>im.remove();
+        const b=document.createElement("b");b.textContent=INFO[k].n;const sp=document.createElement("span");sp.textContent="Found by "+INFO[k].how;s.append(im,b,sp);s.onclick=()=>ENC.go("house:"+k)}
+      else{s.className="rr-slot miss";s.disabled=true;const b=document.createElement("b");b.textContent="\u25C6 "+GEMS[k].gem[0].toUpperCase()+GEMS[k].gem.slice(1);
+        const sp=document.createElement("span");sp.textContent=prog(k)+" of "+GEMS[k].need+" girls who wear "+GEMS[k].gem+" visited.";s.append(b,sp)}
+      g.append(s)});
+    box.append(h,p,g);if(n===GK.length){const full=document.createElement("p");full.className="rr-full";full.textContent="Every Facet. The Vault is yours.";box.append(full)}
+    return box};
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d)return;const h=[...d.querySelectorAll("h1")].find(x=>x.textContent.trim()==="The Facets");
+    if(h&&!d.querySelector(".rr-set")){const a=h.closest(".enc-article")||h.parentElement;if(a)a.append(facetPanel())}}).observe(document.body,{childList:true,subtree:true});
 
   /* ---------- 4. Shiny: one Randomize in five hundred ---------- */
   document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest("#randBtn");if(!t||has("shinyrare"))return;
