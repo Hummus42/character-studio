@@ -7,14 +7,9 @@
    A large view of any picture opens inside the Encyclopedia (a modal dialog in the top layer). */
 (function(){let tries=0;const init=()=>{if(typeof ENC==="undefined"||!ENC.page||!ENC.E){if(++tries<120)setTimeout(init,100);return}try{
   const E=ENC.E,PAGE="collection";
-  const PETS={
-    oriole:{name:"Camden",species:"Baltimore oriole",line:"A loud little songbird in a black-and-orange bandana who sings the moment Oriole walks in, and on every high note she hits.",trait:"Cheerful, chirpy, never off key"},
-    raven:{name:"Edgar",species:"Raven",line:"A glossy, purple-sheened raven with a gold ribbon on one leg, who steals shiny things for Raven and judges everyone else.",trait:"Clever, smug, quietly devoted"},
-    terrapin:{name:"Shellby",species:"Diamondback terrapin",line:"A brave little terrapin in a red-and-gold bow tie who marches into every room like he owns it, very slowly.",trait:"Stubborn, fearless, unhurried"},
-    crab:{name:"Jimmy",species:"Maryland blue crab",line:"A feisty blue crab with a red bow on his shell who waves his claws at anyone who argues with Crab, which is everyone.",trait:"Feisty, proud, walks sideways on principle"},
-    chessie:{name:"Skip",species:"Chesapeake Bay retriever puppy",line:"A curly chocolate puppy with a little gold bone on his collar who has never once dropped a ball, or been tired.",trait:"Eager, loyal, permanently wet"},
-    assateague:{name:"Dune",species:"Assateague pony foal",line:"A wild pinto foal in a seashell halter who follows Assateague along the beach and nibbles everyone's sleeves.",trait:"Curious, gentle, a little wild"}};
-  const PK=Object.keys(PETS);
+  /* 4.38: the pets live in js/data-pets.js (window.EV_PETS: groups maryland, deep, abyss; one pet per girl) */
+  const PD=window.EV_PETS||{groups:{},pets:{}},PETS=PD.pets,PK=Object.keys(PETS),GROUPS=PD.groups;
+  const groupOf=k=>(PETS[k]||{}).group;const inGroup=g=>(GROUPS[g]||{keys:[]}).keys;
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   const hasPet=k=>ls("ev_pet_"+k)==="1";
   const seen=()=>{try{return new Set(JSON.parse(ls("ev_gem_seen")||"[]"))}catch(e){return new Set()}};
@@ -57,6 +52,9 @@
 #encDlg .co-cards button img{width:100%;height:100%;object-fit:cover;display:block}
 #encDlg .co-cards .back{display:flex;align-items:center;justify-content:center;color:#d9a84a;font:700 26px Georgia,serif;background:radial-gradient(circle at 50% 42%,#3a0a1a,#14060c 70%);cursor:default}
 #encDlg .co-note{font:italic 14px Georgia,serif;opacity:.75}
+#encDlg .co-pets.sea .co-pet{background:linear-gradient(170deg,#e6f7ff,#c8e8f8 60%,#a8d0ec)}
+#encDlg .co-pets.sea .co-pet b{color:#123a5a}
+#encDlg .co-pets.sea .co-pet span{color:#3a6080}
 #encDlg .hc-pet{margin:12px 0;text-align:center;border-radius:14px;padding:12px;background:linear-gradient(160deg,#fff8ec,#ffe9d2)}
 #encDlg .hc-pet img{max-width:100%;max-height:200px;object-fit:contain;cursor:zoom-in;animation:co-bob 3.5s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(80,40,10,.25))}
 #encDlg .hc-pet h4{margin:0 0 4px;color:#7a4a1a!important}
@@ -71,7 +69,7 @@
   /* ---------- the pets: visiting her page gives you her pet ---------- */
   const reveal=k=>{const p=PETS[k];const v=E("div",{class:"co-pet-veil",role:"alert"},
       E("div",{class:"k"},"New pet for your collection"),E("img",{src:"assets/pets/"+k+".webp",alt:p.name}),E("div",{class:"n"},p.name),
-      E("div",{class:"s"},HN(k)+"'s pet. "+p.species+". "+p.line),E("div",{class:"t"},PK.filter(hasPet).length+" of "+PK.length+" Maryland Pets · click to keep going"));
+      E("div",{class:"s"},HN(k)+"'s pet. "+p.species+". "+p.line),E("div",{class:"t"},inGroup(groupOf(k)).filter(hasPet).length+" of "+inGroup(groupOf(k)).length+" "+GROUPS[groupOf(k)].title+" · click to keep going"));
     v.onclick=()=>{v.classList.remove("on");setTimeout(()=>v.remove(),400)};dlg().append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add("on")));
     setTimeout(()=>{if(v.isConnected)v.onclick()},6500)};
   const petCard=k=>{const p=PETS[k];return E("div",{class:"enc-card hc-pet","data-pet":k},E("h4",null,"Her pet"),
@@ -90,19 +88,18 @@
     if(hush){try{hushN=JSON.parse(ls("ev_hush_cards")||"[]").length}catch(e){}hushT=22}
     const R=window.EV_RARE||null,rares=R?R.found().length:0;
     const gems=window.EV_GEMS?Object.keys(window.EV_GEMS).filter(k=>ls("ev_rare_"+k)==="1").length:0;
-    const stats=[stat(vis,girls,"girl pages visited"),stat(pets,PK.length,"Maryland Pets")];
+    const stats=[stat(vis,girls,"girl pages visited"),stat(pets,PK.length,"pets collected")].concat(Object.entries(GROUPS).map(([g,G])=>stat(G.keys.filter(hasPet).length,G.keys.length,G.title)));
     if(hush)stats.push(stat(hushN,hushT,"desire cards turned"));
     if(rares)stats.push(stat(rares,4,"Secret Rares found"));
     if(gems)stats.push(stat(gems,8,"Facets found"));
     const art=E("article",{class:"enc-article co-wrap"},E("h1",null,"Your Collection"),
       E("p",{class:"enc-lead"},"Everything you have found, met and collected in the Encyclopedia, kept on this device."),
       E("div",{class:"co-stats"},stats),
-      E("h2",null,"Maryland Pets"),
-      E("p",{class:"co-note"},"Every girl of the Maryland crew has a pet. Visit her page to meet it, and it is yours."),
-      E("div",{class:"co-pets"},PK.map(k=>{const p=PETS[k],got=hasPet(k);
+      Object.entries(GROUPS).map(([g,G])=>[E("h2",null,G.title+" ("+G.keys.filter(hasPet).length+" / "+G.keys.length+")"),E("p",{class:"co-note"},G.note),
+        E("div",{class:"co-pets"+(g==="maryland"?"":" sea")},G.keys.map(k=>{const p=PETS[k],got=hasPet(k);
         return E("button",{type:"button",class:"co-pet"+(got?"":" miss"),onclick:()=>got?view("assets/pets/"+k+".webp"):ENC.go("house:"+k)},
           E("img",{src:"assets/pets/"+k+".webp",alt:got?p.name:"An unknown pet",loading:"lazy"}),
-          E("b",null,got?p.name:"???"),E("span",null,got?HN(k)+"'s pet, "+p.species:"Visit "+HN(k)+"'s page"))})));
+          E("b",null,got?p.name:"???"),E("span",null,got?HN(k)+"'s pet, "+p.species:"Visit "+HN(k)+"'s page"))}))]));
     if(hush){const turned=new Set((()=>{try{return JSON.parse(ls("ev_hush_cards")||"[]")}catch(e){return[]}})());
       const ORDER=["knot","crop","kneel","spotlight","leash","gloss","blindfold","candle","lock","golden","mesmer","paddle","ink","mirror","milkmaid","gag","musk","feather","peep","brat","slick","curtsy"].filter(k=>(ACAD.HOUSES||[]).includes(k));
       art.append(E("h2",null,"The Hush's desire cards"),E("p",{class:"co-note"},turned.size+" of "+ORDER.length+" turned. Click a card to see it large. ",E("a",{href:"#",onclick:e=>{e.preventDefault();ENC.go("hushdeck")}},"Open the Deck")),
