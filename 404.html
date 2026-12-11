@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- 4.29 (owner, 2026-12-11): the missing page. Any address on the site that does not exist lands here, and here lives
+     Errata, one of the Secret Rares (js/blk-rare.js). Finding this page finds her on this device. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>404: page not found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Glitch&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050509;color:#d8f6ff;font:15px/1.6 "Space Mono",ui-monospace,monospace;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(180deg,rgba(47,244,255,.06) 0 2px,transparent 2px 4px);pointer-events:none;animation:scan 14s linear infinite}
+@keyframes scan{to{background-position:0 100vh}}
+@keyframes glitch{0%,90%,100%{transform:none;clip-path:none}91%{transform:translate(-5px,2px);clip-path:inset(15% 0 55% 0)}94%{transform:translate(5px,-2px);clip-path:inset(60% 0 8% 0)}97%{transform:translate(-2px,0)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:1}50%{opacity:.35}52%{opacity:1}}
+main{position:relative;max-width:760px;width:100%;padding:28px;text-align:center}
+.code{font:400 clamp(110px,26vw,220px)/.9 "Rubik Glitch",monospace;color:#e8ffff;text-shadow:-4px 0 #ff3fb8,4px 0 #2ff4ff;animation:glitch 3.2s infinite;margin:0}
+.msg{font-size:18px;letter-spacing:.08em;margin:10px 0 0}
+.msg::after{content:"_";animation:blink 1s steps(1) infinite;color:#2ff4ff}
+.her{display:none;margin-top:28px;animation:rise 1.2s ease both}
+.her.on{display:block}
+.card{display:flex;gap:20px;align-items:center;text-align:left;padding:18px;border:1px dashed #2ff4ff;background:rgba(11,13,22,.85);box-shadow:0 0 30px rgba(47,244,255,.18),inset 0 0 0 1px rgba(255,63,184,.25)}
+.card img{width:150px;aspect-ratio:3/4;object-fit:cover;object-position:top;box-shadow:-3px 0 0 rgba(255,63,184,.85),3px 0 0 rgba(47,244,255,.85);animation:flick 4s infinite}
+.card h2{font:400 44px/1 "Rubik Glitch",monospace;margin:0 0 4px;color:#e8ffff;text-shadow:-2px 0 #ff3fb8,2px 0 #2ff4ff}
+.card .k{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#ff3fb8}
+.card p{margin:8px 0 0;color:#a8d8e8}
+.card q{display:block;margin-top:10px;color:#2ff4ff;font-style:italic}
+a.go{display:inline-block;margin-top:22px;padding:12px 26px;color:#050509;background:#2ff4ff;text-decoration:none;font-weight:700;letter-spacing:.12em;box-shadow:-3px 0 0 #ff3fb8;transition:transform .15s}
+a.go:hover{transform:translateY(-2px)}
+.small{margin-top:14px;font-size:12px;color:#5a8098}
+@media (max-width:560px){.card{flex-direction:column;text-align:center}}
+</style></head>
+<body><main>
+<h1 class="code">404</h1>
+<p class="msg" id="msg">page not found</p>
+<div class="her" id="her">
+ <div class="card">
+  <img id="pic" alt="" src="">
+  <div><div class="k" id="kick">Secret Rare found // Error 404</div><h2>Errata</h2>
+  <p>The Missing Page. The girl who lives on every page that was never there, waiting for someone to type the wrong address.</p>
+  <q>Page not found. Unless you were looking for me.</q></div>
+ </div>
+ <a class="go" id="go" href="./">TAKE HER HOME</a>
+ <div class="small" id="small">She will be waiting in the Encyclopedia.</div>
+</div>
+</main>
+<script>
+(function(){
+  var K="erratarare",parts=location.pathname.split("/").filter(Boolean);
+  /* the app's root: GitHub Pages serves this site from /<repository>/, everspire.app from / */
+  var root=/github\.io$/.test(location.hostname)&&parts.length?"/"+parts[0]+"/":"/";
+  var was=false;try{was=localStorage.getItem("ev_rare_"+K)==="1"}catch(e){}
+  document.getElementById("pic").src=root+"assets/portraits/"+K+".c.webp";
+  document.getElementById("pic").onerror=function(){this.style.display="none"};
+  document.getElementById("go").href=root;
+  setTimeout(function(){
+    document.getElementById("msg").textContent=was?"page not found. she was, though":"page not found. someone else was";
+    try{if(!was){localStorage.setItem("ev_rare_"+K,"1");localStorage.setItem("ev_rare_"+K+"_at",new Date().toISOString().slice(0,10))}sessionStorage.setItem("ev_rare_open",K)}catch(e){}
+    var n=0;try{["prismrare","erratarare","foilrare","shinyrare"].forEach(function(k){if(localStorage.getItem("ev_rare_"+k)==="1")n++})}catch(e){}
+    document.getElementById("kick").textContent=(was?"Already in your set":"Secret Rare found")+" // "+n+" of 4";
+    if(was)document.getElementById("small").textContent="You found her before. She remembers.";
+    document.getElementById("her").className="her on"},1600);
+})();
+</script>
+</body></html>
