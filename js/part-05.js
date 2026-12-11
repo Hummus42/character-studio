@@ -1891,7 +1891,7 @@
     if(p.explicit||a.blocked)a.prompt=a.prompt.replace(NX,"");
     const style=o.slim?clean(a.must):"";
     /* v143: pair.soloCount can replace "1girl, solo" (e.g. "1girl, audience" when a crowd is in the background) */
-    const cnt=futaCount(p.soloCount?(a.male?String(p.soloCount).replace(/\b1girl\b/,"1boy"):p.soloCount):(a.male?"1boy, solo":"1girl, solo"),!held&&hasCock(S.c));
+    const cnt=futaCount(p.soloCount?(a.male?String(p.soloCount).replace(/\b1girl\b/,"1boy"):p.soloCount):(a.male?"1boy, solo":"1girl, solo"),!held&&hasCock(S.c),S.c);
     const E=emphOf(p);
     const soloT=clean(fill(withPanels(p,ownCock(p.solo,S.c)),{partner:"someone",his:"their",he:"they",him:"them",cock:"cock",lover:"her lover"}));   /* v205: no {tokens} can leak into a solo prompt */
     const base=[cnt,held?"":E?W(soloT,E.scene):soloT,style,p.explicit&&nsfw&&!held?"NSFW, Explicit":""].filter(Boolean).join(", ");
@@ -1921,7 +1921,7 @@
     const man=held?"":clean(G.line+(p.explicit&&!a.blocked?" He has a giant, veiny, rock-hard cock.":""));
     /* 4.21: a futanari character 1 (a woman with penis details) is named in the opening tags too, or "1girl, 1boy, hetero" wins */
     const fu1=!a.male&&!held&&!!(S.c.penisType||S.c.penisSize||S.c.penisColor);
-    const base=[a.male?G.count.replace("1girl, 1boy, hetero","2boys"):fu1?G.count.replace("1girl,","1girl, 1.3::futanari::,"):G.count,E&&acts.length?W(acts.join(", "),E.act):acts.join(", "),E?W(scene,E.scene):scene,man,held?"":clean(p.tags2),style,p.explicit&&nsfw&&!held?"NSFW, Explicit":""].filter(Boolean).join(", ");
+    const base=[a.male?G.count.replace("1girl, 1boy, hetero","2boys"):fu1?G.count.replace("1girl,","1girl, 1.3::futanari::,"+(cockTag(S.c)?" "+cockTag(S.c)+",":"")):G.count,E&&acts.length?W(acts.join(", "),E.act):acts.join(", "),E?W(scene,E.scene):scene,man,held?"":clean(p.tags2),style,p.explicit&&nsfw&&!held?"NSFW, Explicit":""].filter(Boolean).join(", ");
     const x1=held?"":exTags(p.ex1,a.blocked);
     const c1=[a.male?"boy":"girl",x1?(E?W(x1,1.2):x1):"",held?"":clean(p.tags1),a.prompt].filter(Boolean).join(", ");
     const tk=s=>s.length/4|0;
@@ -1990,8 +1990,10 @@
     if(hasCock(c1))s=s.replace(/She is a futanari woman with a thick, veiny, hard, erect futanari penis and testicles above her pussy\./g,"She is a futanari woman.");
     if(hasCock(c2))s=s.replace(/\b(has|with) a thick, veiny futanari penis\b/gi,"$1 her own futanari penis");
     if((hasCock(c1)||hasCock(c2))&&/futanari/i.test(s))s=s.replace(/,\s*(?:large|huge) penis(?=\s*(?:,|$))/gi,"");   /* her own size wins over the old size tag */
+    if((hasCock(c1)||hasCock(c2))&&/futanari/i.test(s)&&!/\b(?:man|men)\b/i.test(s))s=s.replace(/\b(?:(?:huge|giant|massive|big|enormous|thick|veiny|hard|erect),? )+(new cock|futanari penis)\b/gi,"$1");   /* and over the scene's size words */
     return s};
-  const futaCount=(cnt,on)=>on&&!/futanari/i.test(cnt)?cnt+", futanari":cnt;
+  const cockTag=c=>{const z=String(c&&c.penisSize||"").toLowerCase();return /tiny|small|short/.test(z)?"1.2::small penis::":/huge|massive|absurd|giant|enormous/.test(z)?"1.2::huge penis::":/large|big/.test(z)?"large penis":""};
+  const futaCount=(cnt,on,c)=>{if(!on)return cnt;if(!/futanari/i.test(cnt))cnt+=", futanari";const t=cockTag(c);return t&&!cnt.includes(t)?cnt+", "+t:cnt};
   /* a woman as character 2 in an act that needs a penis is written as a futanari */
   function futaize(txt,compact){
     if(compact)return"veiny hard erect futanari penis, "+txt;
@@ -2078,7 +2080,7 @@
     else if(p.explicit&&!held)count+=futa?", futanari, futa with female":a.male!==b.male?", hetero":!a.male&&!b.male?", yuri":"";   /* v141: two women without a futanari: yuri */
     else if(p.couple&&!p.explicit)count+=", couple"+(!a.male&&!b.male?", yuri":"");
     if(!X.length&&p.ctags&&!held)count+=", "+fillN(p.ctags,2);
-    count=futaCount(count,!held&&p.explicit&&(hasCock(S.c)||hasCock(st.c)));
+    count=futaCount(count,!held&&p.explicit&&(hasCock(S.c)||hasCock(st.c)),hasCock(S.c)?S.c:st.c);
     const style=o.slim?clean(a.must):"";
     let scene=held?"":fillN(fill(withPanels(p,ownCock(p.scene,S.c,st.c)),partnerWords(b.male,futa)),2+X.length);
     if(scene&&p.writtenN&&p.writtenN>2+X.length)scene=agreeN(scene,2+X.length);
