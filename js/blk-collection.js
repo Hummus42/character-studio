@@ -55,6 +55,12 @@
 #encDlg .co-pets.sea .co-pet{background:linear-gradient(170deg,#e6f7ff,#c8e8f8 60%,#a8d0ec)}
 #encDlg .co-pets.sea .co-pet b{color:#123a5a}
 #encDlg .co-pets.sea .co-pet span{color:#3a6080}
+#encDlg .enc-banner:has(.hdr-pet){position:relative}
+#encDlg .hdr-pet{all:unset;position:absolute;right:22px;bottom:16px;z-index:3;cursor:zoom-in;display:flex;flex-direction:column;align-items:center;gap:2px}
+#encDlg .hdr-pet img{height:112px;max-width:150px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:co-bob 3.4s ease-in-out infinite;transition:transform .2s}
+#encDlg .hdr-pet:hover img{transform:scale(1.08) rotate(-3deg)}
+#encDlg .hdr-pet span{font:700 12px/1 system-ui,sans-serif;letter-spacing:.04em;color:#4a2a14;background:rgba(255,248,236,.92);padding:4px 10px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+@media (max-width:700px){#encDlg .hdr-pet{right:10px;bottom:10px}#encDlg .hdr-pet img{height:72px}#encDlg .hdr-pet span{font-size:10px}}
 #encDlg .hc-pet{margin:12px 0;text-align:center;border-radius:14px;padding:12px;background:linear-gradient(160deg,#fff8ec,#ffe9d2)}
 #encDlg .hc-pet img{max-width:100%;max-height:200px;object-fit:contain;cursor:zoom-in;animation:co-bob 3.5s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(80,40,10,.25))}
 #encDlg .hc-pet h4{margin:0 0 4px;color:#7a4a1a!important}
@@ -77,6 +83,10 @@
   new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;const k=bar.dataset.girl;if(!PETS[k])return;
     if(!hasPet(k)){ls("ev_pet_"+k,"1");ls("ev_pet_"+k+"_at",new Date().toISOString().slice(0,10));setTimeout(()=>reveal(k),500)}
     const side=d.querySelector(".enc-side");if(side&&!side.querySelector('.hc-pet[data-pet="'+k+'"]')){side.querySelectorAll(".hc-pet").forEach(x=>x.remove());side.append(petCard(k))}
+    /* 4.41: her pet also sits in her page header, at the right end, once collected */
+    const bn=d.querySelector(".enc-banner");if(bn&&hasPet(k)&&!bn.querySelector('.hdr-pet[data-pet="'+k+'"]')){bn.querySelectorAll(".hdr-pet").forEach(x=>x.remove());const p=PETS[k];
+      bn.append(E("button",{type:"button",class:"hdr-pet","data-pet":k,title:p.name+", "+HN(k)+"'s pet. Click to see "+(p.name)+" large.",onclick:()=>view("assets/pets/"+k+".webp")},
+        E("img",{src:"assets/pets/"+k+".webp",alt:p.name}),E("span",null,p.name)))}
   }).observe(document.body,{childList:true,subtree:true});
 
   /* ---------- the Collection page ---------- */
