@@ -168,7 +168,11 @@
       :`Made art of ${who} from her prompts? Add it here. Your pictures stay in this browser and only you can see them.`};say();
     c.append(t,empty,grid,add,input,note);
     if(after&&after.parentElement===side)after.after(c);else side.append(c);
-    const canon=(ART[h]||[]).map(([f,cap,fit,by,shelf],n)=>({src:"assets/gallery/"+h+"/"+f,caption:cap,fit:fit||null,credit:by||"",shelf:shelf||"",name:h+"_"+(n+1)}));
+    const canon0=(ART[h]||[]).map(([f,cap,fit,by,shelf],n)=>({src:"assets/gallery/"+h+"/"+f,caption:cap,fit:fit||null,credit:by||"",shelf:shelf||"",name:h+"_"+(n+1)}));
+    /* 4.65: each shelf once: pictures without a shelf first, then every shelf's pictures together, shelves in the order they
+       first appear (a girl whose scenes alternate shelves showed "Everyday life" two or three times) */
+    const shelfAt=new Map();canon0.forEach(it=>{if(it.shelf&&!shelfAt.has(it.shelf))shelfAt.set(it.shelf,shelfAt.size)});
+    const canon=canon0.map((it,n)=>[it,n]).sort((a,b)=>((a[0].shelf?shelfAt.get(a[0].shelf)+1:0)-(b[0].shelf?shelfAt.get(b[0].shelf)+1:0))||a[1]-b[1]).map(x=>x[0]);
     const open_=new Set();/* 4.13: wardrobe shelves start folded; the ones she opens stay open while the card lives */
     let items=[];
     const draw=async()=>{
