@@ -2,7 +2,7 @@
    girl. It exists only after the Hush's word has been said on this device (localStorage ev_hush), like the Hush.
    Made by exp_work/hush/velvet_shelf.js from the Hush girls' costume fields; do not edit by hand. ---- */
 (function(){
-  try{if(localStorage.getItem("ev_hush")!=="1")return;/* 4.56: not on phones: these shelves add 22 looks to every girl, too many for a phone's memory */if(Math.min(screen.width,screen.height)<700)return;}catch(e){return}
+  try{if(localStorage.getItem("ev_hush")!=="1")return;}catch(e){return}
   if(typeof ACAD==="undefined"||!ACAD.set||typeof START==="undefined"||typeof tplById!=="function")return;
   const H=ACAD.HOUSES.slice();
   const must=set=>`an anime style with high detail, ${set}, and particular emphasis on highly detailed skin, hair and eyes`;

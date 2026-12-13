@@ -157,6 +157,11 @@
   #encDlg .ps-on[data-pspanel] .hs-bar{margin:16px 40px 0;max-width:1100px;padding:16px 22px}
   #encDlg .ps-on[data-pspanel] .hs-bar:has(.hs-tabs){padding-bottom:0}
   #encDlg .ps-on[data-pspanel] .enc-cols{padding-top:16px}
+  /* 4.57: phones (touch screens) crashed on styled pages: every card blurring what is behind it while page CSS kept the cards
+     moving forces a full redraw of each blur on every frame. On touch screens the cards and panels keep their colours but
+     neither blur nor move; banners and sprites still animate. */
+  @media (pointer:coarse){#encDlg .ps-on :is(.enc-card,.enc-member,.enc-quote,.enc-afterdark,.enc-shelf,.enc-setcard,.hs-tab,.enc-cols>div:first-child,.hs-bar){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+    #encDlg .ps-on :is(.enc-card,.enc-member,.enc-quote,.enc-afterdark,.enc-shelf,.enc-setcard){animation:none!important}}
   @media (max-width:860px){#encDlg .ps-on[data-pspanel] .hs-bar{margin:12px 16px 0}#encDlg .ps-on[data-pspanel] .enc-cols>div:first-child{padding:4px 14px 18px}}
   #encDlg .ps-on .hs-tab[aria-selected="true"]{border-bottom:none;border-radius:var(--ps-radius) var(--ps-radius) 0 0;box-shadow:none}
   #encDlg .ps-on .enc-side .enc-card img{border-radius:max(0px,calc(var(--ps-radius) - 6px))!important}
