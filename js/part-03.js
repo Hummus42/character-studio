@@ -1795,7 +1795,7 @@ const START=(()=>{
     out(e,b){const bo=b&&b("out")||{},o=bo.pair?Object.assign({},bo,{pair:clone(bo.pair)}):Object.assign({},bo);return e.out?{...o,...e.out}:o},
     blurb(e,b){if(typeof e.blurb!=="function")return e.blurb||"";
       const v={id:e.id,name:e.name||e.id,blurb:"",tags:e.tags,adultOnly:e.adultOnly};
-      ["pal","c","outfit","more","out"].forEach(f=>Object.defineProperty(v,f,{configurable:true,enumerable:true,get(){return f==="outfit"&&e.outfit||raw[f](e,b)}}));return e.blurb(v)}
+      ["pal","c","outfit","more","out"].forEach(f=>Object.defineProperty(v,f,{configurable:true,enumerable:true,get(){return f==="outfit"&&e.outfit||raw[f](e,b)}}));return e.blurb(v,e)}
   };
   const pending=(t,f)=>{const d=t&&Object.getOwnPropertyDescriptor(t,f);return !!(d&&d.get)};
   const peek=(t,f)=>pending(t,f)?make(t,f):t&&t[f];
@@ -1845,7 +1845,8 @@ const START=(()=>{
     Object.entries(e.use||{}).forEach(([k,key])=>{const P=PRE[k]&&PRE[k]();if(!(P&&P[key]))warn(e.id+": no "+k+" preset “"+key+"”")});
     const T={id:e.id,name:e.name||e.id};
     Object.defineProperties(T,ACCALL);
-    if(e.tags)T.tags=e.tags.slice();if(e.adultOnly)T.adultOnly=true;
+    /* 4.59: the entry's own tag list, not a copy per look (nothing changes a look's tags in place) */
+    if(e.tags)T.tags=e.tags;if(e.adultOnly)T.adultOnly=true;
     Object.defineProperty(T,REC,{value:e});Object.defineProperty(T,SEQ,{value:++seq});
     return T;
   }
@@ -2507,19 +2508,26 @@ const ACAD=(()=>{
   /* girls who share a row's outfit share the one object (a look copies it when it is worked out) */
   const FIXED=new WeakMap();
   const fixItems=it=>{if(it&&FIXED.has(it))return FIXED.get(it);const o={};Object.entries(it||{}).forEach(([f,a])=>{if(a==null)return;o[f]=(NOCOL.includes(f)&&a.length===1)?[a[0],"-"]:a});if(it)FIXED.set(it,o);return o};
+  /* 4.59: phones ran out of memory with every girl unlocked (about 270,000 looks). A set's rows now share every piece that
+     is the same for all of them (finish settings, empty lists, details, the blurb maker) instead of each row having its own
+     copy; the studio copies a look before changing it, so nothing is changed through a shared piece. */
+  const NONE=Object.freeze([]),HM=Object.freeze(["hairMovement"]);
   function set(label,after,suf,nameSuf,look,cfg,rows){
     cfg=Object.assign({look},cfg||{});
+    const OUT={framing:cfg.framing||"full body",must:cfg.must||MUST},DET=Object.assign({},cfg.details||{}),ONAME=cfg.oname||cap(nameSuf),
+      hm=!!(cfg.c&&cfg.c.hairStyle),base0=DROP.concat(cfg.drop||[]),BLURB=(T,e)=>{e=e&&e.h?e:START.RAW[T.id];const o=T.outfit.items;const bits=ORDER.filter(f=>o[f]).slice(0,4).map(f=>strip(o[f][0]));
+          return`${cap(e.th)} for ${cap(e.h)}: ${bits.join(", ")}. Face and build come from the ${cap(e.h)} ${cfg.base==="head"?"headmistress":"robes"}.`.replace(/: \. /,". ")};
     START.add(label,rows.map(([h,it,ex,po,th,o])=>{
       const x=o||{},id=h+suf;
-      const e={id,h,base:cfg.base?h+cfg.base:robes(h),name:cap(h)+" "+nameSuf,
-        out:{framing:cfg.framing||"full body",must:cfg.must||MUST},
-        drop:DROP.concat(cfg.drop||[],(cfg.trim||{})[h]||[],x.drop||[],(x.c&&x.c.hairStyle)||(cfg.c&&cfg.c.hairStyle)?["hairMovement"]:[]),
+      const dr=base0.concat((cfg.trim||{})[h]||[],x.drop||[],hm||(x.c&&x.c.hairStyle)?["hairMovement"]:[]);
+      const e={id,h,th,base:cfg.base?h+cfg.base:robes(h),name:cap(h)+" "+nameSuf,
+        out:OUT,
+        drop:!dr.length?NONE:dr.length===1&&dr[0]==="hairMovement"?HM:dr,
         c:Object.assign({},cfg.c||{},{expression:ex,posture:po},x.c||{}),
-        more:(x.more||[]).map(m=>({oname:m.oname,look:m.look||cfg.look,items:fixItems(m.items),details:m.details||{},dcol:{}})),
+        more:x.more&&x.more.length?x.more.map(m=>({oname:m.oname,look:m.look||cfg.look,items:fixItems(m.items),details:m.details||{},dcol:{}})):NONE,
         nude:cfg.nude!==false,tags:cfg.tags,
-        outfit:{oname:cfg.oname||cap(nameSuf),look:cfg.look,items:fixItems(it),details:Object.assign({},cfg.details||{},x.d||{}),dcol:{}},
-        blurb:T=>{const o=T.outfit.items;const bits=ORDER.filter(f=>o[f]).slice(0,4).map(f=>strip(o[f][0]));
-          return`${cap(th)} for ${cap(h)}: ${bits.join(", ")}. Face and build come from the ${cap(h)} ${cfg.base==="head"?"headmistress":"robes"}.`.replace(/: \. /,". ")}};
+        outfit:{oname:ONAME,look:cfg.look,items:fixItems(it),details:x.d?Object.assign({},DET,x.d):DET,dcol:{}},
+        blurb:BLURB};
       const use=Object.assign({},cfg.use||{},x.use||{});if(Object.keys(use).length)e.use=use;
       return e;
     }),{after});
