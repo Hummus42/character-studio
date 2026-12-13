@@ -1,4 +1,4 @@
-/* 4.44 (owner, 2026-12-12): two more hidden groups, found in ways of their own (data: js/data-secrets2.js; girls are hidden by
+/* 4.44 (owner, 2026-12-12): more hidden groups (LEASH's dog tags added 4.68), found in ways of their own (data: js/data-secrets2.js; girls are hidden by
    the guard in canon.js until found, localStorage ev_rare_<key>, the same record the Secret Rares use).
      The Heart-Eyed (Error 404 since 4.67): each girl appears when the Studio's design has her exact intimates combination
        (three fields). Two of the three gives a faint pink hint, once per girl per session.
@@ -38,6 +38,20 @@
   document.addEventListener("keydown",e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;ki=key===KON[ki]?ki+1:(key===KON[0]?1:0);
     if(ki===KON.length){ki=0;const k=byCode.konami;if(k&&!has(k))R.reveal(k)}},true);
 
+  /* ---------- LEASH (4.68): each member's dog tag hangs, small and swaying, in the banner of one Pack girl's page ---------- */
+  const LS=D.leashgroup||{keys:[],names:{},hosts:{},emb:{}},BYHOST={};LS.keys.forEach(k=>{if(LS.hosts&&LS.hosts[k])BYHOST[LS.hosts[k]]=k});
+  LS.keys.forEach(k=>X[k]={n:LS.names[k],font:"Bebas Neue",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#ff4fb8 0,#5a1a8a 45%,#0a0414 100%)",
+    line:"DOG TAG FOUND",sub:"Collar up. She's been waiting backstage.",how:"finding her "+(LS.emb[k]||"dog tag")+" on "+(window.ENC&&ENC.HN?ENC.HN(LS.hosts[k]):LS.hosts[k])+"'s page",
+    tier:LS.keys,label:"LEASH member",group:"LEASH",full:"THE WHOLE PACK",plural:"LEASH members"});
+  if(!document.getElementById("ls-tag-css")){const st=document.createElement("style");st.id="ls-tag-css";
+    st.textContent="@keyframes ls-tagsway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}.ls-tag{position:absolute;right:14px;top:10px;width:34px;height:auto;z-index:5;cursor:pointer;opacity:.8;transform-origin:50% 0;animation:ls-tagsway 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));background:none;border:0;padding:0}.ls-tag:hover{opacity:1}.ls-tag img{width:100%;display:block}";
+    document.head.append(st)}
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=BYHOST[bar.dataset.girl],ban=d.querySelector(".enc-banner");if(!k||!ban||has(k)){if(ban){const o=ban.querySelector(".ls-tag");if(o&&(!k||has(k)))o.remove()}return}
+    if(ban.querySelector(".ls-tag"))return;const t=document.createElement("button");t.type="button";t.className="ls-tag";t.setAttribute("aria-label","A dog tag");
+    const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/leash/"+k+"_tag.webp";t.append(im);
+    t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- the group pages: who is found, and a hint for the rest ---------- */
   const FIELD={nippleType:"her nipples",nippleLength:"their length",areolaSize:"her areolae (size)",areolaType:"her areolae",vaginaType:"her pussy",pubicHair:"her pubic hair",nipplePiercing:"her piercings"};
   const panel=(G,title,hint)=>{const box=document.createElement("section");box.className="rr-set";const n=G.keys.filter(has).length;
@@ -53,6 +67,9 @@
     const he=hs.find(x=>x.textContent.trim()==="The Heart-Eyed"),cc=hs.find(x=>x.textContent.trim()==="The Cheat Codes");
     if(he&&!d.querySelector(".rr-set")){const a=he.closest(".enc-article")||he.parentElement;
       if(a)a.append(panel(HE,"The Morning After",k=>{const cb=HE.combos[k],f=Object.keys(cb)[0];return "In the Studio: "+FIELD[f]+" “"+cb[f]+"”, and two more secrets."}))}
+    const ls=hs.find(x=>x.textContent.trim()==="LEASH");
+    if(ls&&!d.querySelector(".rr-set")){const a=ls.closest(".enc-article")||ls.parentElement;
+      if(a)a.append(panel(LS,"Missing Dog Tags",k=>"Her "+(LS.emb[k]||"dog tag")+" hangs somewhere in the Pack. Look up."))}
     if(cc&&!d.querySelector(".rr-set")){const a=cc.closest(".enc-article")||cc.parentElement;
       if(a)a.append(panel(CC,"High Scores",k=>{const c=CC.codes[k][0];return "A cheat of "+c.length+" letters, starting with "+c[0].toUpperCase()+". Type it in the search."}))}
   }).observe(document.body,{childList:true,subtree:true});
