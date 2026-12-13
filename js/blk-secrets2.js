@@ -41,7 +41,7 @@
   /* ---------- LEASH (4.68): each member's dog tag hangs, small and swaying, in the banner of one Pack girl's page ---------- */
   const LS=D.leashgroup||{keys:[],names:{},hosts:{},emb:{}},BYHOST={};LS.keys.forEach(k=>{if(LS.hosts&&LS.hosts[k])BYHOST[LS.hosts[k]]=k});
   LS.keys.forEach(k=>X[k]={n:LS.names[k],font:"Bebas Neue",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#ff4fb8 0,#5a1a8a 45%,#0a0414 100%)",
-    line:"DOG TAG FOUND",sub:"Collar up. She's been waiting backstage.",how:"finding her "+(LS.emb[k]||"dog tag")+" on "+(window.ENC&&ENC.HN?ENC.HN(LS.hosts[k]):LS.hosts[k])+"'s page",
+    line:"DOG TAG FOUND",sub:"Collar up. She's been waiting backstage.",how:"finding her "+(LS.emb[k]||"dog tag")+" on "+((LS.hostNames||{})[LS.hosts[k]]||LS.hosts[k])+"'s page",
     tier:LS.keys,label:"LEASH member",group:"LEASH",full:"THE WHOLE PACK",plural:"LEASH members"});
   if(!document.getElementById("ls-tag-css")){const st=document.createElement("style");st.id="ls-tag-css";
     st.textContent="@keyframes ls-tagsway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}.ls-tag{position:absolute;right:14px;top:10px;width:34px;height:auto;z-index:5;cursor:pointer;opacity:.8;transform-origin:50% 0;animation:ls-tagsway 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));background:none;border:0;padding:0}.ls-tag:hover{opacity:1}.ls-tag img{width:100%;display:block}";
