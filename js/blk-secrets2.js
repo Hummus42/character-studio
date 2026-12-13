@@ -1,6 +1,6 @@
 /* 4.44 (owner, 2026-12-12): two more hidden groups, found in ways of their own (data: js/data-secrets2.js; girls are hidden by
    the guard in canon.js until found, localStorage ev_rare_<key>, the same record the Secret Rares use).
-     The Heart-Eyed (faction Afterglow): each girl appears when the Studio's design has her exact intimates combination
+     The Heart-Eyed (in the Velvet Door since 4.66): each girl appears when the Studio's design has her exact intimates combination
        (three fields). Two of the three gives a faint pink hint, once per girl per session.
      The Cheat Codes (Error 404): each girl appears when her cheat code is typed into the Encyclopedia search (spaces and
        symbols ignored). The Konami code also works with the arrow keys, then B, then A, anywhere.
@@ -28,7 +28,7 @@
     for(const k of HE.keys){if(has(k))continue;const cb=HE.combos[k],fs=Object.keys(cb),m=fs.filter(f=>c[f]===cb[f]).length;
       if(m===fs.length){R.reveal(k);return}
       if(m===fs.length-1&&!hinted.has(k)){let seen=false;try{seen=sessionStorage.getItem("ev_he_hint_"+k)==="1";sessionStorage.setItem("ev_he_hint_"+k,"1")}catch(e){}
-        hinted.add(k);if(!seen)toast("♥ Something stirs in the Afterglow...","linear-gradient(120deg,#c8306a,#ff6aa8)")}}}catch(e){}},1200);
+        hinted.add(k);if(!seen)toast("♥ Something stirs behind the Velvet Door...","linear-gradient(120deg,#c8306a,#ff6aa8)")}}}catch(e){}},1200);
 
   /* ---------- the Cheat Codes: the search box, and the Konami code ---------- */
   const byCode={};CC.keys.forEach(k=>CC.codes[k].forEach(c=>byCode[c]=k));
@@ -52,7 +52,7 @@
   new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d)return;const hs=[...d.querySelectorAll("h1")];
     const he=hs.find(x=>x.textContent.trim()==="The Heart-Eyed"),cc=hs.find(x=>x.textContent.trim()==="The Cheat Codes");
     if(he&&!d.querySelector(".rr-set")){const a=he.closest(".enc-article")||he.parentElement;
-      if(a)a.append(panel(HE,"The Afterglow",k=>{const cb=HE.combos[k],f=Object.keys(cb)[0];return "In the Studio: "+FIELD[f]+" “"+cb[f]+"”, and two more secrets."}))}
+      if(a)a.append(panel(HE,"The Morning After",k=>{const cb=HE.combos[k],f=Object.keys(cb)[0];return "In the Studio: "+FIELD[f]+" “"+cb[f]+"”, and two more secrets."}))}
     if(cc&&!d.querySelector(".rr-set")){const a=cc.closest(".enc-article")||cc.parentElement;
       if(a)a.append(panel(CC,"High Scores",k=>{const c=CC.codes[k][0];return "A cheat of "+c.length+" letters, starting with "+c[0].toUpperCase()+". Type it in the search."}))}
   }).observe(document.body,{childList:true,subtree:true});
