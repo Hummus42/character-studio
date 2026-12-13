@@ -1056,7 +1056,7 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
     const key=o+"|"+(p||"");let fn=MEMO.get(key);if(fn)return fn;
     const maps=[BYH[o]];if(p&&p!==o&&BYH[p])maps.push(BYH[p]);maps.push(BYG);const memo=new Map();
     fn=s=>{if(typeof s!=="string"||!s)return s;let r=memo.get(s);if(r===undefined){r=run(s,maps);if(r!==s)r=r.replace(/\b([Aa]) (?=(orca|Orca|arctic|Arctic|owl|Owl|emerald|amber|ice|umber)\b)/g,(m,a)=>a+"n ");memo.set(s,r)}return r};
-    fn.o=o;MEMO.set(key,fn);return fn;
+    fn.o=o;fn.memo=memo;MEMO.set(key,fn);return fn;
   }
 
   /* ---------- catalog lookups (option groups, item tiers) ---------- */
@@ -1284,6 +1284,10 @@ function ACAD_WAVE(NEWGIRLS,NEWLORE,NEWHEADS,NEWMEN,NEWSIG,tag,PMAP,ONLY){
   ACAD.SISTER=Object.assign(ACAD.SISTER||{},Object.fromEntries(NEWGIRLS.map(g=>[g.k,g.sis])));
   ACAD["CLONE"+tag]={stat:STAT,made:made.length,shared:nShared,ms:Math.round(performance.now()-T0),problems,hits:HITS,dict:DICT};
   problems.forEach(p=>START.problems.push(p));
+  /* 4.63: phones ran out of memory. Every look a wave makes keeps the wave alive (its translators), so each wave's lookup
+     tables (the whole outfit catalogue and option lists) and its memory of translated phrases stayed for good, once per
+     wave. They are only speed-ups for the start: empty them now; anything that needs them later rebuilds what it reads. */
+  itemIdx.clear();optGroup.clear();MEMO.forEach(fn=>{if(fn.memo)fn.memo.clear()});
 }
 ACAD_WAVE(typeof NEWGIRLS!=="undefined"&&NEWGIRLS,typeof NEWLORE!=="undefined"&&NEWLORE,typeof NEWHEADS!=="undefined"&&NEWHEADS,typeof NEWMEN!=="undefined"&&NEWMEN,typeof NEWSIG!=="undefined"&&NEWSIG,"210");
 if(typeof NEWGIRLS2!=="undefined")ACAD_WAVE(NEWGIRLS2,NEWLORE2,NEWHEADS2,NEWMEN2,NEWSIG2,"211");

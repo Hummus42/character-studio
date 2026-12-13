@@ -3,7 +3,6 @@
    Made by exp_work/hush/velvet_shelf.js from the Hush girls' costume fields; do not edit by hand. ---- */
 (function(){
   try{if(localStorage.getItem("ev_hush")!=="1"||localStorage.getItem("ev_thorns")!=="1")return;}catch(e){return}
-  /* 4.62: not on touch screens: these shelves add 22 looks to every girl, too many for a phone browser */try{if(matchMedia("(pointer:coarse)").matches)return}catch(e){}
   if(typeof ACAD==="undefined"||!ACAD.set||typeof START==="undefined"||typeof tplById!=="function")return;
   const H=ACAD.HOUSES.slice();
   const must=set=>`an anime style with high detail, ${set}, and particular emphasis on highly detailed skin, hair and eyes`;
