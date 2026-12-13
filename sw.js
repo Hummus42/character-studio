@@ -4,7 +4,10 @@
    kept too and refreshed quietly in the background. */
 /* 2026-11-27 v2: a stale v1 shell (an old copy of the page from the games era, with its title menu) could be served on
    mobile after the tab crashed and reloaded; bumping the names makes activate delete every v1 cache. */
-const ART="everspire-art-v1",SHELL="everspire-shell-v2",CODE="everspire-code-v2";
+/* 4.58: a phone that crashed booted a months-old 4.23 copy of the page (the saved shell) against today's code. The saved
+   page is now kept only for a real offline start (no network at all), it is saved before the response is handed over, and
+   the bumped names delete every older copy. */
+const ART="everspire-art-v1",SHELL="everspire-shell-v3",CODE="everspire-code-v3";
 self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==ART&&k!==SHELL&&k!==CODE)await caches.delete(k);
@@ -21,6 +24,7 @@ self.addEventListener("fetch",e=>{
       const res=await fetch(r);if(res.ok){for(const k of await c.keys())if(new URL(k.url).pathname===u.pathname)await c.delete(k);await c.put(r,res.clone())}return res})());return}
   if(r.mode==="navigate"||rel===""||rel==="index.html"||rel==="sw.js"){
     e.respondWith((async()=>{const c=await caches.open(SHELL);
-      try{const res=await fetch(r);if(res.ok&&r.mode==="navigate")c.put("shell",res.clone());return res}
-      catch(err){return (await c.match("shell"))||Response.error()}})())}
+      try{const res=await fetch(r,{cache:"no-store"});if(res.ok&&r.mode==="navigate")await c.put("shell",res.clone());return res}
+      catch(err){if(self.navigator&&self.navigator.onLine===false){const hit=await c.match("shell");if(hit)return hit}
+        return fetch(r).catch(()=>Response.error())}})())}
 });
