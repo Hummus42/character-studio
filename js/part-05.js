@@ -1906,7 +1906,10 @@
   const GENERIC={far:{label:"Faceless man",count:"1girl, 1boy, hetero, faceless male, head out of frame, muscular male",
       line:"The man is faceless, his head out of frame: only his muscular body is shown, so the image is all about her."},
     pov:{label:"Faceless man (POV)",count:"1girl, 1boy, hetero, pov, faceless male, muscular male",
-      line:"Seen from the man's point of view (pov): only his muscular body and strong hands are visible, and his face is never shown."}};
+      line:"Seen from the man's point of view (pov): only his muscular body and strong hands are visible, and his face is never shown."},
+    /* 4.87 (owner): a furry partner for the Furry Partners archive set */
+    stallion:{label:"Anthro stallion",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, muscular male",
+      line:"The man is a towering anthro stallion: a furry man standing upright on two legs, with a horse's head, a long flowing mane, glossy chestnut fur and a heavily muscular body."}};
   window.PAIR_GENERIC=GENERIC;
   function buildGeneric(p,o){
     const G=GENERIC[p.gm]||GENERIC.far;
