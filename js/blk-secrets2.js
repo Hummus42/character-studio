@@ -61,6 +61,50 @@
     b.onclick=swap;
     const pre=new Image();pre.onerror=()=>b.remove();pre.src=alt;card.append(b)}).observe(document.body,{childList:true,subtree:true});
 
+  /* ---------- the Afterhours (4.74): the Velvet Door's night shift. Between midnight and 4 a.m. (the reader's own clock) a neon OPEN
+     sign lights on the Velvet Door's page; it opens the diner's menu, and ordering a girl's dish finds her. Outside those hours the sign
+     is dark and says when to come back. ---------- */
+  const AH=D.afterhours||{keys:[],names:{},menu:{}};
+  AH.keys.forEach(k=>{const m=AH.menu[k]||{};X[k]={n:AH.names[k],font:"Lobster",ink:"#ffffff",bg:"repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,transparent 0 50%) 0 0/48px 48px,radial-gradient(circle at 50% 42%,#ff3a5a 0,#8a0c22 45%,#1a0408 100%)",
+    line:"ORDER UP!",sub:(m.dish||"Your order")+", served hot.",how:"ordering "+(m.dish||"her special")+" after midnight",
+    tier:AH.keys,label:"Afterhours girl",group:"THE AFTERHOURS",full:"THE WHOLE NIGHT SHIFT",plural:"Afterhours girls"}});
+  const ahOpen=()=>{const h=new Date().getHours();return h>=0&&h<4};
+  if(AH.keys.length&&!document.getElementById("ah-css")){const st=document.createElement("style");st.id="ah-css";
+    st.textContent="@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Monoton&display=swap');"+
+    "@keyframes ah-sign{0%,30%,34%,62%,66%,100%{opacity:1;text-shadow:0 0 4px #fff,0 0 12px #ff2e4a,0 0 28px #ff2e4a,0 0 50px #ff6a8a;box-shadow:0 0 8px #ff2e4a,0 0 22px #ff2e4a,inset 0 0 10px #ff2e4a}32%,64%{opacity:.45;text-shadow:none;box-shadow:none}}"+
+    ".ah-sign{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:12px 0 4px;padding:8px 22px 6px;border-radius:14px;background:#14070a;border:3px solid #ff2e4a;color:#fff;font:34px 'Monoton',cursive;letter-spacing:4px;cursor:pointer;animation:ah-sign 4.5s linear infinite}"+
+    ".ah-sign small{font:15px 'Lobster',cursive;letter-spacing:1px;color:#ffd0d8}"+
+    ".ah-sign.off{cursor:default;animation:none;border-color:#4a3a3e;color:#5a4a4e;text-shadow:none;box-shadow:none}.ah-sign.off small{color:#7a6a6e}"+
+    ".ah-menu{position:fixed;inset:0;z-index:2147482400;display:flex;align-items:center;justify-content:center;background:rgba(10,2,4,.78);padding:16px}"+
+    ".ah-card{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:#fbf4e4;color:#2a1014;border-radius:18px;padding:0 0 18px;box-shadow:0 0 0 4px #e6e9ee,0 0 0 8px #8b919c,0 0 0 10px #e6e9ee,0 20px 60px rgba(0,0,0,.6);font:15px Georgia,serif}"+
+    ".ah-card header{background:#d8203a;color:#fff;text-align:center;padding:16px 12px 10px;border-radius:14px 14px 0 0}"+
+    ".ah-card header b{display:block;font:40px 'Lobster',cursive;text-shadow:2px 2px 0 #8a0c22}.ah-card header span{font:600 12px system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase}"+
+    ".ah-check{height:16px;background:repeating-conic-gradient(#141216 0 25%,#fbf4e4 0 50%) 0 0/16px 16px}"+
+    ".ah-card h3{margin:16px 20px 6px;font:24px 'Lobster',cursive;color:#d8203a;text-align:center}"+
+    ".ah-item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:calc(100% - 28px);margin:4px 14px;padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}"+
+    ".ah-item:hover,.ah-item:focus-visible{background:#ffe3e8;outline:none}.ah-item b{font:19px 'Lobster',cursive;color:#2a1014}.ah-item i{font-style:normal;font-weight:700;color:#d8203a}"+
+    ".ah-item span{grid-column:1/3;font-size:14px;color:#6a4a4e}.ah-item.done{opacity:.6}.ah-item.done span::after{content:' Served.';font-weight:700;color:#1a8a6a}"+
+    ".ah-x{position:absolute;right:10px;top:8px;border:0;background:none;color:#fff;font:26px system-ui;cursor:pointer}"+
+    ".ah-foot{text-align:center;margin:10px 16px 0;font:italic 13px Georgia,serif;color:#6a4a4e}";
+    document.head.append(st)}
+  const ahMenu=()=>{if(!ahOpen())return;const v=document.createElement("div");v.className="ah-menu";v.setAttribute("role","dialog");v.setAttribute("aria-label","The Afterhours menu");
+    const c=document.createElement("div");c.className="ah-card";
+    c.innerHTML="<header><b>The Afterhours</b><span>Open midnight to four · Seat yourself</span></header><div class='ah-check'></div><h3>Tonight's Specials</h3>";
+    const close=()=>{v.remove();document.removeEventListener("keydown",esc,true)};const esc=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}};
+    const x=document.createElement("button");x.type="button";x.className="ah-x";x.textContent="×";x.setAttribute("aria-label","Close the menu");x.onclick=close;c.append(x);
+    AH.keys.forEach(k=>{const m=AH.menu[k]||{},got=has(k);const b=document.createElement("button");b.type="button";b.className="ah-item"+(got?" done":"");
+      const n=document.createElement("b");n.textContent=m.dish;const p=document.createElement("i");p.textContent=m.price;const s=document.createElement("span");s.textContent=m.line;b.append(n,p,s);
+      b.onclick=()=>{if(got){close();ENC.go("house:"+k);return}close();R.reveal(k)};c.append(b)});
+    const f=document.createElement("p");f.className="ah-foot";f.textContent="Coffee's bottomless. Tipping is encouraged. Kitchen closes at four.";c.append(f);
+    v.append(c);v.onclick=e=>{if(e.target===v)close()};document.addEventListener("keydown",esc,true);topLayer().append(v)};
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open||!AH.keys.length)return;
+    const h=[...d.querySelectorAll(".enc-article h1, .enc-banner h1")].find(x=>x.textContent.trim()==="The Velvet Door");if(!h)return;
+    const on=ahOpen(),old=d.querySelector(".ah-sign");if(old&&old.classList.contains("off")===!on)return;if(old)old.remove();
+    const s=document.createElement("button");s.type="button";s.className="ah-sign"+(on?"":" off");
+    s.append(on?"OPEN":"CLOSED");const sm=document.createElement("small");sm.textContent=on?"The Afterhours · come in, sit down":"The Afterhours · midnight to four";s.append(sm);
+    if(on){s.onclick=ahMenu;s.title="The diner is open. Take a seat."}else{s.disabled=true;s.title="Come back after midnight."}
+    h.insertAdjacentElement("afterend",s)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- the group pages: who is found, and a hint for the rest ---------- */
   const FIELD={nippleType:"her nipples",nippleLength:"their length",areolaSize:"her areolae (size)",areolaType:"her areolae",vaginaType:"her pussy",pubicHair:"her pubic hair",nipplePiercing:"her piercings"};
   const panel=(G,title,hint)=>{const box=document.createElement("section");box.className="rr-set";const n=G.keys.filter(has).length;
@@ -79,6 +123,9 @@
     const ls=hs.find(x=>x.textContent.trim()==="LEASH");
     if(ls&&!d.querySelector(".rr-set")){const a=ls.closest(".enc-article")||ls.parentElement;
       if(a)a.append(panel(LS,"Missing Dog Tags",k=>"Her "+(LS.emb[k]||"dog tag")+" hangs somewhere in the Pack. Look up."))}
+    const ah=hs.find(x=>x.textContent.trim()==="The Afterhours");
+    if(ah&&!d.querySelector(".rr-set")){const a=ah.closest(".enc-article")||ah.parentElement;
+      if(a)a.append(panel(AH,"Tonight's Specials",k=>"Order “"+((AH.menu[k]||{}).dish||"the special")+"”, any night after midnight."))}
     if(cc&&!d.querySelector(".rr-set")){const a=cc.closest(".enc-article")||cc.parentElement;
       if(a)a.append(panel(CC,"High Scores",k=>{const c=CC.codes[k][0];return "A cheat of "+c.length+" letters, starting with "+c[0].toUpperCase()+". Type it in the search."}))}
   }).observe(document.body,{childList:true,subtree:true});

@@ -57,7 +57,7 @@
   const GF={"Nunito":"400;700","Quicksand":"400;700","Comfortaa":"400;700","Baloo 2":"400;700","Poppins":"400;700","Inter":"400;700","Fredoka":"400;700",
     "Lora":"400;700","EB Garamond":"400;700","Playfair Display":"400;700","Cinzel":"400;700","Cormorant Garamond":"400;700","Libre Baskerville":"400;700",
     "UnifrakturCook":"700","Pacifico":"","Great Vibes":"","Dancing Script":"400;700","Caveat":"400;700","Lobster":"","Shadows Into Light":"","Special Elite":"",
-    "Orbitron":"400;700","Yellowtail":"","Graduate":"","Bebas Neue":"","Oswald":"400;700","Alfa Slab One":"","Josefin Sans":"400;700","Amatic SC":"400;700","Kaushan Script":"","Varela Round":"","Teko":"400;700","Rajdhani":"400;700","Audiowide":"","Righteous":"","Bungee":"","Monoton":"","Press Start 2P":"","VT323":"","Silkscreen":"400;700"};
+    "Orbitron":"400;700","Yellowtail":"","Graduate":"","Bebas Neue":"","Oswald":"400;700","Alfa Slab One":"","Josefin Sans":"400;700","Amatic SC":"400;700","Kaushan Script":"","Varela Round":"","Teko":"400;700","Rajdhani":"400;700","Audiowide":"","Righteous":"","Bungee":"","Monoton":"","Press Start 2P":"","VT323":"","Silkscreen":"400;700","Montserrat":"400;700","Shrikhand":"","Chewy":"","Rubik Mono One":""};   /* 4.74: fonts the LEASH and Afterhours pages use */
   const fontStack=(n,g)=>!n?"":n==="(uploaded)"?`'PS-${g}',sans-serif`:SYS[n]||`'${n}',sans-serif`;
   const loaded=new Set();
   const loadFont=n=>{if(!n||SYS[n]||n==="(uploaded)"||!(n in GF)||loaded.has(n))return;loaded.add(n);

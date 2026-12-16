@@ -161,7 +161,10 @@
     c.innerHTML="<h4>Collector's certificate</h4>";const b=document.createElement("b");b.textContent=(X?X.label+" #":gem?"Facet #":"Secret Rare #")+(tier.indexOf(h)+1)+" of "+tier.length;
     const s1=document.createElement("span");s1.textContent="Found through "+(INFO[h]||X).how+(at?" on "+at:"")+".";const s2=document.createElement("span");s2.textContent=tier.filter(has).length+" of "+tier.length+(X?" "+X.plural:gem?" Facets":"")+" in your set.";
     c.append(b,s1,s2);side.prepend(c)}catch(e){console.warn("[rare]",e)}};
-  const certWatch=()=>{const d=document.getElementById("encDlg");if(!d)return;const p=d.querySelector("[data-ps]");if(p&&(K.includes(p.dataset.ps)||GK.includes(p.dataset.ps)||(window.EV_RARE_EXTRA||{})[p.dataset.ps]))cert(p,p.dataset.ps)};
+  const certWatch=()=>{const d=document.getElementById("encDlg");if(!d)return;const p=d.querySelector("[data-ps]");
+    /* 4.74: only on that girl's own page (data-ps can linger on the page frame after leaving her page) */
+    const bar=d.querySelector(".hs-bar[data-girl]");if(p&&(!bar||bar.dataset.girl!==p.dataset.ps)){d.querySelectorAll(".rr-cert").forEach(x=>x.remove());return}
+    if(p&&(K.includes(p.dataset.ps)||GK.includes(p.dataset.ps)||(window.EV_RARE_EXTRA||{})[p.dataset.ps]))cert(p,p.dataset.ps)};
   new MutationObserver(certWatch).observe(document.body,{childList:true,subtree:true});
 
   /* ---------- the Facets: visits, a glint when one counts, the panel on their page ---------- */
