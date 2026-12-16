@@ -143,6 +143,9 @@
     const ls=hs.find(x=>x.textContent.trim()==="LEASH");
     if(ls&&!d.querySelector(".rr-set")){const a=ls.closest(".enc-article")||ls.parentElement;
       if(a)a.append(panel(LS,"Missing Dog Tags",k=>"Her "+(LS.emb[k]||"dog tag")+" hangs somewhere in the Pack. Look up."))}
+    const cn=hs.find(x=>x.textContent.trim()==="CATNIP");   /* 4.86 */
+    if(cn&&!d.querySelector(".rr-set")){const a=cn.closest(".enc-article")||cn.parentElement;
+      if(a)a.append(panel(CN,"Lost Bells",k=>"Her "+(CN.emb[k]||"bell")+" rings somewhere in the Pride. Listen closely."))}
     const ah=hs.find(x=>x.textContent.trim()==="The Afterhours");
     if(ah&&!d.querySelector(".rr-set")){const a=ah.closest(".enc-article")||ah.parentElement;
       if(a)a.append(panel(AH,"Tonight's Specials",k=>"Order “"+((AH.menu[k]||{}).dish||"the special")+"”, any night after midnight."))}
