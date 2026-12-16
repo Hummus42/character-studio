@@ -38,6 +38,26 @@
   document.addEventListener("keydown",e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;ki=key===KON[ki]?ki+1:(key===KON[0]?1:0);
     if(ki===KON.length){ki=0;const k=byCode.konami;if(k&&!has(k))R.reveal(k)}},true);
 
+  /* 4.84: the owner's edition marks the page, so owner-only page decorations (Tabby's) show only there */
+  try{if(typeof EVERSPIRE_EDITION==="undefined"||EVERSPIRE_EDITION!=="public"){document.documentElement.classList.add("ev-owner");
+    /* page styles are @scope'd to the page (.ps-on), which cannot see <html>, so the mark goes on each styled page too */
+    new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;d.querySelectorAll(".ps-on:not(.ev-owner)").forEach(e=>e.classList.add("ev-owner"))}).observe(document.body,{childList:true,subtree:true})}}catch(e){}
+
+  /* ---------- CATNIP (4.84): LEASH's rivals; each member's little bell hangs, swaying, in the banner of one Pride girl's page ---------- */
+  const CN=D.catnipgroup||{keys:[],names:{},hosts:{},emb:{}},CNHOST={};CN.keys.forEach(k=>{if(CN.hosts&&CN.hosts[k])CNHOST[CN.hosts[k]]=k});
+  CN.keys.forEach(k=>X[k]={n:CN.names[k],font:"Righteous",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#c89aff 0,#4a1a6a 45%,#06030a 100%)",
+    line:"BELL FOUND",sub:"Ring once. She came because she wanted to.",how:"finding her "+(CN.emb[k]||"bell")+" on "+((CN.hostNames||{})[CN.hosts[k]]||CN.hosts[k])+"'s page",
+    tier:CN.keys,label:"CATNIP member",group:"CATNIP",full:"THE WHOLE LITTER",plural:"CATNIP members"});
+  /* its own class: LEASH's observer removes any .ls-tag on a page without a LEASH host, so sharing it looped forever */
+  if(!document.getElementById("cn-bell-css")){const st=document.createElement("style");st.id="cn-bell-css";
+    st.textContent="@keyframes cn-bellsway{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}.cn-bell{position:absolute;right:56px;top:8px;width:30px;height:auto;z-index:5;cursor:pointer;opacity:.85;transform-origin:50% 0;animation:cn-bellsway 1.8s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));background:none;border:0;padding:0}.cn-bell:hover{opacity:1}.cn-bell img{width:100%;display:block}";
+    document.head.append(st)}
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=CNHOST[bar.dataset.girl],ban=d.querySelector(".enc-banner");if(!k||!ban||has(k)){if(ban){const o=ban.querySelector(".cn-bell");if(o&&(!k||has(k)))o.remove()}return}
+    if(ban.querySelector(".cn-bell"))return;const t=document.createElement("button");t.type="button";t.className="cn-bell";t.setAttribute("aria-label","A little bell");
+    const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/catnip/"+k+"_bell.webp";t.append(im);
+    t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- LEASH (4.68): each member's dog tag hangs, small and swaying, in the banner of one Pack girl's page ---------- */
   const LS=D.leashgroup||{keys:[],names:{},hosts:{},emb:{}},BYHOST={};LS.keys.forEach(k=>{if(LS.hosts&&LS.hosts[k])BYHOST[LS.hosts[k]]=k});
   LS.keys.forEach(k=>X[k]={n:LS.names[k],font:"Bebas Neue",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#ff4fb8 0,#5a1a8a 45%,#0a0414 100%)",
