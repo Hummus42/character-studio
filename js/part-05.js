@@ -1909,7 +1909,20 @@
       line:"Seen from the man's point of view (pov): only his muscular body and strong hands are visible, and his face is never shown."},
     /* 4.87 (owner): a furry partner for the Furry Partners archive set */
     stallion:{label:"Anthro stallion",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, muscular male",
-      line:"The man is a towering anthro stallion: a furry man standing upright on two legs, with a horse's head, a long flowing mane, glossy chestnut fur and a heavily muscular body."}};
+      line:"The man is a towering anthro stallion: a furry man standing upright on two legs, with a horse's head, a long flowing mane, glossy chestnut fur and a heavily muscular body."},
+    /* 4.88: more anthro partners for Furry Partners */
+    wolf:{label:"Anthro wolf",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, wolf boy, muscular male",
+      line:"The man is a huge anthro wolf: a furry man standing upright, with a wolf's head, pointed ears, sharp fangs, thick grey fur, clawed hands and a bushy tail."},
+    dragon:{label:"Anthro dragon",count:"1girl, 1boy, hetero, interspecies, dragon boy, scales, horns, muscular male",
+      line:"The man is a towering anthro dragon: standing upright, with a dragon's horned head, glittering crimson scales, a long tail, folded leathery wings and clawed hands."},
+    fox:{label:"Anthro fox",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, fox boy",
+      line:"The man is a lean anthro fox: a furry man with a fox's head, tall pointed ears, sly golden eyes, russet and white fur and a huge fluffy tail."},
+    tiger:{label:"Anthro tiger",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, tiger boy, muscular male",
+      line:"The man is a powerful anthro tiger: a furry man with a tiger's head, orange fur with bold black stripes, fangs, clawed hands and a long striped tail."},
+    bear:{label:"Anthro bear",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, bear, size difference, muscular male",
+      line:"The man is an enormous anthro bear: a furry man twice her size, with a bear's head, small round ears, thick brown fur and huge powerful arms."},
+    bull:{label:"Anthro bull",count:"1girl, 1boy, hetero, furry male, furry with non-furry, interspecies, horns, size difference, muscular male",
+      line:"The man is a hulking anthro bull: a furry man with a bull's head, thick curved horns, a brass ring through his nose, short black fur and a massive, muscle-packed body."}};
   window.PAIR_GENERIC=GENERIC;
   function buildGeneric(p,o){
     const G=GENERIC[p.gm]||GENERIC.far;
