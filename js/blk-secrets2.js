@@ -43,6 +43,21 @@
     /* page styles are @scope'd to the page (.ps-on), which cannot see <html>, so the mark goes on each styled page too */
     new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;d.querySelectorAll(".ps-on:not(.ev-owner)").forEach(e=>e.classList.add("ev-owner"))}).observe(document.body,{childList:true,subtree:true})}}catch(e){}
 
+  /* ---------- Les Petits Fours (4.91): each member leaves her lace calling card, tilting gently, in the banner of one haughty Plumes or
+     Frost girl's page; picking it up finds her ---------- */
+  const PF=D.petitfoursgroup||{keys:[],names:{},hosts:{},emb:{}},PFHOST={};PF.keys.forEach(k=>{if(PF.hosts&&PF.hosts[k])PFHOST[PF.hosts[k]]=k});
+  PF.keys.forEach(k=>X[k]={n:PF.names[k],font:"Pacifico",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#ffb8d8 0,#c8507a 45%,#2a0a18 100%)",
+    line:"CALLING CARD",sub:"Mademoiselle will see you now. Briefly.",how:"picking up her calling card on "+((PF.hostNames||{})[PF.hosts[k]]||PF.hosts[k])+"'s page",
+    tier:PF.keys,label:"Petit Four",group:"LES PETITS FOURS",full:"THE WHOLE TEA PARTY",plural:"Petits Fours"});
+  if(!document.getElementById("pf-card-css")){const st=document.createElement("style");st.id="pf-card-css";
+    st.textContent="@keyframes pf-cardtilt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}.pf-card{position:absolute;right:100px;top:12px;width:46px;height:auto;z-index:5;cursor:pointer;opacity:.9;transform-origin:50% 0;animation:pf-cardtilt 3.2s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));background:none;border:0;padding:0}.pf-card:hover{opacity:1}.pf-card img{width:100%;display:block}";
+    document.head.append(st)}
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=PFHOST[bar.dataset.girl],ban=d.querySelector(".enc-banner");if(!k||!ban||has(k)){if(ban){const o=ban.querySelector(".pf-card");if(o&&(!k||has(k)))o.remove()}return}
+    if(ban.querySelector(".pf-card"))return;const t=document.createElement("button");t.type="button";t.className="pf-card";t.setAttribute("aria-label","A calling card");
+    const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/petitfours/"+k+"_card.webp";t.append(im);
+    t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- CATNIP (4.84): LEASH's rivals; each member's little bell hangs, swaying, in the banner of one Pride girl's page ---------- */
   const CN=D.catnipgroup||{keys:[],names:{},hosts:{},emb:{}},CNHOST={};CN.keys.forEach(k=>{if(CN.hosts&&CN.hosts[k])CNHOST[CN.hosts[k]]=k});
   CN.keys.forEach(k=>X[k]={n:CN.names[k],font:"Righteous",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#c89aff 0,#4a1a6a 45%,#06030a 100%)",
@@ -74,7 +89,7 @@
   /* 4.73 (owner, 2026-12-16): each member has an alternate portrait (assets/portraits/<k>.a.webp, painted by Codex); a button under her
      portrait swaps between the two */
   new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
-    const k=bar.dataset.girl;if(!LS.keys.includes(k))return;const img=d.querySelector('.enc-side .enc-card img[alt^="Portrait of"]');if(!img||img.dataset.alt)return;
+    const k=bar.dataset.girl;if(!LS.keys.includes(k)&&!PF.keys.includes(k))return;   /* 4.91: Les Petits Fours too (their original fuller looks) */const img=d.querySelector('.enc-side .enc-card img[alt^="Portrait of"]');if(!img||img.dataset.alt)return;
     const card=img.closest(".enc-card")||img.parentElement,main=img.getAttribute("src"),alt="assets/portraits/"+k+".a.webp";img.dataset.alt="1";
     const b=document.createElement("button");b.type="button";b.className="enc-load ls-alt";b.textContent="⇄ Other look";
     const swap=()=>{const on=img.dataset.alt==="2";img.src=on?main:alt;img.dataset.alt=on?"1":"2";b.textContent=on?"⇄ Other look":"⇄ First look"};
@@ -143,6 +158,9 @@
     const ls=hs.find(x=>x.textContent.trim()==="LEASH");
     if(ls&&!d.querySelector(".rr-set")){const a=ls.closest(".enc-article")||ls.parentElement;
       if(a)a.append(panel(LS,"Missing Dog Tags",k=>"Her "+(LS.emb[k]||"dog tag")+" hangs somewhere in the Pack. Look up."))}
+    const pf=hs.find(x=>x.textContent.trim()==="Les Petits Fours");   /* 4.91 */
+    if(pf&&!d.querySelector(".rr-set")){const a=pf.closest(".enc-article")||pf.parentElement;
+      if(a)a.append(panel(PF,"The Guest List",k=>"Her calling card was left somewhere pretty. Somewhere with feathers, or fur."))}
     const cn=hs.find(x=>x.textContent.trim()==="CATNIP");   /* 4.86 */
     if(cn&&!d.querySelector(".rr-set")){const a=cn.closest(".enc-article")||cn.parentElement;
       if(a)a.append(panel(CN,"Lost Bells",k=>"Her "+(CN.emb[k]||"bell")+" rings somewhere in the Pride. Listen closely."))}
