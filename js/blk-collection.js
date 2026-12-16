@@ -9,7 +9,9 @@
   const E=ENC.E,PAGE="collection";
   /* 4.38: the pets live in js/data-pets.js (window.EV_PETS: groups maryland, deep, abyss; one pet per girl) */
   const PD=window.EV_PETS||{groups:{},pets:{}},PETS=PD.pets,PK=Object.keys(PETS),GROUPS=PD.groups;
-  const groupOf=k=>(PETS[k]||{}).group;const inGroup=g=>(GROUPS[g]||{keys:[]}).keys;
+  /* 4.73: only pets of girls the reader can see (hidden groups such as LEASH stay hidden until found) */
+  const VIS=k=>typeof ACAD==="undefined"||!ACAD.HOUSES||ACAD.HOUSES.includes(k);
+  const groupOf=k=>(PETS[k]||{}).group;const inGroup=g=>(GROUPS[g]||{keys:[]}).keys.filter(VIS);
   const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
   const hasPet=k=>ls("ev_pet_"+k)==="1";
   const seen=()=>{try{return new Set(JSON.parse(ls("ev_gem_seen")||"[]"))}catch(e){return new Set()}};
@@ -93,19 +95,20 @@
   const stat=(n,of,label)=>E("div",{class:"co-stat"},E("b",null,of?n+" / "+of:String(n)),E("span",null,label),of?E("div",{class:"co-bar"},E("i",{style:{width:Math.round(100*n/of)+"%"}})):null);
   ENC.page(PAGE,{title:"Your Collection",short:"Collection",sec:"groups",crumbs:[],kind:"Collection",build:el=>{
     const girls=(ACAD.HOUSES||[]).length,vis=[...seen()].filter(k=>(ACAD.HOUSES||[]).includes(k)).length;
-    const pets=PK.filter(hasPet).length;
+    const PV=PK.filter(VIS),pets=PV.filter(hasPet).length;
+    const GV=Object.entries(GROUPS).map(([g,G])=>[g,Object.assign({},G,{keys:G.keys.filter(VIS)})]).filter(([g,G])=>G.keys.length);
     let hushN=0,hushT=0;const hush=ls("ev_hush")==="1";
     if(hush){try{hushN=JSON.parse(ls("ev_hush_cards")||"[]").length}catch(e){}hushT=22}
     const R=window.EV_RARE||null,rares=R?R.found().length:0;
     const gems=window.EV_GEMS?Object.keys(window.EV_GEMS).filter(k=>ls("ev_rare_"+k)==="1").length:0;
-    const stats=[stat(vis,girls,"girl pages visited"),stat(pets,PK.length,"pets collected")].concat(Object.entries(GROUPS).map(([g,G])=>stat(G.keys.filter(hasPet).length,G.keys.length,G.title)));
+    const stats=[stat(vis,girls,"girl pages visited"),stat(pets,PV.length,"pets collected")].concat(GV.map(([g,G])=>stat(G.keys.filter(hasPet).length,G.keys.length,G.title)));
     if(hush)stats.push(stat(hushN,hushT,"desire cards turned"));
     if(rares)stats.push(stat(rares,4,"Secret Rares found"));
     if(gems)stats.push(stat(gems,8,"Facets found"));
     const art=E("article",{class:"enc-article co-wrap"},E("h1",null,"Your Collection"),
       E("p",{class:"enc-lead"},"Everything you have found, met and collected in the Encyclopedia, kept on this device."),
       E("div",{class:"co-stats"},stats),
-      Object.entries(GROUPS).map(([g,G])=>[E("h2",null,G.title+" ("+G.keys.filter(hasPet).length+" / "+G.keys.length+")"),E("p",{class:"co-note"},G.note),
+      GV.map(([g,G])=>[E("h2",null,G.title+" ("+G.keys.filter(hasPet).length+" / "+G.keys.length+")"),E("p",{class:"co-note"},G.note),
         E("div",{class:"co-pets"+(g==="maryland"?"":" sea")},G.keys.map(k=>{const p=PETS[k],got=hasPet(k);
         return E("button",{type:"button",class:"co-pet"+(got?"":" miss"),onclick:()=>got?view("assets/pets/"+k+".webp"):ENC.go("house:"+k)},
           E("img",{src:"assets/pets/"+k+".webp",alt:got?p.name:"An unknown pet",loading:"lazy"}),

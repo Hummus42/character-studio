@@ -51,6 +51,15 @@
     if(ban.querySelector(".ls-tag"))return;const t=document.createElement("button");t.type="button";t.className="ls-tag";t.setAttribute("aria-label","A dog tag");
     const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/leash/"+k+"_tag.webp";t.append(im);
     t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+  /* 4.73 (owner, 2026-12-16): each member has an alternate portrait (assets/portraits/<k>.a.webp, painted by Codex); a button under her
+     portrait swaps between the two */
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=bar.dataset.girl;if(!LS.keys.includes(k))return;const img=d.querySelector('.enc-side .enc-card img[alt^="Portrait of"]');if(!img||img.dataset.alt)return;
+    const card=img.closest(".enc-card")||img.parentElement,main=img.getAttribute("src"),alt="assets/portraits/"+k+".a.webp";img.dataset.alt="1";
+    const b=document.createElement("button");b.type="button";b.className="enc-load ls-alt";b.textContent="⇄ Other look";
+    const swap=()=>{const on=img.dataset.alt==="2";img.src=on?main:alt;img.dataset.alt=on?"1":"2";b.textContent=on?"⇄ Other look":"⇄ First look"};
+    b.onclick=swap;
+    const pre=new Image();pre.onerror=()=>b.remove();pre.src=alt;card.append(b)}).observe(document.body,{childList:true,subtree:true});
 
   /* ---------- the group pages: who is found, and a hint for the rest ---------- */
   const FIELD={nippleType:"her nipples",nippleLength:"their length",areolaSize:"her areolae (size)",areolaType:"her areolae",vaginaType:"her pussy",pubicHair:"her pubic hair",nipplePiercing:"her piercings"};
