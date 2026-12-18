@@ -43,6 +43,26 @@
     /* page styles are @scope'd to the page (.ps-on), which cannot see <html>, so the mark goes on each styled page too */
     new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;d.querySelectorAll(".ps-on:not(.ev-owner)").forEach(e=>e.classList.add("ev-owner"))}).observe(document.body,{childList:true,subtree:true})}}catch(e){}
 
+  /* ---------- The Living Dex (4.93): each trainer's Poké Ball rolls, rocking, in the banner of one girl's page; opening it finds her.
+     Her form and evolution looks (Torchic, Megas, Primal) cycle under her portrait ---------- */
+  const LD=D.livingdexgroup||{keys:[],names:{},hosts:{},emb:{},alts:{}},LDHOST={};LD.keys.forEach(k=>{if(LD.hosts&&LD.hosts[k])LDHOST[LD.hosts[k]]=k});
+  LD.keys.forEach(k=>X[k]={n:LD.names[k],font:"Bungee",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#ff5a5a 0,#a8141e 45%,#1a0406 100%)",
+    line:"GOTCHA!",sub:(LD.names[k]||"She")+" and "+(LD.emb[k]||"her partner")+" joined your party.",how:"opening the Poké Ball on "+((LD.hostNames||{})[LD.hosts[k]]||LD.hosts[k])+"'s page",
+    tier:LD.keys,label:"Living Dex trainer",group:"THE LIVING DEX",full:"THE WHOLE DEX",plural:"Living Dex trainers"});
+  if(!document.getElementById("ld-ball-css")){const st=document.createElement("style");st.id="ld-ball-css";
+    st.textContent="@keyframes ld-rock{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-18deg)}80%{transform:rotate(14deg)}90%{transform:rotate(-8deg)}}.ld-ball{position:absolute;right:150px;top:14px;width:34px;height:34px;z-index:5;cursor:pointer;transform-origin:50% 90%;animation:ld-rock 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));background:none;border:0;padding:0}.ld-ball img{width:100%;display:block}";
+    document.head.append(st)}
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=LDHOST[bar.dataset.girl],ban=d.querySelector(".enc-banner");if(!k||!ban||has(k)){if(ban){const o=ban.querySelector(".ld-ball");if(o&&(!k||has(k)))o.remove()}return}
+    if(ban.querySelector(".ld-ball"))return;const t=document.createElement("button");t.type="button";t.className="ld-ball";t.setAttribute("aria-label","A Poké Ball");
+    const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/livingdex/"+k+"_ball.webp";t.append(im);
+    t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=bar.dataset.girl,forms=(LD.alts||{})[k];if(!forms||!forms.length)return;const img=d.querySelector('.enc-side .enc-card img[alt^="Portrait of"]');if(!img||img.dataset.ldform)return;
+    const card=img.closest(".enc-card")||img.parentElement,looks=[[img.getAttribute("src"),LD.emb[k]||"First look"]].concat(forms.map((f,i)=>["assets/portraits/"+k+".a"+(i+1)+".webp",f]));let at=0;img.dataset.ldform="1";
+    const b=document.createElement("button");b.type="button";b.className="enc-load ls-alt";const lab=()=>{b.textContent="⇄ "+looks[(at+1)%looks.length][1]};lab();
+    b.onclick=()=>{at=(at+1)%looks.length;img.src=looks[at][0];lab()};card.append(b)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- Les Petits Fours (4.91): each member leaves her lace calling card, tilting gently, in the banner of one haughty Plumes or
      Frost girl's page; picking it up finds her ---------- */
   const PF=D.petitfoursgroup||{keys:[],names:{},hosts:{},emb:{}},PFHOST={};PF.keys.forEach(k=>{if(PF.hosts&&PF.hosts[k])PFHOST[PF.hosts[k]]=k});
@@ -158,6 +178,9 @@
     const ls=hs.find(x=>x.textContent.trim()==="LEASH");
     if(ls&&!d.querySelector(".rr-set")){const a=ls.closest(".enc-article")||ls.parentElement;
       if(a)a.append(panel(LS,"Missing Dog Tags",k=>"Her "+(LS.emb[k]||"dog tag")+" hangs somewhere in the Pack. Look up."))}
+    const ld=hs.find(x=>x.textContent.trim()==="The Living Dex");   /* 4.93 */
+    if(ld&&!d.querySelector(".rr-set")){const a=ld.closest(".enc-article")||ld.parentElement;
+      if(a)a.append(panel(LD,"Gotta Find Them All",k=>"Her "+(LD.emb[k]||"")+" Poké Ball is rocking on someone else's page. Look for the trainer's match."))}
     const pf=hs.find(x=>x.textContent.trim()==="Les Petits Fours");   /* 4.91 */
     if(pf&&!d.querySelector(".rr-set")){const a=pf.closest(".enc-article")||pf.parentElement;
       if(a)a.append(panel(PF,"The Guest List",k=>"Her calling card was left somewhere pretty. Somewhere with feathers, or fur."))}
