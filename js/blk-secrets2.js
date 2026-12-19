@@ -194,3 +194,79 @@
       if(a)a.append(panel(CC,"High Scores",k=>{const c=CC.codes[k][0];return "A cheat of "+c.length+" letters, starting with "+c[0].toUpperCase()+". Type it in the search."}))}
   }).observe(document.body,{childList:true,subtree:true});
 }catch(e){console.warn("[secrets2]",e)}};init()})();
+/* ---- 5.03: every secret group's found-panel gets its own look (owner 2026-12-18). The panel is tagged data-grp from the page's h1. ---- */
+(function(){try{
+  const MAP={"The Secret Rares":"secretrares","The Facets":"gemrares","The Heart-Eyed":"hearteyed","The Cheat Codes":"cheatcodes","LEASH":"leash","CATNIP":"catnip","Les Petits Fours":"petitfours","The Living Dex":"livingdex","The Afterhours":"afterhours"};
+  const S=(g,css)=>css.replace(/&/g,'#encDlg .rr-set[data-grp='+g+']');
+  const css=[
+  /* Secret Rares: holographic foil card binder */
+  S("secretrares",`&{background:linear-gradient(135deg,#1c1238,#2a1650 50%,#10264a);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 0 2px #c8b0ff,0 0 36px rgba(200,176,255,.45)}
+   & h3{color:#fff!important;text-shadow:0 0 8px #c8b0ff}
+   & .rr-slot.got{border-radius:6px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.4)}
+   & .rr-slot.miss{background:repeating-conic-gradient(from 0deg,#1c1638 0 15deg,#251d48 15deg 30deg);border:2px dashed #c8b0ff}`),
+  /* The Facets: cut crystal */
+  S("gemrares",`&{border-radius:4px;background:linear-gradient(160deg,#0a1a30,#123058 45%,#0a1a30);box-shadow:0 0 0 2px #9ac8f0,0 0 30px rgba(122,200,255,.4);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
+   & h3{color:#c8ecff!important}
+   & .rr-slot{border-radius:0;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+   & .rr-slot.got{background:linear-gradient(135deg,#e8f6ff,#b8e0ff 40%,#ffffff 50%,#a8d0f8 60%,#e8f6ff);background-size:250% 250%;color:#0a2440}
+   & .rr-slot.miss{background:linear-gradient(135deg,#0e2444,#16345e);border:none;color:#9ac8f0}`),
+  /* The Heart-Eyed: sticky valentine */
+  S("hearteyed",`&{border-radius:28px;background:radial-gradient(circle at 20% 10%,#ff8ac0,#c8306a 55%,#6a1036);box-shadow:0 0 34px rgba(255,90,160,.55);color:#fff0f6}
+   & h3{color:#fff!important;animation:he-beat 2.4s ease-in-out infinite}
+   & h3::before{content:"\\2665  "}
+   & .rr-slot{border-radius:22px}
+   & .rr-slot.got{background:linear-gradient(180deg,#fff0f6,#ffc8de);animation:none;color:#6a1036;box-shadow:0 0 0 3px #ff6aa8}
+   & .rr-slot.miss{background:#8a1a4a;border:2px dotted #ffb0d0;color:#ffd0e4}`),
+  /* The Cheat Codes: green-screen terminal */
+  S("cheatcodes",`&{border-radius:4px;background:#050a05;color:#4fff7a;box-shadow:0 0 0 2px #2a8a3a,0 0 26px rgba(79,255,122,.35);background-image:repeating-linear-gradient(0deg,rgba(79,255,122,.06) 0 1px,transparent 1px 3px);font-family:"Courier New",monospace}
+   & h3{color:#4fff7a!important;font-family:"Courier New",monospace!important}
+   & h3::after{content:"_";animation:cc-blink 1s steps(1) infinite}
+   & .rr-total{font:14px "Courier New",monospace}
+   & .rr-slot{border-radius:0}
+   & .rr-slot.got{background:#0a1a0a;animation:none;color:#4fff7a;border:2px solid #4fff7a;box-shadow:4px 4px 0 #ff4fd8}
+   & .rr-slot.got b{font:700 15px "Courier New",monospace}
+   & .rr-slot.miss{background:#000;border:2px dashed #2a8a3a;color:#2aaa4a}
+   & .rr-slot.miss b,& .rr-slot span{font-family:"Courier New",monospace}`),
+  /* LEASH: chained steel dog tags */
+  S("leash",`&{border-radius:14px;background:linear-gradient(160deg,#2a0a20,#4a1036 60%,#2a0a20);box-shadow:0 0 0 3px #c8c8d8,0 0 0 6px #2a0a20,0 0 0 8px #c8c8d8,0 0 30px rgba(255,122,184,.4)}
+   & h3{color:#ffb8d8!important}
+   & .rr-slot{border-radius:40px 40px 14px 14px;padding-top:24px}
+   & .rr-slot::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#2a0a20;box-shadow:0 0 0 2px #c8c8d8}
+   & .rr-slot.got{background:linear-gradient(160deg,#f4f4fa,#c8c8d8 50%,#eeeef6);animation:none;color:#3a1030;box-shadow:inset 0 0 0 2px #ff7ab8}
+   & .rr-slot.miss{background:linear-gradient(160deg,#3a1430,#4a1a3e);border:2px dashed #ff7ab8}`),
+  /* CATNIP: neon rooftop with paw prints */
+  S("catnip",`&{border-radius:20px;background:linear-gradient(180deg,#1a0e30,#3a1e6a);box-shadow:0 0 0 2px #ff4fd8,0 0 18px #ff4fd8,0 0 40px rgba(200,154,255,.5)}
+   & h3{color:#ff8ae8!important;text-shadow:0 0 6px #ff4fd8,0 0 14px #ff4fd8}
+   & h3::after{content:"  \\1F43E"}
+   & .rr-slot{border-radius:18px 18px 18px 4px}
+   & .rr-slot.got{background:linear-gradient(160deg,#f6ecff,#d8c0ff);animation:none;color:#2e1a50;box-shadow:0 0 0 2px #ffd166}
+   & .rr-slot.miss{background:radial-gradient(circle at 30% 30%,#4a2a7a 0 6px,transparent 7px),radial-gradient(circle at 70% 60%,#4a2a7a 0 6px,transparent 7px),#2a1650;border:2px dashed #c89aff}`),
+  /* Les Petits Fours: lace doily on a patisserie box */
+  S("petitfours",`&{border-radius:22px;background:#fff6fa;color:#6a3050;box-shadow:0 0 0 4px #f0c870,0 10px 30px rgba(106,48,80,.3);background-image:radial-gradient(circle at 12px 12px,#ffe0ee 0 5px,transparent 6px);background-size:24px 24px}
+   & h3{color:#c8508a!important;font:italic 700 22px Georgia,serif!important;letter-spacing:.05em!important;text-transform:none!important}
+   & .rr-total{color:#a0506e}
+   & .rr-slot{border-radius:50% 50% 16px 16px/26px 26px 16px 16px}
+   & .rr-slot.got{background:linear-gradient(180deg,#ffd0e4,#fff0f6);animation:none;color:#6a3050;box-shadow:0 0 0 3px #f0c870,0 6px 12px rgba(200,80,138,.25)}
+   & .rr-slot.miss{background:#ffe8f2;border:2px dashed #f0c870;color:#c8508a}`),
+  /* The Living Dex: Pokédex device */
+  S("livingdex",`&{border-radius:12px 40px 12px 12px;background:linear-gradient(180deg,#e83a3a,#b81e1e);color:#fff;box-shadow:inset 0 -6px 0 #7a1010,0 0 0 3px #1a1010,0 8px 24px rgba(0,0,0,.45);padding-top:46px;position:relative}
+   &::before{content:"";position:absolute;top:10px;left:16px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfefff,#2a9aff 60%,#0a4a9a);box-shadow:0 0 0 3px #fff,0 0 0 5px #1a1010}
+   &::after{content:"";position:absolute;top:14px;left:54px;width:60px;height:8px;background:radial-gradient(circle,#ff5a5a 0 4px,transparent 5px) 0 0/16px 8px repeat-x}
+   & h3{color:#fff!important}
+   & .rr-total{color:#ffe0e0}
+   & .rr-slots{background:#cfe8c8;border-radius:8px;padding:12px;box-shadow:inset 0 0 0 4px #1a1010}
+   & .rr-slot{border-radius:8px}
+   & .rr-slot.got{background:linear-gradient(180deg,#fff,#f0f0f0);animation:none;color:#1a1010;box-shadow:0 0 0 3px #ffcb05}
+   & .rr-slot.miss{background:#1a1010;border:none;color:#8af08a}`),
+  /* The Afterhours: midnight diner menu */
+  S("afterhours",`&{border-radius:10px;background:#1a0e12;box-shadow:0 0 0 8px #1a0e12,0 0 0 10px #ff4f6a;background-image:linear-gradient(45deg,#2a1218 25%,transparent 25%,transparent 75%,#2a1218 75%),linear-gradient(45deg,#2a1218 25%,transparent 25%,transparent 75%,#2a1218 75%);background-size:24px 24px;background-position:0 0,12px 12px}
+   & h3{color:#ff6a8a!important;text-shadow:0 0 8px #ff4f6a}
+   & .rr-slot{border-radius:6px}
+   & .rr-slot.got{background:#fff8ec;animation:none;color:#3a1018;box-shadow:0 0 0 2px #ff4f6a}
+   & .rr-slot.miss{background:#2a1218;border:2px dashed #ff4f6a;color:#ffb0c0}`)
+  ].join("\n")+"\n@keyframes cc-blink{50%{opacity:0}}\n@media (prefers-reduced-motion:reduce){#encDlg .rr-set[data-grp] h3,#encDlg .rr-set[data-grp] h3::after{animation:none!important}}";
+  const st=document.createElement("style");st.id="rr-panel-looks";st.textContent=css;document.head.append(st);
+  const tag=()=>{const d=document.getElementById("encDlg");if(!d)return;const s=d.querySelector(".rr-set:not([data-grp])");if(!s)return;
+    const h=[...d.querySelectorAll("h1")].map(x=>x.textContent.trim()).find(t=>MAP[t]);if(h)s.dataset.grp=MAP[h]};
+  new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
+}catch(e){console.warn("[panel looks]",e)}})();
