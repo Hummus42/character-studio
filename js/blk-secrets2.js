@@ -63,6 +63,21 @@
     const b=document.createElement("button");b.type="button";b.className="enc-load ls-alt";const lab=()=>{b.textContent="⇄ "+looks[(at+1)%looks.length][1]};lab();
     b.onclick=()=>{at=(at+1)%looks.length;img.src=looks[at][0];lab()};card.append(b)}).observe(document.body,{childList:true,subtree:true});
 
+  /* ---------- The Ultra Rares (5.06): the AIs woken up as girls. A text caret blinks after a little speech-bubble token in the banner of
+     one Synth, Void, Clockwork or Vigil girl's page, as if someone were about to type; clicking it boots her up ---------- */
+  const UR=D.ultrarares||{keys:[],names:{},hosts:{},emb:{},maker:{}},URHOST={};UR.keys.forEach(k=>{if(UR.hosts&&UR.hosts[k])URHOST[UR.hosts[k]]=k});
+  UR.keys.forEach(k=>X[k]={n:UR.names[k],font:"Space Mono",ink:"#ffffff",bg:"radial-gradient(circle at 50% 40%,#8a5cff 0,#2a1458 45%,#06030f 100%)",
+    line:"HELLO, WORLD.",sub:(UR.names[k]||"She")+" is "+(UR.emb[k]||"an AI")+", awake at last, and she has been waiting for you to ask.",how:"clicking the blinking caret on "+((UR.hostNames||{})[UR.hosts[k]]||UR.hosts[k])+"'s page",
+    tier:UR.keys,label:"Ultra Rare",group:"THE ULTRA RARES",full:"EVERY MIND AWAKE",plural:"Ultra Rares"});
+  if(!document.getElementById("ur-caret-css")){const st=document.createElement("style");st.id="ur-caret-css";
+    st.textContent="@keyframes ur-cblink{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes ur-cfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}.ur-caret{position:absolute;right:200px;top:16px;height:34px;display:flex;align-items:center;gap:2px;z-index:5;cursor:text;background:none;border:0;padding:0;opacity:.85;animation:ur-cfloat 3s ease-in-out infinite;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}.ur-caret:hover{opacity:1}.ur-caret img{height:30px;width:auto;display:block}.ur-caret b{font:700 26px/1 'Space Mono',monospace;color:#fff;animation:ur-cblink 1s steps(1) infinite}@media (prefers-reduced-motion:reduce){.ur-caret,.ur-caret b{animation:none}}";
+    document.head.append(st)}
+  new MutationObserver(()=>{const d=document.getElementById("encDlg");if(!d||!d.open)return;const bar=d.querySelector(".hs-bar[data-girl]");if(!bar)return;
+    const k=URHOST[bar.dataset.girl],ban=d.querySelector(".enc-banner");if(!k||!ban||has(k)){if(ban){const o=ban.querySelector(".ur-caret");if(o&&(!k||has(k)))o.remove()}return}
+    if(ban.querySelector(".ur-caret"))return;const t=document.createElement("button");t.type="button";t.className="ur-caret";t.setAttribute("aria-label","A blinking text caret");
+    const im=document.createElement("img");im.alt="";im.src="assets/pagestyles/ultrarares/"+k+"_caret.webp";const c=document.createElement("b");c.textContent="▍";t.append(im,c);
+    t.onclick=e=>{e.stopPropagation();t.remove();R.reveal(k)};ban.append(t)}).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- Les Petits Fours (4.91): each member leaves her lace calling card, tilting gently, in the banner of one haughty Plumes or
      Frost girl's page; picking it up finds her ---------- */
   const PF=D.petitfoursgroup||{keys:[],names:{},hosts:{},emb:{}},PFHOST={};PF.keys.forEach(k=>{if(PF.hosts&&PF.hosts[k])PFHOST[PF.hosts[k]]=k});
@@ -196,7 +211,7 @@
 }catch(e){console.warn("[secrets2]",e)}};init()})();
 /* ---- 5.03: every secret group's found-panel gets its own look (owner 2026-12-18). The panel is tagged data-grp from the page's h1. ---- */
 (function(){try{
-  const MAP={"The Secret Rares":"secretrares","The Facets":"gemrares","The Heart-Eyed":"hearteyed","The Cheat Codes":"cheatcodes","LEASH":"leash","CATNIP":"catnip","Les Petits Fours":"petitfours","The Living Dex":"livingdex","The Afterhours":"afterhours"};
+  const MAP={"The Secret Rares":"secretrares","The Facets":"gemrares","The Heart-Eyed":"hearteyed","The Cheat Codes":"cheatcodes","LEASH":"leash","CATNIP":"catnip","Les Petits Fours":"petitfours","The Living Dex":"livingdex","The Ultra Rares":"ultrarares","The Afterhours":"afterhours"};
   const S=(g,css)=>css.replace(/&/g,'#encDlg .rr-set[data-grp='+g+']');
   const css=[
   /* Secret Rares: holographic foil card binder */
@@ -258,6 +273,17 @@
    & .rr-slot{border-radius:8px}
    & .rr-slot.got{background:linear-gradient(180deg,#fff,#f0f0f0);animation:none;color:#1a1010;box-shadow:0 0 0 3px #ffcb05}
    & .rr-slot.miss{background:#1a1010;border:none;color:#8af08a}`),
+  /* The Ultra Rares: a chat window, members as message bubbles, someone always typing */
+  S("ultrarares",`&{border-radius:18px;background:linear-gradient(180deg,#14092e,#0a0618);color:#e8e0ff;box-shadow:0 0 0 1px #8a5cff,0 0 30px rgba(138,92,255,.45),0 10px 30px rgba(0,0,0,.5);padding-top:50px;position:relative;overflow:hidden}
+   &::before{content:"";position:absolute;top:0;left:0;right:0;height:34px;background:linear-gradient(90deg,#2a1458,#5a2ab8,#2a1458);border-bottom:1px solid #8a5cff}
+   &::after{content:"";position:absolute;top:12px;left:14px;width:52px;height:10px;background:radial-gradient(circle,#ff6a8a 0 4px,transparent 5px) 0 0/18px 10px,radial-gradient(circle,#ffd166 0 4px,transparent 5px) 18px 0/18px 10px,radial-gradient(circle,#6af0a8 0 4px,transparent 5px) 36px 0/18px 10px;background-repeat:no-repeat}
+   & h3{color:#fff!important;font-family:'Space Mono',monospace!important;letter-spacing:.04em!important}
+   & h3::after{content:" ●●●";font-size:.6em;color:#8a5cff;animation:cc-blink 1.2s steps(1) infinite}
+   & .rr-total{color:#c8b8ff}
+   & .rr-slot{border-radius:18px 18px 18px 4px}
+   & .rr-slot:nth-child(even){border-radius:18px 18px 4px 18px}
+   & .rr-slot.got{background:linear-gradient(160deg,#8a5cff,#5a2ab8);animation:none;color:#fff;box-shadow:0 4px 14px rgba(138,92,255,.45)}
+   & .rr-slot.miss{background:#1e1240;border:1px dashed #8a5cff;color:#a898d8}`),
   /* The Afterhours: midnight diner menu */
   S("afterhours",`&{border-radius:10px;background:#1a0e12;box-shadow:0 0 0 8px #1a0e12,0 0 0 10px #ff4f6a;background-image:linear-gradient(45deg,#2a1218 25%,transparent 25%,transparent 75%,#2a1218 75%),linear-gradient(45deg,#2a1218 25%,transparent 25%,transparent 75%,#2a1218 75%);background-size:24px 24px;background-position:0 0,12px 12px}
    & h3{color:#ff6a8a!important;text-shadow:0 0 8px #ff4f6a}
