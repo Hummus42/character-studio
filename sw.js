@@ -12,12 +12,16 @@ self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==ART&&k!==SHELL&&k!==CODE)await caches.delete(k);
   await self.clients.claim()})())});
+/* 5.07: the live server now and then answers a picture with a 500; try again (up to three times, short pauses) before giving up,
+   so a portrait is not left broken until the next visit */
+const getArt=async r=>{let last=null;for(let i=0;i<3;i++){try{const res=await fetch(r,i?{cache:"no-store"}:undefined);if(res.ok||res.status<500)return res;last=res}catch(e){}
+  await new Promise(z=>setTimeout(z,300*(i+1)))}return last};
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const base=new URL("./",location.href).pathname,rel=u.pathname.slice(base.length);
   if(rel.startsWith("assets/")){
     e.respondWith((async()=>{const c=await caches.open(ART),hit=await c.match(r);
-      const net=fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>null);
+      const net=getArt(r).then(res=>{if(res&&res.ok)c.put(r,res.clone());return res});
       return hit||(await net)||Response.error()})());return}
   if(rel.startsWith("js/")){
     e.respondWith((async()=>{const c=await caches.open(CODE),hit=await c.match(r);if(hit)return hit;
